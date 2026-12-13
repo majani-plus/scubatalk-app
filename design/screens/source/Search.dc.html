@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 58px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Search</h1>
+<div role="search" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 14px; border-radius: 18px; background: #F8FAFC; box-shadow: 0 0 0 2px #24507F">
+<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: none; stroke: #506078; stroke-width: 2.2; stroke-linecap: round"><path d="M11 4a7 7 0 110 14 7 7 0 010-14zM20.5 20.5L16 16"/></svg>
+<span style="flex: 1; font-size: 17px; font-weight: 500">sorb duration cold</span>
+<button aria-label="Clear search" style="width: 36px; height: 36px; border-radius: 999px; border: 0; background: #E5EBF2; color: #506078; font: 700 16px Inter, sans-serif">×</button>
+</div>
+<div style="display: flex; gap: 8px; margin-right: -16px">
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #17375C; color: #F4F7FB; font: 700 14px Inter, sans-serif">Everything</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Threads</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Posts</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Members</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="display: flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 6px 0 12px; border-radius: 999px; background: #DCE4EF; color: #17375C; font-size: 13px; font-weight: 700">Rebreather Diving<button aria-label="Remove forum filter" style="width: 24px; height: 24px; border: 0; background: none; color: #17375C; font: 700 14px Inter, sans-serif">×</button></span>
+<span style="display: flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: #DCE4EF; color: #17375C; font-size: 13px; font-weight: 700">Newest first</span>
+<span style="margin-left: auto; font-size: 13px; color: #5E6C82">48 results</span>
+</div>
+<div style="background: #F8FAFC; border-radius: 24px; box-shadow: 0 0 0 1px rgba(15,35,60,0.05), 0 4px 14px rgba(15,35,60,0.05); overflow: hidden">
+<sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+<a href="Thread.dc.html" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; text-decoration: none; color: #17263D; border-top: {{r.border}}">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #506078"><span style="padding: 2px 8px; border-radius: 999px; background: #E5EBF2; color: #3E4B5E">{{r.kind}}</span>{{r.forum}}</span>
+<span style="font-size: 16px; line-height: 1.32; font-weight: 700">{{r.pre}}<mark style="background: #F6E1DE; color: #8E2F28; border-radius: 4px; padding: 0 2px">{{r.hit}}</mark>{{r.post}}</span>
+<span style="font-size: 14px; line-height: 1.45; color: #506078">{{r.snippet}}</span>
+<span style="font-size: 13px; color: #5E6C82">{{r.meta}}</span>
+</a>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="TabBar" active="search" hint-size="390px,104px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      { kind: 'Thread', forum: 'Rebreather Diving', pre: '', hit: 'Sorb duration', post: ' in cold water', snippet: 'How much do you derate scrubber time below 10 °C? My unit’s manual says…', meta: 'rEvo_rick · 3h · 22 replies' },
+      { kind: 'Post #56', forum: 'Rebreather Diving', pre: 'Re: Winter diving and ', hit: 'sorb', post: '', snippet: '…we plan 25% less sorb duration once the water drops under 8 °C, and pre-breathe longer…', meta: 'kelpie · 2 weeks ago' },
+      { kind: 'Thread', forum: 'Rebreather Diving', pre: 'Insulated canisters: worth it for ', hit: 'cold', post: ' lakes?', snippet: 'Thinking about a neoprene cover for the scrubber canister. Does it actually…', meta: 'icefin · Mar 2026 · 9 replies' }
+    ];
+    return { results: rows.map((r, i) => ({ ...r, border: i === 0 ? '0' : '1px solid #E0E6EE' })) };
+  }
+}
+</script>
+</body>
+</html>

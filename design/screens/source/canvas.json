@@ -1,0 +1,284 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T13:40:00Z"
+  },
+  "title": "ScubaTalk App Mockups",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Onboarding.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Onboarding",
+      "radius": 44
+    },
+    "Main.dc.html": {
+      "x": 470,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Forums (home)",
+      "radius": 44
+    },
+    "Forum.dc.html": {
+      "x": 940,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Forum: thread list",
+      "radius": 44
+    },
+    "Thread.dc.html": {
+      "x": 1410,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Thread",
+      "radius": 44
+    },
+    "Reactions.dc.html": {
+      "x": 1880,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Reaction picker",
+      "radius": 44
+    },
+    "QA.dc.html": {
+      "x": 2350,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Question thread: votes and solution",
+      "radius": 44
+    },
+    "Composer.dc.html": {
+      "x": 0,
+      "y": 1484,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Composer",
+      "radius": 44
+    },
+    "New.dc.html": {
+      "x": 470,
+      "y": 1484,
+      "w": 390,
+      "h": 844,
+      "title": "8 · New (feed)",
+      "radius": 44
+    },
+    "Alerts.dc.html": {
+      "x": 940,
+      "y": 1484,
+      "w": 390,
+      "h": 844,
+      "title": "9 · Alerts",
+      "radius": 44
+    },
+    "Profile.dc.html": {
+      "x": 1410,
+      "y": 1484,
+      "w": 390,
+      "h": 844,
+      "title": "10 · Profile",
+      "radius": 44
+    },
+    "ThreadDark.dc.html": {
+      "x": 1880,
+      "y": 1484,
+      "w": 390,
+      "h": 844,
+      "title": "11 · Thread, dark",
+      "radius": 44
+    },
+    "TabBar.dc.html": {
+      "x": 2350,
+      "y": 1484,
+      "w": 390,
+      "h": 104,
+      "title": "Component · Tab bar"
+    },
+    "Palettes.dc.html": {
+      "x": 0,
+      "y": 2700,
+      "w": 1896,
+      "h": 2520,
+      "title": "Colour options A–D"
+    },
+    "MiniHome.dc.html": {
+      "x": 1976,
+      "y": 2700,
+      "w": 390,
+      "h": 780,
+      "title": "Component · Palette preview phone"
+    },
+    "PalettesA.dc.html": {
+      "x": 2446,
+      "y": 2700,
+      "w": 2796,
+      "h": 1400,
+      "title": "Option A refined: A1 Brick, A2 Navy-led, A3 Coral"
+    },
+    "Login.dc.html": {
+      "x": 0,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "12 · Log in",
+      "radius": 44
+    },
+    "TwoFactor.dc.html": {
+      "x": 470,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "13 · Two-step verification",
+      "radius": 44
+    },
+    "SignUp.dc.html": {
+      "x": 940,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "14 · Create account (web sheet)",
+      "radius": 44
+    },
+    "Search.dc.html": {
+      "x": 1410,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "15 · Search",
+      "radius": 44
+    },
+    "Messages.dc.html": {
+      "x": 1880,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "16 · Messages",
+      "radius": 44
+    },
+    "Conversation.dc.html": {
+      "x": 2350,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "17 · Conversation",
+      "radius": 44
+    },
+    "Media.dc.html": {
+      "x": 0,
+      "y": 6824,
+      "w": 390,
+      "h": 844,
+      "title": "18 · Media gallery",
+      "radius": 44
+    },
+    "MediaViewer.dc.html": {
+      "x": 470,
+      "y": 6824,
+      "w": 390,
+      "h": 844,
+      "title": "19 · Media viewer",
+      "radius": 44
+    },
+    "Resources.dc.html": {
+      "x": 940,
+      "y": 6824,
+      "w": 390,
+      "h": 844,
+      "title": "20 · Resources",
+      "radius": 44
+    },
+    "Settings.dc.html": {
+      "x": 1410,
+      "y": 6824,
+      "w": 390,
+      "h": 844,
+      "title": "21 · Settings",
+      "radius": 44
+    },
+    "States.dc.html": {
+      "x": 1880,
+      "y": 6824,
+      "w": 390,
+      "h": 844,
+      "title": "22 · Offline, empty and session expired",
+      "radius": 44
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Onboarding.dc.html",
+    "Forum.dc.html",
+    "Thread.dc.html",
+    "Reactions.dc.html",
+    "QA.dc.html",
+    "Composer.dc.html",
+    "New.dc.html",
+    "Alerts.dc.html",
+    "Profile.dc.html",
+    "ThreadDark.dc.html",
+    "TabBar.dc.html",
+    "Palettes.dc.html",
+    "MiniHome.dc.html",
+    "PalettesA.dc.html",
+    "Login.dc.html",
+    "TwoFactor.dc.html",
+    "SignUp.dc.html",
+    "Search.dc.html",
+    "Messages.dc.html",
+    "Conversation.dc.html",
+    "Media.dc.html",
+    "MediaViewer.dc.html",
+    "Resources.dc.html",
+    "Settings.dc.html",
+    "States.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": 0,
+      "text": "Reading: browse, open, react",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "row2": {
+      "x": 0,
+      "y": 1224,
+      "text": "Writing, feeds and you",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "row3": {
+      "x": 0,
+      "y": 2450,
+      "text": "Colour: pick a palette",
+      "kind": "title1",
+      "maxW": 5242
+    },
+    "row4": {
+      "x": 0,
+      "y": 5340,
+      "text": "Accounts, search and messages",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "row5": {
+      "x": 0,
+      "y": 6564,
+      "text": "Media, resources, settings and states",
+      "kind": "title1",
+      "maxW": 2270
+    }
+  },
+  "designSystems": []
+}

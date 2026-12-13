@@ -1,0 +1,10 @@
+name: Feature request
+description: Something you'd like the app to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should the app do?
+      description: The problem you want solved, and the ScubaBoard feature it relates to, if any.
+    validations: { required: true }

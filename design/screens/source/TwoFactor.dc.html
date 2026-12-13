@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two-step verification</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 54px 20px 0; display: flex; flex-direction: column; gap: 20px">
+<a href="Login.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.06), 0 4px 12px rgba(15,35,60,0.08); display: flex; align-items: center; justify-content: center; color: #17263D"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span style="width: 60px; height: 60px; border-radius: 20px; background: #24507F; color: #F4F7FB; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em">Two-step verification</h1>
+<p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #506078">Enter the 6-digit code from your authenticator app.</p>
+</div>
+<div role="tablist" aria-label="Verification method" style="display: flex; padding: 4px; border-radius: 999px; background: #DDE4EE">
+<button role="tab" aria-selected="true" style="flex: 1; min-height: 42px; border-radius: 999px; border: 0; background: #F8FAFC; font: 700 14px Inter, sans-serif; color: #17263D; box-shadow: 0 1px 3px rgba(15,35,60,0.12)">Authenticator app</button>
+<button role="tab" style="flex: 1; min-height: 42px; border-radius: 999px; border: 0; background: none; font: 600 14px Inter, sans-serif; color: #3E4B5E">Email code</button>
+</div>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; gap: 8px" aria-label="Verification code">
+<sc-for list="{{digits}}" as="d" hint-placeholder-count="6">
+<span style="flex: 1; height: 60px; border-radius: 16px; background: #F8FAFC; border: {{d.border}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums">{{d.v}}</span>
+</sc-for>
+</fieldset>
+<label style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.05)">
+<span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Trust this device</span><span style="display: block; font-size: 13px; color: #5E6C82">Skip codes here for 30 days</span></span>
+<span role="switch" aria-checked="true" style="width: 52px; height: 32px; border-radius: 999px; background: #24507F; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF"></span></span>
+</label>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 36px; display: flex; flex-direction: column; gap: 8px">
+<a href="Main.dc.html" style="min-height: 54px; border-radius: 999px; background: #B4473E; color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Verify</a>
+<button style="min-height: 44px; border: 0; background: none; font: 600 15px Inter, sans-serif; color: #24507F">Use a different method</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = ['4', '8', '2', '', '', ''];
+    return { digits: v.map((x, i) => ({ v: x, border: i === 3 ? '2px solid #24507F' : '1px solid #7A889C' })) };
+  }
+}
+</script>
+</body>
+</html>

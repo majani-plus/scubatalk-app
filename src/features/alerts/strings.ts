@@ -1,0 +1,25 @@
+export const sAlerts = {
+  title: 'Alerts',
+  markAllRead: 'Mark all read',
+  markRead: 'Mark read',
+  markUnread: 'Mark unread',
+  messages: 'Messages',
+  unreadConversations: (n: number) =>
+    n ? `${n} unread ${n === 1 ? 'conversation' : 'conversations'}` : 'No unread conversations',
+  today: 'Today',
+  yesterday: 'Yesterday',
+  loadError: "Couldn't load your alerts",
+  empty: "You're all caught up",
+  emptyText: 'Replies, quotes, mentions and reactions to your posts show up here.',
+  guestTitle: 'Log in to see your alerts',
+  guestText: 'Alerts tell you when someone replies to, quotes, mentions or reacts to your posts.',
+  login: 'Log in',
+  kind: {
+    quote: 'Quote',
+    mention: 'Mention',
+    reaction: 'Reaction',
+    reply: 'Reply',
+    follow: 'New follower',
+    other: 'Alert',
+  },
+} as const;

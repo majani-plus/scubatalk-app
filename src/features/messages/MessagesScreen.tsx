@@ -1,0 +1,237 @@
+import { FlashList } from '@shopify/flash-list';
+import { SessionChecking } from '@/features/account/SessionChecking';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { usePullRefresh } from '@/lib/usePullRefresh';
+import type { ConversationSummary } from 'scubatalk-client';
+import { ago } from '@/lib/format';
+import { errorMessage } from '@/sdk/query';
+import { guardWrite, useSession } from '@/sdk/session';
+import { s as app } from '@/strings';
+import { makeStyles, useTheme } from '@/theme';
+import { Avatar, Chip, EmptyState, Icon, IconButton, ScreenHeader, Skeleton, Text, UnreadDot } from '@/ui';
+import { type MessageFilter, useConversations } from './queries';
+import { sMessages as s } from './strings';
+
+export function MessagesScreen() {
+  const t = useTheme();
+  const st = useStyles();
+  const { loggedIn, checking, user, visitor } = useSession();
+  const [filter, setFilter] = useState<MessageFilter>('all');
+  const q = useConversations(filter, loggedIn);
+  const pull = usePullRefresh(q.refetch, ['conversations', filter]);
+  const rows = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const unread = visitor.conversationsUnread;
+
+  const filters: { value: MessageFilter; label: string; a11y: string }[] = [
+    { value: 'all', label: s.all, a11y: s.all },
+    { value: 'unread', label: s.unread(unread), a11y: unread ? `${app.common.unread}, ${unread}` : app.common.unread },
+    { value: 'starred', label: s.starred, a11y: s.starred },
+  ];
+
+  return (
+    <View style={st.screen}>
+      <ScreenHeader
+        actions={
+          loggedIn && (
+            <View style={st.compose}>
+              <IconButton
+                icon="edit"
+                label={s.compose}
+                tone="none"
+                color="onAction"
+                onPress={() => guardWrite() && router.push({ pathname: '/compose', params: { mode: 'newdm' } })}
+              />
+            </View>
+          )
+        }
+      />
+      <FlashList
+        // Header content (banners, chips, states) changes height after rows load: keep the top in view.
+        maintainVisibleContentPosition={{ disabled: true }}
+        data={loggedIn ? rows : []}
+        keyExtractor={(c) => String(c.id)}
+        contentContainerStyle={{ paddingHorizontal: t.space.l, paddingBottom: 160 }}
+        refreshControl={
+          loggedIn ? (
+            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
+          ) : undefined
+        }
+        onEndReached={() => {
+          if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
+        }}
+        ListHeaderComponent={
+          <View style={st.head}>
+            <Text variant="largeTitle" accessibilityRole="header">
+              {s.title}
+            </Text>
+            {!loggedIn && checking ? (
+              <SessionChecking />
+            ) : !loggedIn ? (
+              <EmptyState
+                icon="messages"
+                title={s.guestTitle}
+                text={s.guestText}
+                action={s.login}
+                onAction={() => router.push('/login')}
+              />
+            ) : (
+              <>
+                <View style={st.chips}>
+                  {filters.map((f) => (
+                    <Chip
+                      key={f.value}
+                      label={f.label}
+                      accessibilityLabel={f.a11y}
+                      strong={filter === f.value}
+                      onPress={() => setFilter(f.value)}
+                    />
+                  ))}
+                </View>
+                {q.isPending && <RowsSkeleton />}
+                {q.isError && !q.data && (
+                  <EmptyState
+                    icon="error"
+                    title={s.loadError}
+                    text={errorMessage(q.error)}
+                    action={app.common.retry}
+                    onAction={() => void q.refetch()}
+                  />
+                )}
+                {q.isSuccess && rows.length === 0 && <EmptyState icon="messages" title={s.empty} text={s.emptyText} />}
+              </>
+            )}
+          </View>
+        }
+        renderItem={({ item, index }) => (
+          <ConversationRow
+            c={item}
+            me={user?.id}
+            starred={filter === 'starred'}
+            first={index === 0}
+            last={index === rows.length - 1}
+          />
+        )}
+      />
+    </View>
+  );
+}
+
+function ConversationRow({
+  c,
+  me,
+  starred,
+  first,
+  last,
+}: {
+  c: ConversationSummary;
+  me?: number;
+  starred: boolean;
+  first: boolean;
+  last: boolean;
+}) {
+  const t = useTheme();
+  const st = useStyles();
+  const others = c.participants.filter((p) => p.id !== me);
+  const shown = others.length ? others : c.participants;
+  const people = s.withYou(others.map((p) => p.name));
+  const time = ago(c.lastMessage?.date ?? c.startDate);
+  const lastBy = c.lastMessage?.user && s.lastBy(c.lastMessage.user.id === me ? s.you : c.lastMessage.user.name);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[c.unread && app.common.unread, starred && s.starredLabel, c.title, people, lastBy, time]
+        .filter(Boolean)
+        .join(', ')}
+      onPress={() =>
+        router.push({
+          pathname: '/conversation/[id]',
+          params: { id: c.id, n: c.participantCount ?? c.participants.length, title: c.title },
+        })
+      }
+      style={({ pressed }) => [
+        st.row,
+        c.unread && st.unread,
+        first && st.top,
+        last && st.bottom,
+        !last && st.divider,
+        pressed && { backgroundColor: t.colors.fill },
+      ]}
+    >
+      <View style={st.avatars}>
+        <Avatar name={shown[0]?.name ?? '?'} url={shown[0]?.avatarUrl} size={t.size.avatarMd} />
+        {shown.length > 1 && (
+          <View style={st.second}>
+            <Avatar name={shown[1].name} url={shown[1].avatarUrl} size={t.size.avatarSm} />
+          </View>
+        )}
+      </View>
+      <View style={st.body}>
+        <View style={st.line}>
+          <Text variant="headline" weight={c.unread ? '700' : '600'} numberOfLines={1} style={st.flex}>
+            {c.title}
+          </Text>
+          <Text variant="footnote" weight={c.unread ? '700' : '400'} color={c.unread ? 'actionText' : 'ink3'} tabular>
+            {time}
+          </Text>
+        </View>
+        <Text variant="footnote" color="ink2" numberOfLines={1}>
+          {people}
+        </Text>
+        <View style={st.line}>
+          <Text variant="subhead" color="ink2" numberOfLines={1} style={st.flex}>
+            {lastBy ?? s.replies(c.replies ?? 0)}
+          </Text>
+          {c.locked && <Icon name="lock" size={14} color="ink3" />}
+          {c.unread ? <UnreadDot size={10} /> : starred && <Icon name="star" size={16} color="harbour" filled />}
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+function RowsSkeleton() {
+  const st = useStyles();
+  return (
+    <View style={st.skel}>
+      {[0, 1, 2, 3].map((i) => (
+        <View key={i} style={st.skelRow}>
+          <Skeleton width={38} height={38} radius={19} />
+          <View style={st.skelText}>
+            <Skeleton width="80%" height={16} />
+            <Skeleton width="40%" height={12} />
+            <Skeleton width="60%" height={12} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg },
+  flex: { flex: 1 },
+  compose: { backgroundColor: t.colors.action, borderRadius: t.radius.button, ...t.elevation.control },
+  head: { gap: t.space.l, paddingBottom: t.space.l },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space.s },
+  row: { flexDirection: 'row', gap: t.space.m, padding: t.space.l, backgroundColor: t.colors.surface },
+  unread: { backgroundColor: t.colors.unreadRow },
+  top: { borderTopLeftRadius: t.radius.rowGroup, borderTopRightRadius: t.radius.rowGroup },
+  bottom: { borderBottomLeftRadius: t.radius.rowGroup, borderBottomRightRadius: t.radius.rowGroup },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line },
+  avatars: { width: t.size.avatarMd + t.space.s, minHeight: t.size.avatarMd + t.space.s },
+  second: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    borderRadius: t.radius.chip,
+    borderWidth: 2,
+    borderColor: t.colors.surface,
+  },
+  body: { flex: 1, gap: t.space.xxs },
+  line: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
+  skel: { gap: t.space.l },
+  skelRow: { flexDirection: 'row', gap: t.space.m, alignItems: 'center' },
+  skelText: { flex: 1, gap: t.space.s },
+}));

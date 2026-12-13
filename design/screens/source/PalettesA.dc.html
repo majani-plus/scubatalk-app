@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Water, refined</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2796px; height: 1400px; box-sizing: border-box; padding: 64px; background: #F4F4F2; font-family: Inter, system-ui, sans-serif; color: #15171B; display: flex; flex-direction: column; gap: 40px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+<div>
+<p style="margin: 0 0 8px; font-size: 16px; font-weight: 700; color: #A9433A">Option A · refined</p>
+<h1 style="margin: 0; font-size: 60px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em">Deep Water, softer</h1>
+</div>
+<p style="margin: 0; max-width: 900px; font-size: 18px; line-height: 1.5; color: #4B4F57">All three soften the whole scheme: a lighter navy, off-white instead of pure white, and text that is dark slate rather than near-black. Contrast is still well above WCAG AA everywhere. They differ in how much red is left and how loud it is.</p>
+</header>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; flex-grow: 1">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="background: #FFFFFF; border-radius: 36px; padding: 32px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 0 0 1px rgba(0,0,0,0.06)">
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<span style="flex: none; width: 56px; height: 56px; border-radius: 18px; background: #17375C; color: #FFFFFF; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{o.letter}}</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">{{o.name}}</h2>
+<p style="margin: 4px 0 0; font-size: 16px; line-height: 1.5; color: #3D4148">{{o.why}}</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{o.sw}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="height: 52px; border-radius: 14px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08)"></span>
+<span style="font-size: 13px; font-weight: 700">{{s.label}}</span>
+<span style="font-size: 12px; color: #6A6E76">{{s.hex}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 24px; justify-content: center">
+<dc-import name="MiniHome" theme="{{o.light}}" hint-size="390px,780px"></dc-import>
+<dc-import name="MiniHome" theme="{{o.dark}}" hint-size="390px,780px"></dc-import>
+</div>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2796,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = { bg: '#E9EEF4', hero: '#17375C', onHero: '#F4F7FB', surface: '#F8FAFC', ink: '#17263D', ink2: '#506078', quiet: '#E5EBF2', line: '#E0E6EE', tab: '#17375C', tabFg: '#BFCADA', tabSel: '#F4F7FB', tabSelFg: '#17375C', heroBtn: 'rgba(255,255,255,0.12)', cardShadow: '0 0 0 1px rgba(0,0,0,0.04)' };
+    const D = { bg: '#0B1A2E', hero: '#12294A', onHero: '#E4EAF2', surface: '#11243F', ink: '#E1E8F1', ink2: '#A3B2C6', quiet: '#18304F', line: '#1C3454', tab: '#1A3558', tabFg: '#AFBDD1', heroBtn: 'rgba(255,255,255,0.10)', cardShadow: '0 0 0 1px rgba(255,255,255,0.05)' };
+    const mk = (b, t) => Object.assign({}, b, t);
+    const sw = (a) => a.map((x) => ({ hex: x[0], label: x[1] }));
+    return {
+      options: [
+        { letter: 'A1', name: 'Brick red', why: 'Same layout as A, but the red is muted to a brick tone and only used for buttons, chips and counts. The big feature card turns navy, so the red never covers a large area.',
+          sw: sw([['#17375C', 'Navy'], ['#B4473E', 'Brick'], ['#24507F', 'Harbour'], ['#F8FAFC', 'Surface'], ['#0B1A2E', 'Night']]),
+          light: mk(L, { feature: '#24507F', onFeature: '#F4F7FB', primary: '#B4473E', onPrimary: '#FFFFFF', container: '#DCE4EF', onContainer: '#17375C', link: '#A9433A', badge: '#C2453C' }),
+          dark: mk(D, { feature: '#1E4470', onFeature: '#E4EAF2', primary: '#EE8A7F', onPrimary: '#33100C', container: '#1E3A5E', onContainer: '#D3DEEC', link: '#F29A90', badge: '#D9574D', tabSel: '#EE8A7F', tabSelFg: '#33100C' }) },
+        { letter: 'A2', name: 'Navy-led', why: 'Navy does everything, including buttons and selection. Red is left only for unread badges and alerts, like the logo’s flag: small, meaningful, and easy on the eyes.',
+          sw: sw([['#17375C', 'Navy'], ['#24507F', 'Harbour'], ['#C2453C', 'Flag (badges)'], ['#F8FAFC', 'Surface'], ['#0B1A2E', 'Night']]),
+          light: mk(L, { feature: '#24507F', onFeature: '#F4F7FB', primary: '#24507F', onPrimary: '#F4F7FB', container: '#DCE4EF', onContainer: '#17375C', link: '#24507F', badge: '#C2453C' }),
+          dark: mk(D, { feature: '#1E4470', onFeature: '#E4EAF2', primary: '#8DB4E2', onPrimary: '#0B1A2E', container: '#1E3A5E', onContainer: '#D3DEEC', link: '#9DC0EA', badge: '#D9574D', tabSel: '#8DB4E2', tabSelFg: '#0B1A2E' }) },
+        { letter: 'A3', name: 'Coral touch', why: 'The red becomes a soft coral, paired with dark text instead of white. It keeps the warmth of the flag but reads as friendly rather than urgent.',
+          sw: sw([['#17375C', 'Navy'], ['#EF8F82', 'Coral'], ['#F8DFDA', 'Blush'], ['#F8FAFC', 'Surface'], ['#0B1A2E', 'Night']]),
+          light: mk(L, { feature: '#F2B8AE', onFeature: '#3B140F', primary: '#EF8F82', onPrimary: '#3B140F', container: '#F8DFDA', onContainer: '#6B2219', link: '#A9433A', badge: '#C2453C' }),
+          dark: mk(D, { feature: '#3A2C3E', onFeature: '#F6D2CC', primary: '#EF8F82', onPrimary: '#33100C', container: '#2E2A40', onContainer: '#F4CFC8', link: '#F29A90', badge: '#D9574D', tabSel: '#EF8F82', tabSelFg: '#33100C' }) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colour options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1896px; height: 2520px; box-sizing: border-box; padding: 64px; background: #F4F4F2; font-family: Inter, system-ui, sans-serif; color: #15171B; display: flex; flex-direction: column; gap: 40px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+<div>
+<p style="margin: 0 0 8px; font-size: 16px; font-weight: 700; color: #B22119">ScubaTalk · Colour</p>
+<h1 style="margin: 0; font-size: 60px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em">Four palettes, built on the logo</h1>
+</div>
+<p style="margin: 0; max-width: 720px; font-size: 18px; line-height: 1.5; color: #4B4F57">Each one keeps the flag red and navy of the icon, follows a 2026 direction, and passes WCAG AA contrast for every text pair in light and dark. Same home screen in each, so only the colour changes.</p>
+</header>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; flex-grow: 1">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="4">
+<section style="background: #FFFFFF; border-radius: 36px; padding: 32px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 0 0 1px rgba(0,0,0,0.06)">
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<span style="flex: none; width: 56px; height: 56px; border-radius: 18px; background: #15171B; color: #FFFFFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{o.letter}}</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">{{o.name}}</h2>
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #6A6E76">{{o.trend}}</p>
+<p style="margin: 4px 0 0; font-size: 16px; line-height: 1.5; color: #3D4148">{{o.why}}</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{o.sw}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="height: 52px; border-radius: 14px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08)"></span>
+<span style="font-size: 13px; font-weight: 700">{{s.label}}</span>
+<span style="font-size: 12px; color: #6A6E76; font-variant-numeric: tabular-nums">{{s.hex}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 24px; justify-content: center">
+<dc-import name="MiniHome" theme="{{o.light}}" hint-size="390px,780px"></dc-import>
+<dc-import name="MiniHome" theme="{{o.dark}}" hint-size="390px,780px"></dc-import>
+</div>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1896,"height":2520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = { heroBtn: 'rgba(255,255,255,0.14)', badge: '#D23028', cardShadow: '0 0 0 1px rgba(0,0,0,0.05)' };
+    const darkBase = { heroBtn: 'rgba(255,255,255,0.12)', badge: '#D23028', cardShadow: '0 0 0 1px rgba(255,255,255,0.06)' };
+    const mk = (b, t) => Object.assign({}, b, t);
+    const sw = (arr) => arr.map((x) => ({ hex: x[0], label: x[1] }));
+    return {
+      options: [
+        { letter: 'A', name: 'Deep Water', trend: 'Tonal design: one hue, many shades',
+          why: 'Everything is built from the logo’s navy, from the header to the tab bar. Flag red is the one action colour. Closest to ScubaBoard’s own red-and-blue identity, but bolder.',
+          sw: sw([['#0B2545', 'Navy'], ['#C8261F', 'Flag red'], ['#DCE5F2', 'Tint'], ['#F7F9FC', 'Surface'], ['#06142A', 'Night']]),
+          light: mk(base, { bg: '#E3EAF4', hero: '#0B2545', onHero: '#FFFFFF', feature: '#C8261F', onFeature: '#FFFFFF', surface: '#F7F9FC', ink: '#0B1B33', ink2: '#4A5872', primary: '#C8261F', onPrimary: '#FFFFFF', container: '#DCE5F2', onContainer: '#0B2545', quiet: '#E6ECF4', line: '#E1E7F0', link: '#B22119', tab: '#0B2545', tabFg: '#BCC8D8', tabSel: '#FFFFFF', tabSelFg: '#0B2545' }),
+          dark: mk(darkBase, { bg: '#06142A', hero: '#0B2545', onHero: '#FFFFFF', feature: '#FF6B5E', onFeature: '#2A0605', surface: '#0E2242', ink: '#EAF0F8', ink2: '#A8B8CE', primary: '#FF6B5E', onPrimary: '#2A0605', container: '#1A3358', onContainer: '#D6E2F3', quiet: '#152B4C', line: '#1C3457', link: '#FF8A80', tab: '#13305A', tabFg: '#B5C4D9', tabSel: '#FF6B5E', tabSelFg: '#2A0605' }) },
+        { letter: 'B', name: 'Cloud & Flag', trend: 'Pantone 2026 Cloud Dancer + one bold accent',
+          why: 'A soft, warm white and near-black ink. The logo’s red does all the work: buttons, unread, selection. Quiet and editorial, like a print magazine, so photos and posts stand out most.',
+          sw: sw([['#F0EEE9', 'Cloud'], ['#17171A', 'Ink'], ['#C8261F', 'Flag red'], ['#E6E2DA', 'Stone'], ['#141413', 'Night']]),
+          light: mk(base, { heroBtn: 'rgba(0,0,0,0.06)', bg: '#F0EEE9', hero: '#F0EEE9', onHero: '#17171A', feature: '#17171A', onFeature: '#FFFFFF', surface: '#FAF9F6', ink: '#17171A', ink2: '#55534F', primary: '#C8261F', onPrimary: '#FFFFFF', container: '#E6E2DA', onContainer: '#17171A', quiet: '#E6E2DA', line: '#E4E0D8', link: '#B22119', tab: '#17171A', tabFg: '#C9C6BF', tabSel: '#F0EEE9', tabSelFg: '#17171A' }),
+          dark: mk(darkBase, { heroBtn: 'rgba(255,255,255,0.10)', bg: '#141413', hero: '#141413', onHero: '#F0EEE9', feature: '#F0EEE9', onFeature: '#141413', surface: '#1F1F1D', ink: '#F0EEE9', ink2: '#B5B2AB', primary: '#FF6B5E', onPrimary: '#2A0605', container: '#2C2C29', onContainer: '#F0EEE9', quiet: '#2C2C29', line: '#2E2E2B', link: '#FF8A80', tab: '#2A2A27', tabFg: '#C9C6BF', tabSel: '#F0EEE9', tabSelFg: '#141413' }) },
+        { letter: 'C', name: 'Bioluminescence', trend: 'Restorative darks + a neon micro-accent',
+          why: 'Night-dive navy with a glowing aqua, like plankton lighting up at night. Dark mode is the hero; light mode keeps a deep cyan. Red stays for the logo and badges only.',
+          sw: sw([['#062A45', 'Abyss'], ['#00E0C6', 'Glow'], ['#006C86', 'Cyan'], ['#CDEDF2', 'Tint'], ['#031424', 'Night']]),
+          light: mk(base, { bg: '#E8F3F4', hero: '#062A45', onHero: '#FFFFFF', feature: '#00E0C6', onFeature: '#04263A', surface: '#FBFEFE', ink: '#071E30', ink2: '#45606F', primary: '#006C86', onPrimary: '#FFFFFF', container: '#CDEDF2', onContainer: '#004255', quiet: '#E2EEF0', line: '#DDEAEC', link: '#006C86', tab: '#062A45', tabFg: '#B4CAD6', tabSel: '#00E0C6', tabSelFg: '#04263A' }),
+          dark: mk(darkBase, { bg: '#031424', hero: '#062A45', onHero: '#FFFFFF', feature: '#00E0C6', onFeature: '#04263A', surface: '#0A2338', ink: '#E6F4F6', ink2: '#9FBACA', primary: '#2EE6D6', onPrimary: '#03201F', container: '#0E3A4B', onContainer: '#9AF3EA', quiet: '#0F2D45', line: '#14334C', link: '#5CEFE2', tab: '#0A2338', tabFg: '#A9C1D0', tabSel: '#2EE6D6', tabSelFg: '#03201F' }) },
+        { letter: 'D', name: 'Transformative Teal', trend: 'WGSN / Coloro Colour of the Year 2026',
+          why: 'A deep blue-green carries the chrome, with warm coral (a softer cousin of the flag red) for actions. Teal and coral sit opposite each other on the colour wheel, so it feels lively but balanced.',
+          sw: sw([['#0F4A52', 'Deep teal'], ['#C2402A', 'Coral'], ['#FBE1D8', 'Shell'], ['#FBFCFA', 'Surface'], ['#06191C', 'Night']]),
+          light: mk(base, { bg: '#E4EEEC', hero: '#0F4A52', onHero: '#FFFFFF', feature: '#FF7A5C', onFeature: '#3A0E04', surface: '#FBFCFA', ink: '#0C2226', ink2: '#4A6266', primary: '#C2402A', onPrimary: '#FFFFFF', container: '#FBE1D8', onContainer: '#7A2614', quiet: '#E3ECEA', line: '#DFE8E6', link: '#B23A25', tab: '#0F4A52', tabFg: '#B9D2D2', tabSel: '#FBE1D8', tabSelFg: '#0F4A52' }),
+          dark: mk(darkBase, { bg: '#06191C', hero: '#0F3F46', onHero: '#FFFFFF', feature: '#FF8A6E', onFeature: '#3A0E04', surface: '#0C2B30', ink: '#E7F2F1', ink2: '#A3C0BE', primary: '#FF8A6E', onPrimary: '#3A0E04', container: '#173C42', onContainer: '#FFD3C7', quiet: '#123439', line: '#1A3E44', link: '#FF9E86', tab: '#0F3F46', tabFg: '#B2CFCD', tabSel: '#FF8A6E', tabSelFg: '#3A0E04' }) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

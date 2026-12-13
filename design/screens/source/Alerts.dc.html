@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alerts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 58px 16px 0; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: center; gap: 8px">
+<h1 style="margin: 0; flex: 1; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Alerts</h1>
+<button style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.06), 0 4px 12px rgba(15,35,60,0.08); font: 600 14px Inter, sans-serif; color: #24507F">Mark all read</button>
+</header>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: #17263D; color: #FFFFFF; text-decoration: none">
+<span style="flex: none; width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></span>
+<span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Messages</span><span style="display: block; font-size: 13px; color: #C3CEDC">2 unread conversations</span></span>
+<span style="min-width: 24px; height: 24px; border-radius: 999px; background: #C2453C; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+</a>
+<h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #506078">Today</h2>
+<div style="background: #F8FAFC; border-radius: 24px; box-shadow: 0 0 0 1px rgba(15,35,60,0.05), 0 4px 14px rgba(15,35,60,0.05); overflow: hidden">
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="5">
+<a href="Thread.dc.html" style="display: flex; gap: 12px; padding: 14px; text-decoration: none; color: #17263D; background: {{a.rowBg}}; border-top: {{a.border}}">
+<span style="position: relative; flex: none; width: 42px; height: 42px">
+<span style="width: 42px; height: 42px; border-radius: 999px; background: {{a.avBg}}; color: {{a.avFg}}; font-weight: 700; display: flex; align-items: center; justify-content: center">{{a.initial}}</span>
+<span style="position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 999px; background: {{a.kindBg}}; box-shadow: 0 0 0 2px #FFFFFF; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" style="fill: none; stroke: #FFFFFF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round"><path d="{{a.kindD}}"/></svg></span>
+</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; line-height: 1.4"><strong style="font-weight: 700">{{a.who}}</strong> {{a.text}} <strong style="font-weight: 600">{{a.target}}</strong><span style="display: block; font-size: 13px; color: #5E6C82; margin-top: 2px">{{a.ago}}</span></span>
+<sc-if value="{{a.unread}}" hint-placeholder-val="{{ true }}"><span aria-label="Unread" style="flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; background: #B4473E"></span></sc-if>
+</a>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="TabBar" active="alerts" hint-size="390px,104px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const K = {
+      quote: ['#24507F', 'M5 11h4v6H5zM5 11c0-3 1-5 4-6M14 11h4v6h-4zM14 11c0-3 1-5 4-6'],
+      mention: ['#8E5BE0', 'M16 12a4 4 0 11-1.2-2.8V13a2 2 0 004 0v-1a7 7 0 10-3 5.7'],
+      reaction: ['#E8457E', 'M12 19s-6-3.8-6-8.5A3.4 3.4 0 0112 8a3.4 3.4 0 016 2.5C18 15.2 12 19 12 19z'],
+      reply: ['#1FA463', 'M10 8L5 12l5 4M5 12h9a5 5 0 015 5v1'],
+      follow: ['#E86A10', 'M12 5v14M5 12h14']
+    };
+    const rows = [
+      { kind: 'quote', initial: 'C', avBg: '#FFE2C2', avFg: '#7A3D00', who: 'crofrog', text: 'quoted your post in', target: 'Is 50% a reasonable deco gas…', ago: '6m', unread: true },
+      { kind: 'mention', initial: 'K', avBg: '#CDEFE6', avFg: '#0B5E46', who: 'kelpie', text: 'mentioned you in', target: 'Gas density limits for trimix', ago: '41m', unread: true },
+      { kind: 'reaction', initial: 'P', avBg: '#FFE0EC', avFg: '#9A1D4E', who: 'Pisa and 3 others', text: 'reacted to your post in', target: 'Brothers, Daedalus & Elphinstone', ago: '2h', unread: true },
+      { kind: 'reply', initial: 'R', avBg: '#C7E2FF', avFg: '#17375C', who: 'reefwalker', text: 'replied to the watched thread', target: 'Sidemount harness: honest notes', ago: '5h', unread: false },
+      { kind: 'follow', initial: 'J', avBg: '#E3DAFF', avFg: '#4A2A9A', who: 'jborg', text: 'started following you', target: '', ago: '9h', unread: false }
+    ];
+    return {
+      alerts: rows.map((r, i) => ({
+        ...r, kindBg: K[r.kind][0], kindD: K[r.kind][1],
+        rowBg: r.unread ? '#EDF1F7' : '#FFFFFF',
+        border: i === 0 ? '0' : '1px solid #E0E6EE'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Open the dev build against the local Metro server.
+appId: app.scubatalk
+---
+- launchApp:
+    clearState: true
+- openLink: exp+scubatalk://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_onboarding=1&__expo_disable_fab=1
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "ScubaTalk"
+    timeout: 120000
+# The dev menu opens over the app on a dev build's first launch.
+- waitForAnimationToEnd: { timeout: 5000 }
+- runFlow:
+    when:
+      visible: "Toggle performance monitor"
+    commands:
+      - swipe:
+          start: "50%,55%"
+          end: "50%,98%"
+- runFlow:
+    when:
+      visible: "Toggle performance monitor"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Browse as guest"
+    timeout: 30000
+- takeScreenshot: 00-onboarding

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/majani-plus/scubatalk-app/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: SDK problem (parsing, site requests)
+    url: https://github.com/majani-plus/scubatalk-client/issues
+    about: If the data from ScubaBoard is wrong or missing, the fix probably belongs in the ScubaTalk SDK.
+  - name: Account or forum questions
+    url: https://scubaboard.com
+    about: ScubaTalk is unofficial. For your ScubaBoard account, moderation or forum content, contact ScubaBoard.

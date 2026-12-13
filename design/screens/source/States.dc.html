@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offline, empty and session expired</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 58px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">New</h1>
+<div role="status" style="display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 16px; background: #17375C; color: #F4F7FB">
+<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"><path d="M2 8.5a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 15.5a5 5 0 017 0M12 19h.01M3 3l18 18"/></svg>
+<span style="flex: 1; font-size: 14px; line-height: 1.4">You’re offline. Showing saved threads.</span>
+<button style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.16); color: #F4F7FB; font: 700 14px Inter, sans-serif">Retry</button>
+</div>
+<div style="padding: 36px 24px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+<span style="width: 84px; height: 84px; border-radius: 28px; background: #DCE4EF; color: #24507F; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round"><path d="M5 4.5h14a2 2 0 012 2v8.5a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6.5a2 2 0 012-2z"/><path d="M8.5 11l2.5 2.5 4.5-4.5"/></svg></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">You’re all caught up</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #506078; max-width: 290px">No unread threads right now. Watch a thread to get its replies here.</p>
+<a href="Main.dc.html" style="margin-top: 4px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: #DCE4EF; color: #17375C; font-size: 16px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Browse forums</a>
+</div>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(11,26,46,0.45)"></div>
+<section role="dialog" aria-label="Session expired" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8FAFC; border-radius: 32px 32px 0 0; padding: 10px 20px 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -12px 40px rgba(11,26,46,0.2)">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: #C3CDDA"></span>
+<h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Please log in again</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #506078">ScubaBoard signed you out. Your place and your unsent reply are saved.</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="sp" style="font-size: 14px; font-weight: 700">Password for marlin_mike</label>
+<input id="sp" type="password" autocomplete="current-password" style="min-height: 52px; border-radius: 16px; border: 1px solid #7A889C; background: #FFFFFF; padding: 0 16px; font: 500 17px Inter, sans-serif; box-sizing: border-box">
+</div>
+<a href="Thread.dc.html" style="min-height: 54px; border-radius: 999px; background: #B4473E; color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Log in and continue</a>
+<button style="min-height: 44px; border: 0; background: none; font: 600 15px Inter, sans-serif; color: #24507F">Keep reading as guest</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

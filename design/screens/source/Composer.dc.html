@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reply</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: rgba(11,31,58,0.38); font-family: Inter, system-ui, sans-serif; color: #17263D">
+<section role="dialog" aria-label="Reply to thread" style="position: absolute; left: 0; right: 0; top: 52px; bottom: 0; background: #F8FAFC; border-radius: 32px 32px 0 0; display: flex; flex-direction: column">
+<div style="padding: 10px 16px 0; display: flex; flex-direction: column; gap: 8px">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: #C3CDDA"></span>
+<div style="display: flex; align-items: center; gap: 8px">
+<button style="min-height: 44px; padding: 0 8px; border: 0; background: none; font: 500 17px Inter, sans-serif; color: #24507F">Cancel</button>
+<span style="flex: 1; text-align: center"><span style="display: block; font-size: 16px; font-weight: 700">Reply</span><span style="display: block; font-size: 12px; color: #5E6C82">Draft saved · syncs to ScubaBoard</span></span>
+<button disabled style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #E5EBF2; color: #3E4B5E; font: 700 15px Inter, sans-serif; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>28s</button>
+</div>
+<p role="status" style="margin: 0; padding: 10px 12px; border-radius: 14px; background: #FFF3DF; color: #7A4A00; font-size: 13px; line-height: 1.4">You must wait 28 seconds before posting again. Your reply is safe.</p>
+</div>
+<div style="flex: 1; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="border-radius: 14px; background: #E5EBF2; padding: 10px 12px; font-size: 14px; line-height: 1.45"><strong style="display: block; font-size: 13px; color: #506078">deepstop_dave said</strong>50% is the standard choice at that depth.</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.55">Thanks, that matches what <span style="color: #24507F; font-weight: 600; background: #DCE4EF; border-radius: 6px; padding: 0 4px">@kelpie</span> said. I’ll add oxygen once I’ve done the training. Here’s my plan from <span style="color: #24507F; font-weight: 600">@Pi</span><span style="display: inline-block; width: 2px; height: 20px; background: #B4473E; vertical-align: -4px; margin-left: 1px"></span></p>
+<div role="listbox" aria-label="Mention suggestions" style="border-radius: 18px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.08), 0 10px 28px rgba(15,35,60,0.14); overflow: hidden">
+<div role="option" aria-selected="true" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #E5EBF2"><span style="width: 32px; height: 32px; border-radius: 999px; background: #FFE2C2; color: #7A3D00; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">P</span><span style="flex: 1; font-size: 15px; font-weight: 700">Pisa</span><span style="font-size: 13px; color: #5E6C82">Supporter</span></div>
+<div role="option" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid #E0E6EE"><span style="width: 32px; height: 32px; border-radius: 999px; background: #CDEFE6; color: #0B5E46; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">P</span><span style="flex: 1; font-size: 15px; font-weight: 700">PirateDiver</span><span style="font-size: 13px; color: #5E6C82">Registered</span></div>
+</div>
+<div style="display: flex; gap: 10px">
+<span style="position: relative; width: 88px; height: 88px; border-radius: 16px; background: linear-gradient(160deg, #2A8BD8, #0B3D6E); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1)"><span style="position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">plan.jpg</span><button aria-label="Remove photo" style="position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 999px; border: 0; background: rgba(0,0,0,0.55); color: #FFFFFF; font: 700 14px Inter, sans-serif">×</button></span>
+<span style="width: 88px; height: 88px; border-radius: 16px; background: #E5EBF2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #506078; font-size: 12px; font-weight: 600"><span style="width: 44px; height: 6px; border-radius: 999px; background: #DCE3EC; overflow: hidden"><span style="display: block; width: 60%; height: 100%; background: #B4473E"></span></span>Uploading</span>
+</div>
+</div>
+<div style="padding: 8px 10px 34px; border-top: 1px solid #E0E6EE; display: flex; align-items: center; gap: 2px; background: #F8FAFC">
+<sc-for list="{{tools}}" as="t" hint-placeholder-count="8">
+<button aria-label="{{t.label}}" style="flex: 1; height: 44px; border-radius: 12px; border: 0; background: none; color: #2E3546; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{t.d}}"/></svg></button>
+</sc-for>
+<button style="flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: #E5EBF2; color: #17263D; font: 700 13px Inter, sans-serif">Preview</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      tools: [
+        { label: 'Bold', d: 'M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z' },
+        { label: 'Italic', d: 'M10 5h8M6 19h8M14 5l-4 14' },
+        { label: 'Link', d: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1' },
+        { label: 'Quote', d: 'M5 11h4v6H5zM5 11c0-3 1-5 4-6M14 11h4v6h-4zM14 11c0-3 1-5 4-6' },
+        { label: 'List', d: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
+        { label: 'Mention', d: 'M16 12a4 4 0 11-1.2-2.8V13a2 2 0 004 0v-1a7 7 0 10-3 5.7' },
+        { label: 'Add photo', d: 'M4 6h16v13H4zM4 15l4-4 4 4 3-3 5 5M15.5 9.5h.01' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

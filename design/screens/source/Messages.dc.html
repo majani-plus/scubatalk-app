@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 54px 16px 0; display: flex; flex-direction: column; gap: 16px">
+<nav style="display: flex; align-items: center; gap: 8px">
+<a href="Alerts.dc.html" aria-label="Back to Alerts" style="width: 44px; height: 44px; border-radius: 999px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.06), 0 4px 12px rgba(15,35,60,0.08); display: flex; align-items: center; justify-content: center; color: #17263D"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span style="flex: 1"></span>
+<a href="Conversation.dc.html" aria-label="New conversation" style="width: 44px; height: 44px; border-radius: 999px; background: #B4473E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></a>
+</nav>
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Messages</h1>
+<div style="display: flex; gap: 8px">
+<button style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #17375C; color: #F4F7FB; font: 700 14px Inter, sans-serif">All</button>
+<button style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Unread · 2</button>
+<button style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Starred</button>
+</div>
+<div style="background: #F8FAFC; border-radius: 24px; box-shadow: 0 0 0 1px rgba(15,35,60,0.05), 0 4px 14px rgba(15,35,60,0.05); overflow: hidden">
+<sc-for list="{{convos}}" as="c" hint-placeholder-count="5">
+<a href="Conversation.dc.html" style="display: flex; gap: 12px; padding: 14px; text-decoration: none; color: #17263D; border-top: {{c.border}}; background: {{c.rowBg}}">
+<span style="position: relative; flex: none; width: 48px; height: 48px">
+<span style="position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 999px; background: {{c.aBg}}; color: {{c.aFg}}; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 15px">{{c.a}}</span>
+<sc-if value="{{c.group}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; border-radius: 999px; background: {{c.bBg}}; color: {{c.bFg}}; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #F8FAFC">{{c.b}}</span></sc-if>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: {{c.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.title}}</span><span style="flex: none; font-size: 13px; color: {{c.timeFg}}; font-weight: 600">{{c.ago}}</span></span>
+<span style="font-size: 13px; color: #5E6C82">{{c.people}}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; color: #506078; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden">{{c.last}}</span>
+<sc-if value="{{c.unread}}" hint-placeholder-val="{{ true }}"><span aria-label="Unread" style="flex: none; width: 10px; height: 10px; border-radius: 999px; background: #B4473E"></span></sc-if>
+<sc-if value="{{c.starred}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="16" height="16" aria-label="Starred" style="flex: none; fill: #24507F"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></sc-if>
+</span>
+</span>
+</a>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="TabBar" active="alerts" hint-size="390px,104px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      { a: 'R', aBg: '#CDEFE6', aFg: '#0B5E46', title: 'Brothers trip in May?', people: 'reefwalker', last: 'reefwalker: Two cabins left on the boat, want me to hold one?', ago: '12m', unread: true },
+      { a: 'K', aBg: '#FFE2C2', aFg: '#7A3D00', b: 'P', bBg: '#E3DAFF', bFg: '#4A2A9A', group: true, title: 'Trimix course, Dahab', people: 'kelpie, Pisa and you', last: 'Pisa: I can do the second week if that helps', ago: '1h', unread: true },
+      { a: 'D', aBg: '#C7E2FF', aFg: '#17375C', title: 'Thanks for the deco advice', people: 'deepstop_dave', last: 'You: Will report back after the trip!', ago: 'Yesterday', starred: true },
+      { a: 'C', aBg: '#FFE0EC', aFg: '#9A1D4E', title: 'Selling my Shearwater Perdix', people: 'cenote_carl', last: 'cenote_carl: Price is firm, sorry.', ago: 'Mon' }
+    ];
+    return { convos: rows.map((r, i) => ({ ...r, group: !!r.group, unread: !!r.unread, starred: !!r.starred, weight: r.unread ? 700 : 600, timeFg: r.unread ? '#A9433A' : '#5E6C82', rowBg: r.unread ? '#EDF1F7' : '#F8FAFC', border: i === 0 ? '0' : '1px solid #E0E6EE' })) };
+  }
+}
+</script>
+</body>
+</html>

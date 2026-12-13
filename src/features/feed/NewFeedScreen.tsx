@@ -1,0 +1,259 @@
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { AccountStatusBanner } from '@/features/account/AccountStatusBanner';
+import { SessionChecking } from '@/features/account/SessionChecking';
+import { useContentFilters } from '@/features/safety/filters';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { MediaSummary, ThreadSummary } from 'scubatalk-client';
+import { ago } from '@/lib/format';
+import { usePullRefresh } from '@/lib/usePullRefresh';
+import { errorMessage } from '@/sdk/query';
+import { useSession } from '@/sdk/session';
+import { s } from '@/strings';
+import { makeStyles, useTheme } from '@/theme';
+import { Avatar, EmptyState, IconButton, SegmentedTabs, Skeleton, Text, useTabScrollToTop } from '@/ui';
+import { type ThreadFeed, useMediaFeed, useThreadFeed } from './queries';
+import { sf } from './strings';
+
+type Tab = ThreadFeed | 'media';
+type Item = ThreadSummary | MediaSummary;
+
+const TABS = [
+  { value: 'new', label: sf.tabs.new },
+  { value: 'unread', label: sf.tabs.unread },
+  { value: 'watched', label: sf.tabs.watched },
+  { value: 'media', label: sf.tabs.media },
+] as const;
+
+const isMedia = (x: Item): x is MediaSummary => 'type' in x;
+
+export function NewFeedScreen() {
+  const t = useTheme();
+  const st = useStyles();
+  const insets = useSafeAreaInsets();
+  const { loggedIn, checking, visitor } = useSession();
+  const [tab, setTab] = useState<Tab>('new');
+  const list = useTabScrollToTop<FlashListRef<Item>>();
+  const guest = !loggedIn && (tab === 'unread' || tab === 'watched');
+
+  // Both hooks always run (rules of hooks); only the active tab's query is enabled.
+  const threads = useThreadFeed(tab === 'media' ? 'new' : tab, tab !== 'media' && !guest);
+  const media = useMediaFeed(tab === 'media');
+  const q = tab === 'media' ? media : threads;
+  const pull = usePullRefresh(q.refetch, ['feed', tab]);
+  const pages: { items: Item[] }[] = q.data?.pages ?? [];
+  const filters = useContentFilters();
+  const items = (guest ? [] : pages.flatMap((p) => p.items)).filter(
+    (x) =>
+      !('title' in x && 'author' in x && filters.hides((x as { author?: { id: number } }).author?.id, String(x.title))),
+  );
+
+  return (
+    <FlashList<Item>
+      ref={list}
+      // Header content (banners, chips, states) changes height after rows load: keep the top in view.
+      maintainVisibleContentPosition={{ disabled: true }}
+      key={tab}
+      data={items}
+      style={{ backgroundColor: t.colors.bg }}
+      // iOS native tabs inset scroll views automatically; Android needs the status bar inset.
+      contentContainerStyle={{
+        paddingTop: (Platform.OS === 'ios' ? 0 : insets.top) + t.space.s,
+        paddingHorizontal: t.space.l,
+        paddingBottom: 140,
+      }}
+      contentInsetAdjustmentBehavior="automatic"
+      keyExtractor={(x) => `${isMedia(x) ? 'm' : 't'}${x.id}`}
+      getItemType={(x) => (isMedia(x) ? 'media' : 'thread')}
+      refreshControl={
+        guest ? undefined : (
+          <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
+        )
+      }
+      onEndReached={() => {
+        if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
+      }}
+      ListHeaderComponent={
+        <View style={st.head}>
+          <View style={st.titleRow}>
+            <Text variant="largeTitle" accessibilityRole="header" style={st.flex}>
+              {sf.title}
+            </Text>
+            <IconButton
+              icon="messages"
+              label={s.forums.messages}
+              badge={visitor.conversationsUnread}
+              onPress={() => router.push('/messages')}
+            />
+          </View>
+          <AccountStatusBanner />
+          <SegmentedTabs options={TABS} value={tab} onChange={setTab} />
+          {/* The list remounts per tab: states shown at once stay put, ones arriving after a load fade in. */}
+          <LayoutAnimationConfig skipEntering>
+            {guest && checking ? (
+              <SessionChecking />
+            ) : guest ? (
+              <EmptyState
+                icon="key"
+                title={tab === 'unread' ? sf.guest.unread : sf.guest.watched}
+                text={sf.guest.text}
+                action={sf.guest.action}
+                onAction={() => router.push('/login')}
+              />
+            ) : q.isPending ? (
+              <CardsSkeleton />
+            ) : q.isError && !q.data ? (
+              <EmptyState
+                icon="error"
+                title={sf.loadError}
+                text={errorMessage(q.error)}
+                action={s.common.retry}
+                onAction={() => void q.refetch()}
+              />
+            ) : !items.length ? (
+              <EmptyState icon="check" title={sf.empty[tab]} text={sf.emptyText} />
+            ) : null}
+          </LayoutAnimationConfig>
+        </View>
+      }
+      ItemSeparatorComponent={() => <View style={st.gap} />}
+      renderItem={({ item }) =>
+        isMedia(item) ? <MediaCard item={item} /> : <ThreadCard thread={item} jump={tab === 'unread' || item.unread} />
+      }
+      ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator style={st.more} color={t.colors.ink3} /> : null}
+    />
+  );
+}
+
+/** `jump`: open at the first unread post (always on the Unread tab). */
+function ThreadCard({ thread, jump }: { thread: ThreadSummary; jump: boolean }) {
+  const st = useStyles();
+  const lp = thread.lastPost;
+  const who = lp?.user ?? thread.author;
+  const meta = [who?.name, ago(lp?.date ?? thread.startDate)].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[thread.unread && s.common.unread, thread.forum?.title, thread.title, meta]
+        .filter(Boolean)
+        .join(', ')}
+      onPress={() => router.push({ pathname: '/thread/[id]', params: { id: thread.id, unread: jump ? 1 : 0 } })}
+      style={({ pressed }) => [st.card, pressed && st.pressed]}
+    >
+      {(!!thread.forum || thread.unread) && (
+        <View style={st.top}>
+          {!!thread.forum && (
+            <View style={st.forumChip}>
+              <Text variant="footnote" weight="600" color="onContainer" numberOfLines={1}>
+                {thread.forum.title}
+              </Text>
+            </View>
+          )}
+          <View style={st.flex} />
+          {thread.unread && (
+            <View style={st.newPill}>
+              <Text variant="footnote" weight="700" color="onAction">
+                {sf.newPill}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+      <Text variant="headline" weight={thread.unread ? '700' : '500'}>
+        {thread.title}
+      </Text>
+      {!!meta && (
+        <View style={st.meta}>
+          {!!who && <Avatar name={who.name} url={who.avatarUrl} size={28} />}
+          <Text variant="footnote" color="ink2" style={st.flex}>
+            {meta}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function MediaCard({ item }: { item: MediaSummary }) {
+  const st = useStyles();
+  const meta = [item.author?.name, ago(item.date)].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={[sf.media, item.title, meta].filter(Boolean).join(', ')}
+      onPress={() => router.push({ pathname: '/media/[id]', params: { id: item.id } })}
+      style={({ pressed }) => [st.card, st.mediaCard, pressed && st.pressed]}
+    >
+      {item.thumbnailUrl ? (
+        <Image source={item.thumbnailUrl} style={st.thumb} recyclingKey={item.thumbnailUrl} accessible={false} />
+      ) : (
+        <View style={st.thumb} />
+      )}
+      <View style={[st.flex, st.mediaText]}>
+        <Text variant="headline" weight="600">
+          {item.title}
+        </Text>
+        {!!meta && (
+          <Text variant="footnote" color="ink2">
+            {meta}
+          </Text>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+function CardsSkeleton() {
+  const st = useStyles();
+  return (
+    <View style={st.skel}>
+      {[0, 1, 2, 3].map((i) => (
+        <View key={i} style={[st.card, st.skelCard]}>
+          <Skeleton width="40%" height={14} />
+          <Skeleton width="90%" height={18} />
+          <Skeleton width="60%" height={12} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  flex: { flex: 1 },
+  head: { gap: t.space.l, paddingBottom: t.space.l },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
+  gap: { height: t.space.m },
+  card: {
+    backgroundColor: t.colors.surface,
+    borderRadius: t.radius.card,
+    padding: t.space.l,
+    gap: t.space.s,
+    ...t.elevation.card,
+  },
+  pressed: { backgroundColor: t.colors.fill },
+  top: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
+  forumChip: {
+    flexShrink: 1,
+    borderRadius: t.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: t.space.xxs,
+    backgroundColor: t.colors.container,
+  },
+  newPill: {
+    borderRadius: t.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: t.space.xxs,
+    backgroundColor: t.colors.action,
+  },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: t.space.s, marginTop: t.space.xs },
+  mediaCard: { flexDirection: 'row', alignItems: 'center', gap: t.space.m },
+  mediaText: { gap: t.space.xs },
+  thumb: { width: 72, height: 72, borderRadius: t.radius.tile, backgroundColor: t.colors.fill },
+  more: { marginTop: t.space.l },
+  skel: { gap: t.space.m },
+  skelCard: { gap: t.space.m },
+}));

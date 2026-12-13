@@ -1,0 +1,13 @@
+# Read-only look at General chit-chat and the thread screen (jump sheet, footer). Sends nothing.
+appId: app.scubatalk
+---
+- runFlow: 01-login-read.yaml
+- tapOn: "Back"
+- tapOn: "Forums"
+- scrollUntilVisible:
+    element: ".*chit-chat.*"
+    direction: DOWN
+    timeout: 30000
+- tapOn: ".*chit-chat.*"
+- extendedWaitUntil: { visible: ".*public.*", timeout: 60000 }
+- takeScreenshot: 40-chat

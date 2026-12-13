@@ -1,0 +1,481 @@
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { openResult } from '@/features/content/links';
+import { useContentFilters } from '@/features/safety/filters';
+import { useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { SearchResult } from 'scubatalk-client';
+import { ago, idParam } from '@/lib/format';
+import { errorMessage } from '@/sdk/query';
+import { s } from '@/strings';
+import { makeStyles, useTheme } from '@/theme';
+import {
+  Avatar,
+  Button,
+  Chip,
+  EmptyState,
+  Icon,
+  ScreenHeader,
+  Skeleton,
+  Text,
+  TextField,
+  useTabScrollToTop,
+} from '@/ui';
+import { splitHighlights } from './highlight';
+import { clearFilter, filterChips, NO_FILTERS, type SearchFilters } from './filters';
+import { FiltersSheet } from './FiltersSheet';
+import { type SearchOptions, searchQueryOptions, useMemberSearch, useSearch } from './queries';
+import { ss } from './strings';
+
+type Scope = keyof typeof ss.scopes;
+const SCOPES = Object.keys(ss.scopes) as Scope[];
+
+// Threads and posts are one content type on the site ("post"), so Threads/Posts filter the loaded pages.
+const inScope = (r: SearchResult, scope: Scope) =>
+  scope === 'threads' ? r.kind.startsWith('Thread') : scope === 'posts' ? r.kind.startsWith('Post') : true;
+
+/**
+ * The Search tab; `scoped` is the pushed copy opened from a forum or thread ("Search this forum"): no title, a
+ * compact focused field, one "In: …" chip, and the other filters behind a Filters chip.
+ */
+export function SearchScreen({ scoped }: { scoped?: boolean }) {
+  const t = useTheme();
+  const st = useStyles();
+  const insets = useSafeAreaInsets();
+  const [text, setText] = useState('');
+  const listRef = useTabScrollToTop<FlashListRef<SearchResult>>();
+  const [submitted, setSubmitted] = useState('');
+  const [scope, setScope] = useState<Scope>('all');
+  const [filters, setFilters] = useState<SearchFilters>(NO_FILTERS);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const order = filters.order;
+  const [titleOnly, setTitleOnly] = useState(false);
+  // "Posted by": typed in its own field, applied when a search is submitted.
+  const [byOpen, setByOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [byText, setByText] = useState('');
+  const [member, setMember] = useState('');
+  // Opened from a forum or thread ("Search this forum"): results stay inside it until the chip is removed.
+  const params = useLocalSearchParams<{ forum?: string; thread?: string; within?: string }>();
+  const [within, setWithin] = useState(() =>
+    params.forum || params.thread
+      ? { forumId: idParam(params.forum), threadId: idParam(params.thread), title: params.within ?? '' }
+      : undefined,
+  );
+  const threadScope = !!within?.threadId;
+  const opts: SearchOptions = {
+    order,
+    titleOnly,
+    member,
+    forumId: within?.forumId || filters.forum?.id || undefined,
+    childForums: within?.forumId ? undefined : filters.childForums,
+    threadId: within?.threadId || undefined,
+    newerThan: filters.newerThan,
+    ...(!threadScope && {
+      prefixIds: filters.prefixes.map((p) => p.id),
+      minReplies: filters.minReplies,
+      type: filters.type?.value,
+    }),
+  };
+  const chips = filterChips(filters);
+  // Search on submit only: the SDK paces requests and the site rate-limits searches.
+  const qc = useQueryClient();
+  const q = useSearch(scope === 'members' ? '' : submitted, scope === 'members' ? { order } : opts);
+  const submit = () => {
+    const k = text.trim();
+    const m = byOpen ? byText.trim() : '';
+    // Same search again: search afresh from page 1 (the results never go stale on their own).
+    if (k === submitted && m === member) void qc.resetQueries({ queryKey: ['search', k, searchQueryOptions(opts)] });
+    setSubmitted(k);
+    setMember(m);
+  };
+  const searched = !!submitted || !!member;
+  const all = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const content = useContentFilters();
+  const items = all.filter((r) => inScope(r, scope) && !content.hides(r.author?.id, `${r.title} ${r.snippet}`));
+  const loaded = !!q.data && scope !== 'members';
+  // Scoped: no member search, and inside one thread "threads or posts" means nothing.
+  const scopes = scoped ? (within?.threadId ? [] : SCOPES.filter((k) => k !== 'members')) : SCOPES;
+  const active = (scope !== 'all' ? 1 : 0) + (titleOnly ? 1 : 0) + (byOpen ? 1 : 0) + chips.length;
+  const showFilters = !scoped || filtersOpen;
+  const field = scoped ? (
+    <View style={st.searchBar}>
+      <Icon name="search" size={18} color="ink3" />
+      <TextInput
+        autoFocus
+        accessibilityLabel={within ? ss.within(within.title) : ss.field}
+        placeholder={ss.placeholder}
+        placeholderTextColor={t.colors.ink3}
+        selectionColor={t.colors.harbour}
+        value={text}
+        onChangeText={setText}
+        onSubmitEditing={submit}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={[t.type.bodyUI, st.searchInput]}
+      />
+    </View>
+  ) : (
+    <TextField
+      label={ss.field}
+      placeholder={ss.placeholder}
+      value={text}
+      onChangeText={setText}
+      onSubmitEditing={submit}
+      returnKeyType="search"
+      clearButtonMode="while-editing"
+      autoCapitalize="none"
+      autoCorrect={false}
+    />
+  );
+
+  const list = (
+    <FlashList
+      ref={listRef}
+      // Header content (banners, chips, states) changes height after rows load: keep the top in view.
+      maintainVisibleContentPosition={{ disabled: true }}
+      data={scope === 'members' ? [] : items}
+      style={{ backgroundColor: t.colors.bg }}
+      // iOS native tabs inset scroll views automatically; Android needs the status bar inset. The pushed
+      // copy sits under its own back bar instead.
+      contentContainerStyle={{
+        paddingTop: (Platform.OS === 'ios' || scoped ? 0 : insets.top) + t.space.s,
+        paddingHorizontal: t.space.l,
+        paddingBottom: 140,
+      }}
+      contentInsetAdjustmentBehavior={scoped ? 'never' : 'automatic'}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      keyExtractor={(r, i) => `${r.url}#${i}`}
+      ListHeaderComponent={
+        <View style={st.head}>
+          {!scoped && (
+            <Text variant="largeTitle" accessibilityRole="header">
+              {ss.title}
+            </Text>
+          )}
+          {field}
+          {scoped && (
+            <View style={st.scopeRow}>
+              {!!within && (
+                <Chip
+                  truncate
+                  label={ss.within(within.title)}
+                  selected
+                  removable
+                  onPress={() => setWithin(undefined)}
+                />
+              )}
+              <Chip
+                icon="filter"
+                label={active ? ss.filtersOn(active) : ss.filters}
+                selected={filtersOpen || active > 0}
+                accessibilityState={{ expanded: filtersOpen, selected: active > 0 }}
+                onPress={() => setFiltersOpen((v) => !v)}
+              />
+            </View>
+          )}
+          {showFilters && scopes.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={st.bleed}
+              contentContainerStyle={st.chips}
+            >
+              {scopes.map((k) => (
+                <Chip key={k} label={ss.scopes[k]} strong={scope === k} onPress={() => setScope(k)} />
+              ))}
+            </ScrollView>
+          )}
+          {showFilters && scope !== 'members' && (
+            <View style={st.filters}>
+              {!scoped && !!within && (
+                <Chip label={ss.within(within.title)} selected removable onPress={() => setWithin(undefined)} />
+              )}
+              <Chip label={ss.titleOnly} selected={titleOnly} onPress={() => setTitleOnly((v) => !v)} />
+              <Chip
+                label={ss.byMember}
+                icon="me"
+                selected={byOpen}
+                onPress={() => {
+                  // Closing the field drops the member filter at once.
+                  if (byOpen && member) setMember('');
+                  setByOpen((v) => !v);
+                }}
+              />
+              <Chip icon="filter" label={ss.moreFilters} onPress={() => setSheetOpen(true)} />
+            </View>
+          )}
+          {scope !== 'members' && chips.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={st.bleed}
+              contentContainerStyle={st.chips}
+            >
+              {chips.map((c) => (
+                <Chip
+                  key={c.key}
+                  label={c.label}
+                  selected
+                  removable
+                  onPress={() => setFilters((f) => clearFilter(f, c.key))}
+                />
+              ))}
+            </ScrollView>
+          )}
+          {showFilters && scope !== 'members' && byOpen && (
+            <TextField
+              label={ss.postedBy}
+              placeholder={ss.postedByPlaceholder}
+              value={byText}
+              onChangeText={setByText}
+              onSubmitEditing={submit}
+              returnKeyType="search"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          )}
+          {scope !== 'members' && searched && (
+            <View style={st.filters}>
+              <Chip
+                label={ss.newest}
+                icon="sort"
+                selected={order === 'date'}
+                onPress={() => setFilters((f) => ({ ...f, order: f.order === 'date' ? 'relevance' : 'date' }))}
+              />
+              <View style={st.flex} />
+              {loaded && (
+                <Text variant="subhead" color="ink3" tabular accessibilityLiveRegion="polite">
+                  {ss.results(items.length, !!q.hasNextPage)}
+                </Text>
+              )}
+            </View>
+          )}
+          {scope === 'members' ? (
+            <MemberResults prefix={submitted} />
+          ) : !searched ? (
+            scoped ? (
+              <Text variant="subhead" color="ink3" align="center" style={st.hint}>
+                {within?.threadId ? ss.hintThread : within ? ss.hintForum : ss.startText}
+              </Text>
+            ) : (
+              <EmptyState icon="search" title={ss.start} text={ss.startText} />
+            )
+          ) : q.isPending ? (
+            <ResultsSkeleton />
+          ) : q.isError && !q.data ? (
+            <EmptyState
+              icon="error"
+              title={ss.error}
+              text={errorMessage(q.error)}
+              action={s.common.retry}
+              onAction={() => void q.refetch()}
+            />
+          ) : !items.length ? (
+            <EmptyState icon="search" title={ss.none} text={all.length ? ss.noneInScope : ss.noneText} />
+          ) : null}
+        </View>
+      }
+      renderItem={({ item, index }) => (
+        <ResultRow result={item} query={submitted} first={index === 0} last={index === items.length - 1} />
+      )}
+      ListFooterComponent={
+        loaded && q.hasNextPage ? (
+          <View style={st.more}>
+            <Button
+              variant="tonal"
+              title={ss.moreResults}
+              loading={q.isFetchingNextPage}
+              disabled={q.isFetchingNextPage}
+              onPress={() => void q.fetchNextPage()}
+            />
+          </View>
+        ) : null
+      }
+    />
+  );
+  const sheet = (
+    <FiltersSheet
+      visible={sheetOpen}
+      value={filters}
+      scope={within?.threadId ? 'thread' : within?.forumId ? 'forum' : undefined}
+      onApply={(f) => {
+        setFilters(f);
+        setSheetOpen(false);
+      }}
+      onClose={() => setSheetOpen(false)}
+    />
+  );
+  return scoped ? (
+    <View style={st.scoped}>
+      <ScreenHeader />
+      {list}
+      {sheet}
+    </View>
+  ) : (
+    <>
+      {list}
+      {sheet}
+    </>
+  );
+}
+
+function ResultRow({
+  result,
+  query,
+  first,
+  last,
+}: {
+  result: SearchResult;
+  query: string;
+  first: boolean;
+  last: boolean;
+}) {
+  const t = useTheme();
+  const st = useStyles();
+  const meta = [result.author?.name, ago(result.date)].filter(Boolean).join(' · ');
+  const open = () => {
+    openResult(result);
+  };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[result.kind, result.forum?.title, result.title, result.snippet, meta]
+        .filter(Boolean)
+        .join(', ')}
+      onPress={open}
+      style={({ pressed }) => [
+        st.row,
+        first && st.top,
+        last && st.bottom,
+        !last && st.hairline,
+        pressed && { backgroundColor: t.colors.fill },
+      ]}
+    >
+      <View style={st.kindRow}>
+        {!!result.kind && (
+          <View style={st.kind}>
+            <Text variant="footnote" weight="700" color="ink2">
+              {result.kind}
+            </Text>
+          </View>
+        )}
+        {!!result.forum && (
+          <Text variant="footnote" weight="600" color="ink2" numberOfLines={1} style={st.flex}>
+            {result.forum.title}
+          </Text>
+        )}
+      </View>
+      <Text variant="headline" weight="700">
+        {splitHighlights(result.title, query).map((seg, i) =>
+          seg.match ? (
+            <Text key={i} variant="headline" weight="700" color="actionText" style={st.mark}>
+              {seg.text}
+            </Text>
+          ) : (
+            seg.text
+          ),
+        )}
+      </Text>
+      {!!result.snippet && (
+        <Text variant="subhead" color="ink2" numberOfLines={3}>
+          {result.snippet}
+        </Text>
+      )}
+      {!!meta && (
+        <Text variant="footnote" color="ink3">
+          {meta}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
+function ResultsSkeleton() {
+  const st = useStyles();
+  return (
+    <View style={st.skel}>
+      {[0, 1, 2, 3].map((i) => (
+        <View key={i} style={st.skelRow}>
+          <Skeleton width="35%" height={12} />
+          <Skeleton width="85%" height={18} />
+          <Skeleton width="95%" height={12} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  scoped: { flex: 1, backgroundColor: t.colors.bg },
+  flex: { flex: 1 },
+  head: { gap: t.space.m, paddingBottom: t.space.l },
+  bleed: { marginHorizontal: -t.space.l },
+  chips: { paddingHorizontal: t.space.l, paddingVertical: t.space.xs, gap: t.space.s },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: t.space.s },
+  scopeRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space.s,
+    minHeight: t.size.buttonHeight,
+    paddingHorizontal: t.space.l,
+    borderRadius: t.radius.input,
+    backgroundColor: t.colors.fill,
+  },
+  searchInput: { flex: 1, color: t.colors.ink, paddingVertical: t.space.m },
+  hint: { marginTop: t.space.xxl },
+  row: { gap: t.space.xs, padding: t.space.l, backgroundColor: t.colors.surface },
+  top: { borderTopLeftRadius: t.radius.rowGroup, borderTopRightRadius: t.radius.rowGroup },
+  bottom: { borderBottomLeftRadius: t.radius.rowGroup, borderBottomRightRadius: t.radius.rowGroup },
+  hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line },
+  kindRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
+  kind: {
+    borderRadius: t.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: t.space.xxs,
+    backgroundColor: t.colors.fill,
+  },
+  mark: { backgroundColor: t.colors.actionTint },
+  more: { marginTop: t.space.l, alignItems: 'center' },
+  skel: { gap: t.space.l, marginTop: t.space.s },
+  skelRow: { gap: t.space.s },
+}));
+
+/** Members whose names start with the submitted text; tap opens the profile. */
+function MemberResults({ prefix }: { prefix: string }) {
+  const t = useTheme();
+  const q = useMemberSearch(prefix);
+  if (prefix.trim().length < 2) return <EmptyState icon="me" title={ss.members} text={ss.membersText} />;
+  if (q.isPending) return <ResultsSkeleton />;
+  if (q.isError) return <EmptyState icon="error" title={ss.error} text={errorMessage(q.error)} />;
+  if (!q.data.length) return <EmptyState icon="me" title={ss.noMembers} />;
+  return (
+    <View style={{ gap: t.space.s }}>
+      {q.data.map((m) => (
+        <Pressable
+          key={m.id}
+          accessibilityRole="button"
+          accessibilityLabel={m.name}
+          onPress={() => router.push({ pathname: '/member/[id]', params: { id: m.id } })}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: t.space.m,
+            padding: t.space.m,
+            borderRadius: t.radius.rowGroup,
+            backgroundColor: pressed ? t.colors.fill : t.colors.surface,
+          })}
+        >
+          <Avatar name={m.name} url={m.avatarUrl} />
+          <Text variant="headline">{m.name}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}

@@ -1,0 +1,26 @@
+# Store screenshots as a guest (no account data). Ends on a thread for the dark shot.
+appId: app.scubatalk
+---
+- runFlow: 00-launch.yaml
+- tapOn: "Browse as guest"
+- extendedWaitUntil: { visible: "All new", timeout: 30000 }
+- extendedWaitUntil: { notVisible: { id: "skeleton" }, timeout: 5000, optional: true }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: s1-feed
+- tapOn: "Forums"
+- extendedWaitUntil: { visible: "Best of ScubaBoard.*", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: s2-forums
+- tapOn: "Feed"
+- tapOn: "Media"
+- waitForAnimationToEnd: { timeout: 15000 }
+- takeScreenshot: s3-media
+- tapOn: "Forums"
+- tapOn: ".*ScubaBoard Articles.*"
+- extendedWaitUntil: { visible: ".*pinned threads.*", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 15000 }
+- takeScreenshot: s5-forum
+- tapOn: { text: ".*replies.*|.*reply.*", index: 0 }
+- extendedWaitUntil: { visible: "Log in to reply", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: s6-thread

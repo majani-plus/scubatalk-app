@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 54px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<nav style="display: flex; align-items: center; gap: 8px">
+<a href="New.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.06), 0 4px 12px rgba(15,35,60,0.08); display: flex; align-items: center; justify-content: center; color: #17263D"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span style="flex: 1"></span>
+</nav>
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Media</h1>
+<div style="display: flex; gap: 8px; margin-right: -16px">
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #17375C; color: #F4F7FB; font: 700 14px Inter, sans-serif">Latest</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Cephalopods</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Caves &amp; cenotes</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Wrecks</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 22px; overflow: hidden">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<a href="MediaViewer.dc.html" aria-label="{{t.label}}" style="position: relative; aspect-ratio: 1 / 1; background: {{t.bg}}; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1)">
+<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" preserveAspectRatio="none" style="position: absolute; inset: 0"><path d="{{t.shape}}" fill="{{t.fg}}"/></svg>
+<sc-if value="{{t.video}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 6px; bottom: 6px; display: flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #FFFFFF; font-size: 11px; font-weight: 700"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" style="fill: currentColor"><path d="M7 4l13 8-13 8z"/></svg>1:24</span></sc-if>
+</a>
+</sc-for>
+</div>
+</div>
+<a href="MediaViewer.dc.html" style="position: absolute; right: 16px; bottom: 116px; min-height: 52px; padding: 0 20px 0 16px; border-radius: 999px; background: #B4473E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 10px 24px rgba(180,71,62,0.30)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload</a>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="TabBar" active="new" hint-size="390px,104px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = [
+      ['#0F4C75', '#3A8AC0', 'M0 70 Q25 55 50 68 T100 62 V100 H0Z', 'Reef wall, Ras Mohammed'],
+      ['#103A57', '#E07A3F', 'M38 30 a14 14 0 1 1 0.1 0 M30 60 q10 25 20 0 q10 25 20 0', 'Octopus at night'],
+      ['#0A2E44', '#9BD1F0', 'M0 0 L45 100 L55 100 L100 0Z', 'Cenote light beams'],
+      ['#1C5E7A', '#F2C14E', 'M20 50 q30 -25 60 0 q-30 25 -60 0', 'Yellow tang'],
+      ['#08263B', '#5F7F93', 'M10 75 L90 60 L92 72 L12 88Z', 'Wreck of the Thistlegorm', true],
+      ['#0E5A6E', '#FF8A6B', 'M50 20 q20 30 0 60 q-20 -30 0 -60', 'Anemone'],
+      ['#123F63', '#C8E6F5', 'M30 40 a8 8 0 1 1 0.1 0 M55 25 a5 5 0 1 1 0.1 0 M70 55 a10 10 0 1 1 0.1 0', 'Bubbles on a safety stop'],
+      ['#0B3350', '#7FB6D8', 'M0 55 Q50 35 100 55 V100 H0Z', 'Blue hole, Dahab'],
+      ['#174A69', '#E8E1CF', 'M15 70 q35 -40 70 0Z', 'Turtle', true]
+    ];
+    return { tiles: P.map((p) => ({ bg: p[0], fg: p[1], shape: p[2], label: p[3], video: !!p[4] })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 58px 16px 0; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">New</h1>
+<div role="tablist" aria-label="Feed" style="display: flex; padding: 4px; border-radius: 999px; background: #DDE4EE">
+<button role="tab" aria-selected="true" style="flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: #F8FAFC; font: 700 14px Inter, sans-serif; color: #17263D; box-shadow: 0 1px 3px rgba(15,35,60,0.12)">Unread</button>
+<button role="tab" style="flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: none; font: 600 14px Inter, sans-serif; color: #3E4B5E">Watched</button>
+<button role="tab" style="flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: none; font: 600 14px Inter, sans-serif; color: #3E4B5E">All new</button>
+<button role="tab" style="flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: none; font: 600 14px Inter, sans-serif; color: #3E4B5E">Media</button>
+</div>
+<sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+<a href="Thread.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 24px; background: #F8FAFC; color: #17263D; text-decoration: none; box-shadow: 0 0 0 1px rgba(15,35,60,0.05), 0 4px 14px rgba(15,35,60,0.05)">
+<span style="display: flex; align-items: center; gap: 8px">
+<span style="width: 22px; height: 22px; border-radius: 7px; background: {{it.hue}}; flex: none"></span>
+<span style="flex: 1; font-size: 13px; font-weight: 700; color: #506078">{{it.forum}}</span>
+<span style="font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #B4473E; color: #FFFFFF; font-variant-numeric: tabular-nums">{{it.newCount}}</span>
+</span>
+<span style="font-size: 17px; line-height: 1.3; font-weight: 700">{{it.title}}</span>
+<span style="display: flex; gap: 10px; align-items: flex-start">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 999px; background: {{it.avBg}}; color: {{it.avFg}}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{it.initial}}</span>
+<span style="font-size: 14px; line-height: 1.45; color: #506078"><strong style="color: #17263D; font-weight: 700">{{it.who}}</strong> {{it.snippet}} <span style="color: #5E6C82">· {{it.ago}}</span></span>
+</span>
+</a>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="TabBar" active="new" hint-size="390px,104px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      items: [
+        { hue: '#24507F', forum: 'Technical Diving', newCount: '8 new', title: 'Is 50% a reasonable deco gas for a 45 m dive?', initial: 'D', avBg: '#C7E2FF', avFg: '#17375C', who: 'deepstop_dave', snippet: 'replied: “50% is the standard choice at that depth…”', ago: '4m' },
+        { hue: '#2F7BC8', forum: 'Dive Destinations · Red Sea', newCount: '3 new', title: 'Brothers, Daedalus & Elphinstone in October', initial: 'R', avBg: '#CDEFE6', avFg: '#0B5E46', who: 'reefwalker', snippet: 'posted 6 photos', ago: '1h' },
+        { hue: '#E86A10', forum: 'Regulators', newCount: '2 new', title: 'Second stage free-flowing in cold water: service or swap?', initial: 'K', avBg: '#FFE2C2', avFg: '#7A3D00', who: 'kelpie', snippet: 'replied: “Get the first stage environmentally sealed…”', ago: '3h' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

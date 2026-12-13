@@ -1,0 +1,3 @@
+[submodule "vendor/scubatalk-client"]
+	path = vendor/scubatalk-client
+	url = https://github.com/majani-plus/scubatalk-client.git

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #17375C; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 54px 16px 0; display: flex; align-items: center; gap: 12px; color: #F4F7FB">
+<a href="Onboarding.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; color: #F4F7FB"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg></a>
+</div>
+<div style="padding: 28px 24px 0; color: #F4F7FB; display: flex; flex-direction: column; gap: 8px">
+<svg viewBox="0 0 160 160" width="44" height="44" aria-hidden="true"><defs><clipPath id="lk"><path d="M54 30 H106 A26 26 0 0 1 132 56 V88 A26 26 0 0 1 106 114 H60 C51 114 43 121 35 131.5 Q31 136.5 29.5 131 C28.6 120 28 109 28 96 V56 A26 26 0 0 1 54 30 Z"/></clipPath></defs><g clip-path="url(#lk)"><rect width="160" height="160" fill="#E8332A"/><rect x="-30" y="60" width="220" height="25" fill="#FFFFFF" transform="rotate(39 80 72)"/></g></svg>
+<h1 style="margin: 8px 0 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Log in with your ScubaBoard account</h1>
+</div>
+<form style="position: absolute; left: 0; right: 0; bottom: 0; top: 300px; background: #F8FAFC; border-radius: 32px 32px 0 0; padding: 28px 20px 36px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="u" style="font-size: 15px; font-weight: 700">Username or email</label>
+<input id="u" value="marlin_mike" autocomplete="username" style="min-height: 52px; border-radius: 16px; border: 1px solid #7A889C; background: #FFFFFF; padding: 0 16px; font: 500 17px Inter, sans-serif; color: #17263D; box-sizing: border-box">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="p" style="font-size: 15px; font-weight: 700">Password</label>
+<span style="position: relative; display: block">
+<input id="p" type="password" value="••••••••••" autocomplete="current-password" style="width: 100%; min-height: 52px; border-radius: 16px; border: 2px solid #24507F; background: #FFFFFF; padding: 0 56px 0 15px; font: 500 17px Inter, sans-serif; color: #17263D; box-sizing: border-box">
+<button type="button" aria-label="Show password" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: 0; background: none; color: #506078; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</span>
+<a href="SignUp.dc.html" style="align-self: flex-end; min-height: 36px; display: flex; align-items: center; font-size: 15px; font-weight: 600; color: #24507F; text-decoration: none">Forgot password?</a>
+</div>
+<a href="TwoFactor.dc.html" style="min-height: 54px; border-radius: 999px; background: #B4473E; color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Log in</a>
+<p style="margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #506078"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex: none; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z"/></svg>Your password goes only to ScubaBoard. You stay logged in for a year on this device.</p>
+<div style="display: flex; align-items: center; gap: 12px; color: #5E6C82; font-size: 13px"><span style="flex: 1; height: 1px; background: #DCE3EC"></span>New to ScubaBoard?<span style="flex: 1; height: 1px; background: #DCE3EC"></span></div>
+<a href="SignUp.dc.html" style="min-height: 54px; border-radius: 999px; background: #DCE4EF; color: #17375C; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">Create account on ScubaBoard<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></a>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

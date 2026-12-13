@@ -1,0 +1,3 @@
+# Maestro flows. Credentials come from env (-e LOGIN=... -e PASSWORD=...), never from files in the repo.
+flows:
+  - "*.yaml"

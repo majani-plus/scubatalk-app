@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Palette preview phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 780px; position: relative; overflow: hidden; border-radius: 40px; background: {{t.bg}}; font-family: Inter, system-ui, sans-serif; color: {{t.ink}}; box-shadow: 0 0 0 1px rgba(0,0,0,0.08)">
+<div style="background: {{t.hero}}; color: {{t.onHero}}; padding: 52px 16px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg viewBox="0 0 160 160" width="30" height="30" aria-hidden="true"><defs><clipPath id="mh"><path d="M54 30 H106 A26 26 0 0 1 132 56 V88 A26 26 0 0 1 106 114 H60 C51 114 43 121 35 131.5 Q31 136.5 29.5 131 C28.6 120 28 109 28 96 V56 A26 26 0 0 1 54 30 Z"/></clipPath></defs><g clip-path="url(#mh)"><rect width="160" height="160" fill="#E8332A"/><rect x="-30" y="60" width="220" height="25" fill="#FFFFFF" transform="rotate(39 80 72)"/></g></svg>
+<span style="flex: 1; font-size: 32px; font-weight: 800; letter-spacing: -0.03em">Forums</span>
+<span style="position: relative; width: 42px; height: 42px; border-radius: 999px; background: {{t.heroBtn}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg><span style="position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; border-radius: 999px; background: {{t.badge}}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span></span>
+</div>
+<div style="padding: 14px; border-radius: 20px; background: {{t.feature}}; color: {{t.onFeature}}; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; opacity: 0.85">Pick up where you left off · Technical Diving</span>
+<span style="font-size: 17px; line-height: 1.3; font-weight: 700">Is 50% a reasonable deco gas for a 45&nbsp;m dive?</span>
+<span style="font-size: 13px; font-weight: 600">8 new replies · 4m</span>
+</div>
+</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px">
+<span style="min-height: 34px; padding: 0 14px; border-radius: 999px; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 700; display: flex; align-items: center">All</span>
+<span style="min-height: 34px; padding: 0 14px; border-radius: 999px; background: {{t.container}}; color: {{t.onContainer}}; font-size: 14px; font-weight: 600; display: flex; align-items: center">Unread</span>
+<span style="min-height: 34px; padding: 0 14px; border-radius: 999px; background: {{t.container}}; color: {{t.onContainer}}; font-size: 14px; font-weight: 600; display: flex; align-items: center">Watched</span>
+</div>
+<span style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em">Explore Diving</span>
+<div style="background: {{t.surface}}; border-radius: 22px; overflow: hidden; box-shadow: {{t.cardShadow}}">
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px">
+<span style="width: 42px; height: 42px; border-radius: 13px; background: {{t.container}}; color: {{t.primary}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" style="fill: currentColor"><path d="M5 4.5h14a2 2 0 012 2v8.5a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6.5a2 2 0 012-2z"/></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">Technical Diving</span><span style="display: block; font-size: 13px; color: {{t.ink2}}">Gas density limits… · kelpie · 22m</span></span>
+<span style="min-width: 26px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">12</span>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px; border-top: 1px solid {{t.line}}">
+<span style="width: 42px; height: 42px; border-radius: 13px; background: {{t.container}}; color: {{t.primary}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" style="fill: currentColor"><path d="M5 4.5h14a2 2 0 012 2v8.5a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6.5a2 2 0 012-2z"/></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">Basic Scuba</span><span style="display: block; font-size: 13px; color: {{t.ink2}}">Ears won’t clear below 6 m · 2m</span></span>
+<span style="min-width: 26px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">4</span>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px; border-top: 1px solid {{t.line}}">
+<span style="width: 42px; height: 42px; border-radius: 13px; background: {{t.quiet}}; color: {{t.ink2}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"><path d="M5 4.5h14a2 2 0 012 2v8.5a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6.5a2 2 0 012-2z"/></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 500">Rebreather Diving</span><span style="display: block; font-size: 13px; color: {{t.ink2}}">Sorb duration in cold water · 3h</span></span>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: {{t.surface}}; box-shadow: {{t.cardShadow}}">
+<span style="width: 34px; height: 34px; border-radius: 999px; background: #FFD7A8; color: #6B3A00; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">D</span>
+<span style="flex: 1; font-size: 14px; line-height: 1.4"><strong style="color: {{t.link}}">deepstop_dave</strong> quoted your post</span>
+<span style="font-size: 13px; font-weight: 700; color: {{t.link}}">Reply</span>
+</div>
+</div>
+<div style="position: absolute; left: 14px; right: 14px; bottom: 24px; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: {{t.tab}}; box-shadow: 0 12px 30px rgba(0,0,0,0.22)">
+<span style="flex: 1; min-height: 52px; border-radius: 999px; background: {{t.tabSel}}; color: {{t.tabSelFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 700"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: currentColor"><path d="M5 4.5h14a2 2 0 012 2v8.5a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6.5a2 2 0 012-2z"/></svg>Forums</span>
+<span style="flex: 1; min-height: 52px; color: {{t.tabFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 600"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/></svg>New</span>
+<span style="flex: 1; min-height: 52px; color: {{t.tabFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 600"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round"><path d="M11 4a7 7 0 110 14 7 7 0 010-14zM20.5 20.5L16 16"/></svg>Search</span>
+<span style="flex: 1; min-height: 52px; color: {{t.tabFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 600"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"><path d="M6 16.5V11a6 6 0 1112 0v5.5l1.6 1.8H4.4zM10 21h4"/></svg>Alerts</span>
+<span style="flex: 1; min-height: 52px; color: {{t.tabFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 600"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9"><path d="M12 4a4 4 0 110 8 4 4 0 010-8zM4.5 21c1-4 3.8-6 7.5-6s6.5 2 7.5 6"/></svg>Me</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":null},"$preview":{"width":390,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = { bg: '#F2F1EE', hero: '#0B2545', onHero: '#FFFFFF', heroBtn: 'rgba(255,255,255,0.14)', feature: '#C8261F', onFeature: '#FFFFFF', surface: '#FFFFFF', ink: '#14171C', ink2: '#555A63', primary: '#C8261F', onPrimary: '#FFFFFF', container: '#F8E1DE', onContainer: '#7E1510', quiet: '#ECEAE5', line: '#E6E3DD', link: '#B22119', badge: '#D23028', tab: '#0B2545', tabFg: '#BCC8D8', tabSel: '#FFFFFF', tabSelFg: '#0B2545', cardShadow: '0 0 0 1px rgba(0,0,0,0.05)' };
+    return { t: Object.assign({}, d, this.props.theme || {}) };
+  }
+}
+</script>
+</body>
+</html>

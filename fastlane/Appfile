@@ -1,0 +1,3 @@
+app_identifier("app.scubatalk")
+package_name("app.scubatalk")
+# Apple: the team and App Store Connect API key come from env (see docs/release.md).

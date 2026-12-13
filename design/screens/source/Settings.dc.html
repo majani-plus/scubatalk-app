@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 54px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<nav style="display: flex; align-items: center; gap: 8px">
+<a href="Profile.dc.html" aria-label="Back to profile" style="width: 44px; height: 44px; border-radius: 999px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.06), 0 4px 12px rgba(15,35,60,0.08); display: flex; align-items: center; justify-content: center; color: #17263D"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg></a>
+</nav>
+<h1 style="margin: 0 0 4px; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Settings</h1>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<h2 style="margin: 8px 4px 0; font-size: 14px; font-weight: 700; color: #506078">{{g.title}}</h2>
+<div style="background: #F8FAFC; border-radius: 22px; box-shadow: 0 0 0 1px rgba(15,35,60,0.05); overflow: hidden">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px 0 12px; border-top: {{r.border}}">
+<span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: {{r.tile}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{r.d}}"/></svg></span>
+<span style="flex: 1; font-size: 16px; font-weight: 500">{{r.label}}</span>
+<sc-if value="{{r.isToggle}}" hint-placeholder-val="{{ false }}"><span role="switch" aria-checked="{{r.on}}" aria-label="{{r.label}}" style="width: 52px; height: 32px; border-radius: 999px; background: {{r.track}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{r.knob}}; width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2)"></span></span></sc-if>
+<sc-if value="{{r.isValue}}" hint-placeholder-val="{{ true }}"><span style="font-size: 15px; color: #5E6C82">{{r.value}}</span><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="flex: none; fill: none; stroke: #8A97AA; stroke-width: 2.4; stroke-linecap: round"><path d="M9 6l6 6-6 6"/></svg></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<p style="margin: 6px 4px 0; font-size: 13px; line-height: 1.5; color: #506078">ScubaTalk is an unofficial, open-source app for ScubaBoard and isn’t affiliated with it. Posts and usernames belong to ScubaBoard and its members.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      user: 'M12 4a4 4 0 110 8 4 4 0 010-8zM4.5 21c1-4 3.8-6 7.5-6s6.5 2 7.5 6',
+      pen: 'M4 20h4L19 9l-4-4L4 16z',
+      lock: 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z',
+      quote: 'M5 11h4v6H5zM5 11c0-3 1-5 4-6M14 11h4v6h-4zM14 11c0-3 1-5 4-6',
+      at: 'M16 12a4 4 0 11-1.2-2.8V13a2 2 0 004 0v-1a7 7 0 10-3 5.7',
+      heart: 'M12 19s-6-3.8-6-8.5A3.4 3.4 0 0112 8a3.4 3.4 0 016 2.5C18 15.2 12 19 12 19z',
+      moon: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',
+      text: 'M4 7V5h16v2M9 19h6M12 5v14',
+      image: 'M4 6h16v13H4zM4 15l4-4 4 4 3-3 5 5'
+    };
+    const mk = (rows) => rows.map((r, i) => ({ ...r, d: I[r.icon], border: i === 0 ? '0' : '1px solid #E0E6EE', isToggle: r.on !== undefined, isValue: r.on === undefined, track: r.on ? '#24507F' : '#C3CDDA', knob: r.on ? '23px' : '3px' }));
+    return {
+      groups: [
+        { title: 'Account', rows: mk([
+          { icon: 'user', tile: '#24507F', label: 'Profile and dive details', value: '' },
+          { icon: 'pen', tile: '#24507F', label: 'Signature', value: '' },
+          { icon: 'lock', tile: '#5E6C82', label: 'Privacy', value: 'Members' }
+        ]) },
+        { title: 'Alerts and push', rows: mk([
+          { icon: 'quote', tile: '#B4473E', label: 'Quotes of my posts', on: true },
+          { icon: 'at', tile: '#B4473E', label: 'Mentions', on: true },
+          { icon: 'heart', tile: '#B4473E', label: 'Reactions', on: false }
+        ]) },
+        { title: 'App', rows: mk([
+          { icon: 'moon', tile: '#17375C', label: 'Appearance', value: 'Automatic' },
+          { icon: 'text', tile: '#17375C', label: 'Text size', value: 'Large' },
+          { icon: 'image', tile: '#17375C', label: 'Load images on cellular', on: true }
+        ]) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

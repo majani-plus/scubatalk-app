@@ -1,0 +1,12 @@
+# The awaiting-approval banner (run with an account the site hasn't approved yet).
+appId: app.scubatalk
+---
+- runFlow: 00-launch.yaml
+- tapOn: "Log in"
+- tapOn: { id: "login-username" }
+- inputText: ${LOGIN}
+- tapOn: { id: "login-password" }
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil: { visible: ".*awaiting approval.*", timeout: 60000 }
+- takeScreenshot: 30-feed-banner

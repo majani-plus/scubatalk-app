@@ -1,0 +1,29 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 Majani Plus LLC",
+    "categories": ["SOCIAL_NETWORKING", "SPORTS"],
+    "info": {
+      "en-US": {
+        "title": "ScubaTalk",
+        "subtitle": "Read the dive forums, natively",
+        "description": "ScubaTalk is a free, open-source app for the ScubaBoard diving forums, built for your phone.\n\nRead every forum in a calm, native layout with text that's easy on the eyes, in light or dark mode. Threads open where you left off, with a clear \"new since your last visit\" marker and a one-tap jump to the latest post. Polls, question threads with votes, quotes, spoilers, photos and videos all display natively.\n\nLog in with your existing ScubaBoard account to reply, quote, react, vote, send direct messages and get your alerts. Or browse as a guest; reading needs no account.\n\nFEATURES\n• All ScubaBoard forums, threads, polls and question threads\n• Opens threads at your first unread post\n• Feed: unread, watched and new posts in one place\n• Search threads, posts and members\n• Alerts and direct messages\n• Reply, quote, react and vote\n• Member profiles with dive details\n• Media gallery and resources\n• Light and dark mode, adjustable text size\n• Report posts, block members and filter words\n\nPRIVATE BY DESIGN\nYour username and password go straight to ScubaBoard. We don't run servers that receive your posts or messages, and there are no ads, analytics or tracking.\n\nUNOFFICIAL\nScubaTalk is an independent app made by Majani Plus LLC. It is not affiliated with, endorsed or sponsored by ScubaBoard or its owners. Posts and usernames belong to ScubaBoard and its members. ScubaBoard's own rules apply to everything you post.",
+        "keywords": ["scuba", "diving", "dive", "forum", "divers", "tec", "rebreather", "cave", "freediving", "community", "reader"],
+        "promoText": "The diving forums, in a calm native app. Free, open source, no ads or tracking.",
+        "marketingUrl": "https://scubatalk.app",
+        "supportUrl": "https://scubatalk.app/support",
+        "privacyPolicyUrl": "https://scubatalk.app/privacy"
+      }
+    },
+    "review": {
+      "firstName": "",
+      "lastName": "",
+      "email": "hello@scubatalk.app",
+      "phone": "",
+      "demoUsername": "",
+      "demoPassword": "",
+      "demoRequired": true,
+      "notes": "ScubaTalk is a free, open-source (MIT), unofficial client for the ScubaBoard forums (scubaboard.com), made by Majani Plus LLC and not affiliated with ScubaBoard. Reading works without an account (tap Browse as guest). To test posting, use the demo ScubaBoard account above; please don't publish posts, since they are public on ScubaBoard.\n\nThe app doesn't create accounts; credentials go only to scubaboard.com. We run no server that receives user content. Content safety: every post has Report (to ScubaBoard's moderators, and hidden for the reporter at once), members can be blocked, words can be filtered, and terms are accepted at sign-in. Reports emailed to hello@scubatalk.app are reviewed within 24 hours and the content can be hidden for all users. Crash reporting can be turned off in Settings."
+      }
+  }
+}

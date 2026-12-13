@@ -1,0 +1,51 @@
+# Read-only tour of the remaining screens as a logged-in member. No writes.
+appId: app.scubatalk
+---
+- runFlow: 01-login-read.yaml
+- tapOn: "Back"
+- tapOn: "Search"
+- tapOn: "Keywords"
+- inputText: "nitrox" # unapproved accounts get the site's permission error here
+- pressKey: Enter
+- extendedWaitUntil: { visible: ".*nitrox.*|.*Nitrox.*|Couldn.t search", timeout: 60000 }
+- takeScreenshot: 10-search
+- tapOn: "Alerts"
+- extendedWaitUntil: { visible: "Alerts", timeout: 30000 }
+- takeScreenshot: 11-alerts
+- tapOn: "Feed"
+- tapOn: "Messages.*"
+- extendedWaitUntil: { visible: "Messages", timeout: 30000 }
+- takeScreenshot: 12-messages
+- tapOn: "Back"
+- tapOn: "Me"
+- tapOn: "View profile"
+- extendedWaitUntil: { visible: ".*${LOGIN}.*", timeout: 30000 }
+- takeScreenshot: 13-profile
+- scrollUntilVisible:
+    element: ".*Posts and threads.*"
+    direction: DOWN
+- tapOn: ".*Posts and threads.*"
+- takeScreenshot: 14-activity
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: "Back"
+    direction: UP
+- tapOn: "Back"
+- tapOn: ".*Bookmarks.*"
+- takeScreenshot: 15-bookmarks
+- tapOn: "Back"
+- tapOn: ".*Media gallery.*"
+- extendedWaitUntil: { visible: "Media", timeout: 30000 }
+- takeScreenshot: 16-media
+- tapOn: "Back"
+- tapOn: ".*Resources.*"
+- takeScreenshot: 17-resources
+- tapOn: "Back"
+- tapOn: ".*Settings.*"
+- takeScreenshot: 18-settings
+- tapOn: ".*Two-step.*"
+- takeScreenshot: 19-two-step
+- tapOn: "Back"
+- tapOn: ".*Preferences.*"
+- takeScreenshot: 20-preferences
+- tapOn: "Back"

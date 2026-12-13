@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>React to a post</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div aria-hidden="true" style="padding: 120px 12px 0">
+<div style="background: #F8FAFC; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 999px; background: #C7E2FF; color: #17375C; font-weight: 700; display: flex; align-items: center; justify-content: center">D</span><span style="font-weight: 700; color: #24507F">deepstop_dave</span></div>
+<p style="margin: 0; font-size: 17px; line-height: 1.55">50% is the standard choice at that depth. It’s switchable at 21&nbsp;m and does most of the work.</p>
+</div>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(11,31,58,0.38)"></div>
+<div role="menu" aria-label="Reactions" style="position: absolute; left: 16px; right: 16px; top: 300px; padding: 8px; border-radius: 999px; background: #F8FAFC; box-shadow: 0 16px 40px rgba(11,31,58,0.28); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{reactions}}" as="r" hint-placeholder-count="8">
+<button role="menuitem" aria-label="{{r.name}}" style="height: 40px; border-radius: 999px; border: 0; background: {{r.ring}}; display: flex; align-items: center; justify-content: center; padding: 0">
+<span style="width: 32px; height: 32px; border-radius: 999px; background: {{r.bg}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="fill: {{r.fill}}; stroke: {{r.stroke}}; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{r.d}}"/></svg></span>
+</button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 16px; top: 360px; padding: 6px 12px; border-radius: 10px; background: #17263D; color: #FFFFFF; font-size: 13px; font-weight: 600">Like · tap again to remove</div>
+<section role="dialog" aria-label="Reactions to this post" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8FAFC; border-radius: 32px 32px 0 0; padding: 10px 20px 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -12px 40px rgba(11,31,58,0.18)">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: #C3CDDA"></span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em">Reactions · 12</h2>
+<div style="display: flex; gap: 6px">
+<button style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #17263D; color: #FFFFFF; font: 700 14px Inter, sans-serif">All 12</button>
+<button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: #E5EBF2; color: #17263D; font: 600 13px Inter, sans-serif">Like 8</button>
+<button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: #E5EBF2; color: #17263D; font: 600 13px Inter, sans-serif">Thanks 3</button>
+<button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: #E5EBF2; color: #17263D; font: 600 13px Inter, sans-serif">Brilliant! 1</button>
+</div>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+<span style="width: 40px; height: 40px; border-radius: 999px; background: {{p.bg}}; color: {{p.fg}}; font-weight: 700; display: flex; align-items: center; justify-content: center">{{p.initial}}</span>
+<span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">{{p.name}}</span><span style="display: block; font-size: 13px; color: #5E6C82">{{p.title}}</span></span>
+<span style="font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: {{p.chipBg}}; color: {{p.chipFg}}">{{p.reaction}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = [
+      { name: 'Like', bg: '#24507F', fill: '#FFFFFF', stroke: 'none', d: 'M7 11v9H4v-9zM8 11l4-7a2 2 0 013 2l-1 4h6a2 2 0 012 2l-2 7a2 2 0 01-2 1H8z' },
+      { name: 'Brilliant!', bg: '#FFC21A', fill: 'none', stroke: '#5C3D00', d: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z' },
+      { name: 'Bullseye!', bg: '#C2453C', fill: 'none', stroke: '#FFFFFF', d: 'M12 3a9 9 0 110 18 9 9 0 010-18zM12 8a4 4 0 110 8 4 4 0 010-8zM12 11.5v1' },
+      { name: 'Thanks', bg: '#E8457E', fill: '#FFFFFF', stroke: 'none', d: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z' },
+      { name: 'Funny', bg: '#FFB020', fill: 'none', stroke: '#5C3D00', d: 'M12 3a9 9 0 110 18 9 9 0 010-18zM8 13c1 2 2.3 3 4 3s3-1 4-3zM9 9h.01M15 9h.01' },
+      { name: 'Sadness', bg: '#6C8CB5', fill: 'none', stroke: '#FFFFFF', d: 'M12 3a9 9 0 110 18 9 9 0 010-18zM8.5 16c1-1.2 2.1-1.8 3.5-1.8s2.5.6 3.5 1.8M9 9.5h.01M15 9.5h.01' },
+      { name: 'Confusing', bg: '#8E5BE0', fill: 'none', stroke: '#FFFFFF', d: 'M9 9a3 3 0 115 2c-1 .8-2 1.4-2 3M12 18h.01' },
+      { name: 'Disagree', bg: '#5E6C82', fill: '#FFFFFF', stroke: 'none', d: 'M17 13V4h3v9zM16 13l-4 7a2 2 0 01-3-2l1-4H4a2 2 0 01-2-2l2-7a2 2 0 012-1h10z' }
+    ];
+    return {
+      reactions: R.map((r, i) => ({ ...r, ring: i === 0 ? '#DCE4EF' : 'transparent' })),
+      people: [
+        { initial: 'K', name: 'kelpie', title: 'Contributor', reaction: 'Like', bg: '#CDEFE6', fg: '#0B5E46', chipBg: '#DCE4EF', chipFg: '#17375C' },
+        { initial: 'P', name: 'Pisa', title: 'ScubaBoard Supporter', reaction: 'Brilliant!', bg: '#FFE2C2', fg: '#7A3D00', chipBg: '#FFF1C7', chipFg: '#6B4A00' },
+        { initial: 'J', name: 'jborg', title: 'Registered', reaction: 'Thanks', bg: '#E3DAFF', fg: '#4A2A9A', chipBg: '#FFE0EC', chipFg: '#9A1D4E' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

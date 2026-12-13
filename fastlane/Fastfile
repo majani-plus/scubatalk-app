@@ -1,0 +1,73 @@
+# Legacy local build lanes, kept for reference. Releases are built and submitted with EAS (see docs/release.md);
+# fastlane is only used there for store listing uploads (`fastlane run ...`).
+
+default_platform(:ios)
+
+def build_number
+  ENV.fetch("BUILD_NUMBER") { UI.user_error!("Set BUILD_NUMBER (higher than both stores' latest)") }
+end
+
+def prebuild(platform)
+  Dir.chdir("..") do
+    sh("bun", "install", "--frozen-lockfile")
+    sh({ "BUILD_NUMBER" => build_number }, "bunx", "expo", "prebuild", "--clean", "--platform", platform)
+  end
+end
+
+platform :ios do
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    prebuild("ios")
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+    )
+    match(type: "appstore", readonly: true, api_key: api_key, app_identifier: "app.scubatalk")
+    update_code_signing_settings(
+      path: "ios/ScubaTalk.xcodeproj",
+      use_automatic_signing: false,
+      team_id: ENV.fetch("APPLE_TEAM_ID"),
+      profile_name: "match AppStore app.scubatalk",
+      code_sign_identity: "Apple Distribution",
+    )
+    build_app(workspace: "ios/ScubaTalk.xcworkspace", scheme: "ScubaTalk", export_method: "app-store", output_directory: "build")
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end
+
+platform :android do
+  def signed_gradle(task)
+    prebuild("android")
+    gradle(
+      project_dir: "android",
+      task: task,
+      build_type: "Release",
+      properties: {
+        "android.injected.signing.store.file" => ENV.fetch("ANDROID_KEYSTORE_PATH"),
+        "android.injected.signing.store.password" => ENV.fetch("ANDROID_KEYSTORE_PASSWORD"),
+        "android.injected.signing.key.alias" => ENV.fetch("ANDROID_KEY_ALIAS"),
+        "android.injected.signing.key.password" => ENV.fetch("ANDROID_KEY_PASSWORD"),
+      },
+    )
+  end
+
+  desc "Build an AAB and upload it to Play internal testing as a draft"
+  lane :internal do
+    signed_gradle("bundle")
+    upload_to_play_store(
+      track: "internal",
+      release_status: "draft",
+      json_key: ENV.fetch("PLAY_JSON_KEY_PATH"),
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+    )
+  end
+
+  desc "Build a signed APK for the GitHub release (side-loading)"
+  lane :apk do
+    signed_gradle("assemble")
+    apk = lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH]
+    sh("shasum", "-a", "256", apk)
+    UI.success("APK: #{apk}. Attach it to a GitHub release by hand.")
+  end
+end

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resources</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9EEF4; font-family: Inter, system-ui, sans-serif; color: #17263D">
+<div style="padding: 54px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<nav style="display: flex; align-items: center; gap: 8px">
+<a href="Profile.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; background: #F8FAFC; box-shadow: 0 0 0 1px rgba(15,35,60,0.06), 0 4px 12px rgba(15,35,60,0.08); display: flex; align-items: center; justify-content: center; color: #17263D"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg></a>
+</nav>
+<div>
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Resources</h1>
+<p style="margin: 6px 0 0; font-size: 15px; color: #506078">Dive software, tools and documents shared by members.</p>
+</div>
+<div style="display: flex; gap: 8px; margin-right: -16px">
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #17375C; color: #F4F7FB; font: 700 14px Inter, sans-serif">All</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Dive planning</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Documents</button>
+<button style="flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #F8FAFC; color: #17263D; font: 600 14px Inter, sans-serif; box-shadow: 0 0 0 1px rgba(15,35,60,0.1)">Watched</button>
+</div>
+<sc-for list="{{items}}" as="r" hint-placeholder-count="4">
+<a href="Resources.dc.html" style="display: flex; gap: 14px; padding: 14px; border-radius: 22px; background: #F8FAFC; color: #17263D; text-decoration: none; box-shadow: 0 0 0 1px rgba(15,35,60,0.05), 0 4px 14px rgba(15,35,60,0.05)">
+<span style="flex: none; width: 52px; height: 52px; border-radius: 15px; background: {{r.tile}}; color: #FFFFFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{r.mono}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 17px; font-weight: 800">{{r.name}}</span><span style="font-size: 13px; font-weight: 600; color: #5E6C82">{{r.version}}</span></span>
+<span style="font-size: 14px; line-height: 1.4; color: #506078">{{r.tag}}</span>
+<span style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #5E6C82; font-variant-numeric: tabular-nums">
+<span style="display: flex; align-items: center; gap: 3px; color: #17263D; font-weight: 700"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="fill: #B4473E"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>{{r.rating}}</span>
+<span>{{r.downloads}} downloads</span><span>{{r.updated}}</span>
+</span>
+</span>
+</a>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="TabBar" active="me" hint-size="390px,104px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      items: [
+        { mono: 'DP', tile: '#24507F', name: 'Deco planner sheet', version: 'v3.2', tag: 'Spreadsheet for Bühlmann plans with gradient factors and gas use.', rating: '4.8', downloads: '12.4k', updated: 'Updated Oct' },
+        { mono: 'GB', tile: '#B4473E', name: 'Gas blending tables', version: 'v1.6', tag: 'Partial-pressure fill tables for nitrox and trimix, printable.', rating: '4.6', downloads: '8.1k', updated: 'Updated Aug' },
+        { mono: 'CL', tile: '#2F6B4F', name: 'Pre-dive checklist', version: 'v2.0', tag: 'Laminate-ready checklist for twinset and sidemount divers.', rating: '4.9', downloads: '21k', updated: 'Updated Jun' },
+        { mono: 'LB', tile: '#6A4A9C', name: 'Dive log template', version: 'v5.1', tag: 'A clean, printable logbook page with fields for tech dives.', rating: '4.4', downloads: '5.3k', updated: 'Updated Mar' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
