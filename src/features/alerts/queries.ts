@@ -32,14 +32,32 @@ export const setAlertUnread = (data: InfiniteData<Paged<Alert>> | undefined, id:
     pages: data.pages.map((p) => ({ ...p, items: p.items.map((a) => (a.id === id ? { ...a, unread } : a)) })),
   };
 
-/** A write: long-press an alert to mark it read or unread. Flips the row at once and puts it back on failure. */
+/**
+ * Set one alert read or unread, as the site's own alert list does (`alert-toggle` with `unread=0|1`).
+ * Explicit, so repeating it is safe; the SDK's `toggleRead` flips whatever the site has. The JSON reply's
+ * visitor counts update the session (tab badge).
+ */
+export const setAlertRead = (id: number, unread: boolean) =>
+  db.request({
+    operation: 'alerts.setRead',
+    action: `mark alert ${id} ${unread ? 'unread' : 'read'}`,
+    path: `/account/alert-toggle?alert_id=${Math.trunc(id)}`,
+    method: 'POST',
+    idempotent: true,
+    fields: { unread: unread ? 1 : 0 },
+    parse: () => undefined,
+  });
+
+/**
+ * A write: flip an alert between read and unread (long-press), or mark it read (tap on an unread one).
+ * The row changes at once and goes back on failure.
+ */
 export function useToggleAlertRead() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (a: Alert) => db.alerts.toggleRead(a.id),
+    mutationFn: (a: Alert) => setAlertRead(a.id, !a.unread),
     onMutate: (a) => qc.setQueryData<InfiniteData<Paged<Alert>>>(['alerts'], (d) => setAlertUnread(d, a.id, !a.unread)),
     onError: (_e, a) =>
       qc.setQueryData<InfiniteData<Paged<Alert>>>(['alerts'], (d) => setAlertUnread(d, a.id, a.unread)),
-    // The site's unread count (tab badge) comes back with the next JSON reply.
   });
 }

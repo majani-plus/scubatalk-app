@@ -57,13 +57,12 @@ test('the user list is replaced only when an update carries one; active members 
   expect(roomUsers({ ...r, users: [gone, bob] }).map((u) => u.name)).toEqual(['Bob']);
 });
 
-test('polling slows down in a quiet room and speeds up when messages arrive', () => {
-  expect(nextDelay(0, false)).toBe(10_000);
-  expect(nextDelay(1, true)).toBe(10_000);
-  expect(nextDelay(1, false)).toBe(30_000);
-  expect(nextDelay(3, true)).toBe(30_000);
-  expect(nextDelay(6, false)).toBe(60_000);
-  expect(nextDelay(50, true)).toBe(60_000);
+test('polling keeps the site page pace: 5 s while active or just after news, else 30 s', () => {
+  expect(nextDelay(0, false)).toBe(5_000);
+  expect(nextDelay(2, false)).toBe(5_000);
+  expect(nextDelay(3, false)).toBe(30_000);
+  expect(nextDelay(50, false)).toBe(30_000);
+  expect(nextDelay(50, true)).toBe(5_000);
 });
 
 test('the Forums row names the last member message, in words', () => {

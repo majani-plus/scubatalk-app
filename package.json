@@ -80,7 +80,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|scubatalk-client|@shopify/flash-list|nitro-core|react-native-nitro-modules|react-native-mmkv)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|scubatalk-client|@shopify/flash-list|nitro-core|react-native-nitro-modules|react-native-mmkv)"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",

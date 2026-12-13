@@ -207,7 +207,15 @@ function AlertRow({ alert, first, last }: { alert: Alert; first: boolean; last: 
         .join(', ')}
       accessibilityActions={[{ name: 'longpress', label: toggleLabel }]}
       onAccessibilityAction={() => toggle.mutate(alert)}
-      onPress={url ? () => void openAlert(url) : undefined}
+      onPress={
+        url
+          ? () => {
+              // Like the site, opening an alert reads it.
+              if (alert.unread) toggle.mutate(alert);
+              void openAlert(url);
+            }
+          : undefined
+      }
       onLongPress={() => toggle.mutate(alert)}
       style={({ pressed }) => [
         st.row,

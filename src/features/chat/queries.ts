@@ -43,12 +43,12 @@ const patch = (fn: (room: ChatRoom) => ChatRoom) =>
   queryClient.setQueryData<ChatRoom>(KEY, (room) => (room ? fn(room) : room));
 
 /**
- * Wait before the next poll. A quiet room slows down: 10 s while messages come in, 30 s once polls come
- * back empty (at once when the site says nobody is chatting, as its own page does), 60 s after a while.
+ * Wait before the next poll, at the site's own chat page pace (its `refreshActive` and `refreshInactive`):
+ * 5 s while you're active in the chat, 30 s otherwise. A few quick polls follow anything new, since a
+ * conversation is going on. Build 12 waited up to 60 s in a quiet room, so new messages seemed never to come.
  */
 export function nextDelay(emptyPolls: number, active: boolean) {
-  if (emptyPolls === 0 || (active && emptyPolls < 3)) return 10_000;
-  return emptyPolls < 6 ? 30_000 : 60_000;
+  return active || emptyPolls < 3 ? 5_000 : 30_000;
 }
 
 /**
@@ -74,18 +74,19 @@ export function useChatPoll(enabled: boolean) {
     const ctl = new AbortController();
     const tick = async () => {
       const room = queryClient.getQueryData<ChatRoom>(KEY);
-      let active = false;
+      let delay = nextDelay(empty.current, false);
       if (room) {
         try {
           const u = await db.chat.since(room.lastId, { priority: 'low', signal: ctl.signal });
-          active = u.active;
           empty.current = u.messages.length ? 0 : empty.current + 1;
+          delay = nextDelay(empty.current, u.active);
           patch((r) => mergeUpdate(r, u));
         } catch {
           empty.current += 1; // offline or the site is busy: back off like a quiet room
+          delay = nextDelay(empty.current, false);
         }
       }
-      if (!stop) timer = setTimeout(tick, nextDelay(empty.current, active));
+      if (!stop) timer = setTimeout(tick, delay);
     };
     // Opening the screen catches up at once (the room may be minutes old); after a send, the reply did that.
     timer = setTimeout(tick, kicked.current ? nextDelay(0, true) : 0);
