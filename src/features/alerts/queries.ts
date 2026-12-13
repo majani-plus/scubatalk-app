@@ -33,20 +33,10 @@ export const setAlertUnread = (data: InfiniteData<Paged<Alert>> | undefined, id:
   };
 
 /**
- * Set one alert read or unread, as the site's own alert list does (`alert-toggle` with `unread=0|1`).
- * Explicit, so repeating it is safe; the SDK's `toggleRead` flips whatever the site has. The JSON reply's
- * visitor counts update the session (tab badge).
+ * Set one alert read or unread (explicit, so repeating it is safe; `toggleRead` would flip whatever the
+ * site has). The JSON reply's visitor counts update the session (tab badge).
  */
-export const setAlertRead = (id: number, unread: boolean) =>
-  db.request({
-    operation: 'alerts.setRead',
-    action: `mark alert ${id} ${unread ? 'unread' : 'read'}`,
-    path: `/account/alert-toggle?alert_id=${Math.trunc(id)}`,
-    method: 'POST',
-    idempotent: true,
-    fields: { unread: unread ? 1 : 0 },
-    parse: () => undefined,
-  });
+export const setAlertRead = (id: number, unread: boolean) => db.alerts.setRead(id, !unread);
 
 /**
  * A write: flip an alert between read and unread (long-press), or mark it read (tap on an unread one).
