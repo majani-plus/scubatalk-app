@@ -6,8 +6,8 @@ appId: app.scubatalk
 - tapOn:
     id: "login-username"
 - inputText: ${LOGIN}
-- tapOn:
-    id: "login-password"
+# Next moves to the password field (a tap can miss it under the keyboard at large text sizes).
+- pressKey: Enter
 - inputText: ${PASSWORD}
 # Submit with the keyboard's Go key (hideKeyboard is unreliable on iOS).
 - pressKey: Enter

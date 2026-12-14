@@ -18,6 +18,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ### Fixed
 
+- On the login screen, Next moves to the password field, and the field you're typing in stays above the keyboard at large text sizes.
 - Notifications say what happened: "New follower", or the thread's title with who replied, quoted, mentioned or reacted, instead of "New alert at ScubaBoard". Notifications from the same thread are grouped.
 - The reply box stays above the keyboard, and taps on the reply bar no longer reach the posts behind it.
 - The app opens on Feed with the Feed tab selected.

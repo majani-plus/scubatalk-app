@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
+import { type Ref, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
   TextInput,
+  type TextInputInstance,
   type TextInputProps,
   View,
 } from 'react-native';
@@ -18,6 +19,7 @@ export type TextFieldProps = TextInputProps & {
   error?: string;
   /** Password field with a show/hide button. */
   secret?: boolean;
+  ref?: Ref<TextInputInstance>;
 };
 
 /** Labelled text field (radius 16, `fill`). The label stays visible above the field. */
