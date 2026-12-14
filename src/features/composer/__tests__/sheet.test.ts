@@ -1,4 +1,4 @@
-import { MIN_VISIBLE, release, sheetTop, snapTop } from '../sheet';
+import { MIN_VISIBLE, release, ridingTop, sheetTop, snapTop } from '../sheet';
 
 const g = { winH: 800, topInset: 40, kb: 0, gap: 8 };
 
@@ -31,4 +31,13 @@ test('the half sheet keeps its room above the keyboard as the keyboard rises', (
   // Never above full, never below the bottom (opening from off screen).
   expect(sheetTop(kbUp, true, -2000)).toBe(62);
   expect(sheetTop(kbUp, true, 5000)).toBe(923);
+});
+
+test('closing with the keyboard up, the sheet rides down on it and is gone when it is', () => {
+  // Sheet top at 250 over a 336pt keyboard on a 923pt screen.
+  expect(ridingTop(923, 250, 336, 336)).toBe(250);
+  expect(ridingTop(923, 250, 336, 168)).toBe(923 - (923 - 250) / 2);
+  expect(ridingTop(923, 250, 336, 0)).toBe(923);
+  // No keyboard at the start: no limit.
+  expect(ridingTop(923, 250, 0, 0)).toBe(0);
 });

@@ -7,10 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { makeStyles, useTheme } from '@/theme';
 import { ease, Icon, ms } from '@/ui';
-import { release, type SheetGeo, sheetTop, snapTop } from './sheet';
+import { release, ridingTop, type SheetGeo, sheetTop, snapTop } from './sheet';
 import { cs } from './strings';
 
 export type SheetApi = { close: () => void };
+
+/** Close with the keyboard up: the keyboard sets the pace (`ridingTop`); this slide only backs it up. */
+const KEYBOARD_CLOSE_MS = 400;
 
 /**
  * The composer as a sheet over the screen it came from (the route is a transparentModal, or `inline`:
@@ -85,14 +88,29 @@ export function ComposerSheet({
   };
   // Closing runs on JS, like ui/BottomSheet: slide down, then pop on a timer (no worklet→JS callback), once.
   const closing = useSharedValue(false);
+  const closeTop = useSharedValue(0);
+  const closeKb = useSharedValue(0);
   const close = () => {
     if (locked) return settle(half.get(), topNow());
     if (closing.get()) return;
     closing.set(true);
-    // The keyboard goes down with the sheet, from the start (the sheet rides on it, so they move as one).
+    // The keyboard goes down from the start of the close. With it up, the sheet rides down on it, frame by
+    // frame (`ridingTop`), so they leave together; the slide below is the fallback should it not move.
+    const k0 = -kb.height.get();
+    const kbUp = k0 > 1;
+    if (kbUp) {
+      closeTop.set(topNow());
+      closeKb.set(k0);
+    }
+    const dur = kbUp ? KEYBOARD_CLOSE_MS : ms.sheetClose;
     Keyboard.dismiss();
-    drag.set(withTiming(area.get() - snapTop(half.get(), geo()), { duration: ms.sheetClose, easing: ease.out }));
-    setTimeout(onClosed, ms.sheetClose);
+    drag.set(
+      withTiming(area.get() - snapTop(half.get(), { ...geo(), kb: 0 }), {
+        duration: dur,
+        easing: kbUp ? ease.inOut : ease.out,
+      }),
+    );
+    setTimeout(onClosed, dur);
   };
 
   const pan = usePanGesture({
@@ -119,13 +137,14 @@ export function ComposerSheet({
     const k = -kb.height.get();
     const g = { winH: area.get(), topInset, kb: k, gap };
     // Above the keyboard when it's up, above the home indicator / nav bar when it's down.
-    return { top: sheetTop(g, half.get(), drag.get()), paddingBottom: Math.max(bottomInset, k) };
+    const top = Math.max(sheetTop(g, half.get(), drag.get()), ridingTop(g.winH, closeTop.get(), closeKb.get(), k));
+    return { top, paddingBottom: Math.max(bottomInset, k) };
   });
   // The scrim follows the sheet: clear off screen, light at half (the thread stays readable), full at full.
   const scrimStyle = useAnimatedStyle(() => {
     const g = { winH: area.get(), topInset, kb: -kb.height.get(), gap };
     const fullTop = snapTop(false, g);
-    const top = sheetTop(g, half.get(), drag.get());
+    const top = Math.max(sheetTop(g, half.get(), drag.get()), ridingTop(g.winH, closeTop.get(), closeKb.get(), g.kb));
     return { opacity: Math.min(1, Math.max(0, (g.winH - top) / Math.max(1, g.winH - fullTop))) };
   });
 

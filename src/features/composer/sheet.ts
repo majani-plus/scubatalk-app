@@ -23,6 +23,16 @@ export function sheetTop(g: SheetGeo, half: boolean, drag: number): number {
   return Math.min(g.winH, Math.max(snapTop(false, g), snapTop(half, g) + drag));
 }
 
+/**
+ * Top edge while the sheet closes as the keyboard goes down (`kb0`: its height when the close started,
+ * `kb`: now; `top0`: the top edge then): the sheet rides on the keyboard, the part still showing above it
+ * shrinking with it, so both are gone together. 0 (no limit) when the keyboard wasn't up.
+ */
+export function ridingTop(winH: number, top0: number, kb0: number, kb: number): number {
+  'worklet';
+  return kb0 > 0 ? winH - (winH - top0) * Math.min(1, Math.max(0, kb / kb0)) : 0;
+}
+
 /** Where a drag lands: the nearest snap to where the fling would carry it (0.15 s of velocity). */
 export function release(top: number, vy: number, g: SheetGeo, canHalf: boolean): 'full' | 'half' | 'close' {
   'worklet';

@@ -144,6 +144,19 @@ export function SheetGrab({ children }: { children: ReactNode }) {
   );
 }
 
+/** Close with the keyboard up: the keyboard sets the pace (`ridingDrop`); the slide only backs it up. */
+const KEYBOARD_CLOSE_MS = 400;
+
+/**
+ * How far down a closing sheet has to be so the part of it above the keyboard shrinks with the keyboard
+ * (`shown`: that part's height when the close started at keyboard height `kb0`; `kb`: now). The sheet's
+ * keyboard padding already carries it down by however far the keyboard has gone. 0 with no keyboard.
+ */
+function ridingDrop(shown: number, kb0: number, kb: number) {
+  'worklet';
+  return kb0 > 0 ? shown * (1 - Math.min(1, Math.max(0, kb / kb0))) : 0;
+}
+
 /** Full and short heights of the sheet (keyboard padding included), from plain numbers. */
 function heights(room: number, top: number, kb: number, fit: number, detent: SheetDetent, expanded: boolean) {
   'worklet';
@@ -186,6 +199,9 @@ function SheetSurface({
   const top = insets.top + t.space.s;
   const bottom = insets.bottom;
   const [open, setOpen] = useState(false);
+  /** Closing with the keyboard up: its height then (0: it wasn't), and how much of the sheet showed above it. */
+  const closeKb = useSharedValue(0);
+  const closeShown = useSharedValue(0);
 
   const hidden = useEffectEvent(onHidden);
   useEffect(() => {
@@ -194,17 +210,25 @@ function SheetSurface({
       drag.set(0);
       expanded.set(false);
       framed.set(false);
+      closeKb.set(0);
       p.set(withTiming(1, { duration: ms.sheetOpen, easing: ease.sheet, reduceMotion: ReduceMotion.Never }));
       return;
     }
-    // The keyboard leaves with the sheet, from the first frame of the close (not when the modal goes).
+    // The keyboard leaves with the sheet, from the first frame of the close (not when the modal goes). With
+    // it up, the sheet rides down on it (see the transform below) and the slide is only the fallback.
+    const k0 = -kb.height.get();
+    if (k0 > 1) {
+      closeKb.set(k0);
+      closeShown.set(Math.max(0, sheetH.get() - k0));
+    }
+    const dur = k0 > 1 ? KEYBOARD_CLOSE_MS : ms.sheetClose;
     Keyboard.dismiss();
     // Exits ease out too (faster than the open): the sheet leaves at once instead of lingering.
-    p.set(withTiming(0, { duration: ms.sheetClose, easing: ease.out, reduceMotion: ReduceMotion.Never }));
+    p.set(withTiming(0, { duration: dur, easing: k0 > 1 ? ease.inOut : ease.out, reduceMotion: ReduceMotion.Never }));
     // A timer rather than an animation callback: no worklet→JS hop to get right.
-    const id = setTimeout(() => hidden(), ms.sheetClose);
+    const id = setTimeout(() => hidden(), dur);
     return () => clearTimeout(id);
-  }, [visible, p, drag, expanded, framed]);
+  }, [visible, p, drag, expanded, framed, kb, closeKb, closeShown, sheetH]);
 
   const geo = (ex: boolean) => {
     'worklet';
@@ -300,7 +324,14 @@ function SheetSurface({
       // Above the keyboard when it's up, above the home indicator / nav bar when it's down.
       paddingBottom: Math.max(bottom, k) + t.space.m,
       opacity: reduce ? p.get() : 1,
-      transform: [{ translateY: (reduce ? 0 : (1 - p.get()) * sheetH.get()) + (fr ? frame - shown : 0) }],
+      // Closing over the keyboard: the part above it shrinks with it, so both are gone together.
+      transform: [
+        {
+          translateY:
+            (reduce ? 0 : Math.max((1 - p.get()) * sheetH.get(), ridingDrop(closeShown.get(), closeKb.get(), k))) +
+            (fr ? frame - shown : 0),
+        },
+      ],
     };
   });
 

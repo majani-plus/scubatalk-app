@@ -235,7 +235,20 @@ export function ThreadScreen() {
   const free = freeKey === startKey;
   const setFree = () => setFreeKey(startKey);
   const gapAt = rows.findIndex((r) => r.kind === 'gap');
-  const minIndexForVisible = (free || !wantBefore) && gapAt >= 0 ? gapAt + 1 : 1;
+  // After "Show earlier": the reader's post, kept where it is until they scroll or something scrolls on purpose.
+  // Otherwise the anchor would be whichever row peeks in at the top edge, possibly a new post that then
+  // resizes as its images load and moves the reader with it.
+  // It takes over only once the new rows are in: the list keeps its rendered window around the reader's post
+  // by watching the anchor index's row change, which a moving anchor index would hide.
+  const [kept, setKept] = useState<string>();
+  const keepNext = useRef<string>(undefined);
+  useEffect(() => {
+    const k = keepNext.current;
+    keepNext.current = undefined;
+    if (k) setKept(k);
+  }, [rows]);
+  const keptAt = kept ? rows.findIndex((r) => rowKey(r) === kept) : -1;
+  const minIndexForVisible = keptAt >= 0 ? keptAt : (free || !wantBefore) && gapAt >= 0 ? gapAt + 1 : 1;
   const anchor = useMemo(() => ({ minIndexForVisible }), [minIndexForVisible]);
   useEffect(() => {
     if (wantBefore && !q.isFetchingPreviousPage) void q.fetchPreviousPage();
@@ -298,6 +311,7 @@ export function ThreadScreen() {
   const newCount = divider < 0 ? 0 : rows.filter((r) => r.kind === 'post' && !r.collapsed && r.post.unread).length;
   const newBelow = divider >= 0 && view.lastIndex !== undefined && divider > view.lastIndex && !composing;
   const scrollTo = (index: number) => {
+    setKept(undefined);
     pinTop.current = false;
     retries.current = 0;
     wantEnd.current = 0;
@@ -308,6 +322,7 @@ export function ThreadScreen() {
   // measure as they draw and push it, so it re-aims until the target is the top post on screen (8 s at
   // most), unless the reader takes over.
   const jumpTo = (index: number, postId?: number, done?: (arrived: boolean) => void, glide = true) => {
+    setKept(undefined);
     pinTop.current = false;
     retries.current = 0;
     wantEnd.current = 0;
@@ -363,6 +378,7 @@ export function ThreadScreen() {
     const b = back;
     setBack(undefined);
     if (!b) return;
+    setKept(undefined);
     const index = rows.findIndex((r) => r.kind === 'post' && r.post.id === b.fromId);
     if (index < 0) return;
     pinTop.current = false;
@@ -387,36 +403,20 @@ export function ThreadScreen() {
   const reveal = () => setLanding({ key: startKey, cut: undefined });
   // The earlier posts go in above the reader, who stays exactly where they are (the list anchors on the
   // post below the gap) and scrolls up to read them. Nothing re-pins the list to the top or the end.
-  // The list's anchoring keeps whichever row peeks in at the top edge in place, and that can be one of the
-  // new posts, which then grows or shrinks as its images load and moves the reader. So the reader's post
-  // (the one below the gap) is also held at its spot on screen while the new rows settle, until they drag.
-  const keep = useRef<{ key: string; y: number }>(undefined);
-  const holdKept = () => {
-    const k = keep.current;
-    if (!k) return;
-    rowViews.current.get(k.key)?.measureInWindow((_x, y) => {
-      if (keep.current === k && Math.abs(y - k.y) > 0.5)
-        list.current?.scrollToOffset({ offset: scrollY.get() + y - k.y, animated: false });
-    });
-  };
+  // The earlier posts go in above the reader, who stays exactly where they are (the list anchors on the
+  // post below the gap) and scrolls up to read them. Nothing re-pins the list to the top or the end.
   const showEarlier = () => {
     pinTop.current = false;
     wantEnd.current = 0;
     setFree();
     const below = rows[gapAt + 1];
-    const key = below && rowKey(below);
-    const row = key ? rowViews.current.get(key) : undefined;
-    // Measured first, so the new anchor also reaches the list before the new rows (a fetch takes longer anyway).
-    const add = () => (hidden > 0 ? reveal() : void q.fetchPreviousPage());
-    if (!key || !row) return add();
-    row.measureInWindow((_x, y) => {
-      const k = { key, y };
-      keep.current = k;
-      setTimeout(() => keep.current === k && (keep.current = undefined), 4000);
-      add();
-    });
+    keepNext.current = below && rowKey(below);
+    // The new anchor reaches the list a frame before the new rows (a fetch takes longer anyway).
+    if (hidden > 0) requestAnimationFrame(reveal);
+    else void q.fetchPreviousPage();
   };
   const toStart = () => {
+    setKept(undefined);
     if (first?.page === 1) {
       setLanding({ key: startKey, top: true });
       wantEnd.current = 0;
@@ -425,6 +425,7 @@ export function ThreadScreen() {
   };
   const toLatest = async () => {
     if (!last) return;
+    setKept(undefined);
     wantEnd.current = Date.now() + 8000;
     if (last.totalPages - last.page > 2) {
       // ponytail: far from the end, reopen at the last page ("Show earlier" pages back) instead of fetching every page.
@@ -794,10 +795,10 @@ export function ThreadScreen() {
                       contentH.set(h);
                       if (Date.now() < wantEnd.current) list.current?.scrollToEnd();
                       else if (pinTop.current) list.current?.scrollToOffset({ offset: 0, animated: false });
-                      else holdKept();
                     }}
                     onScrollBeginDrag={() => {
-                      keep.current = undefined;
+                      keepNext.current = undefined;
+                      setKept(undefined);
                       wantEnd.current = 0;
                       pinTop.current = false;
                       dragAt.current = Date.now();
@@ -975,7 +976,7 @@ const VEIL = { out: 70, in: 120 };
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const RING = 1.5;
 /** The outline's opacity: while scrolling, at rest (it fades there after a scroll), and always under Reduce Motion. */
-const OUTLINE = { on: 0.9, rest: 0.3, still: 0.6 };
+const OUTLINE = { on: 0.65, rest: 0.3, still: 0.5 };
 
 /**
  * Reading progress traced around the reply island's outline: a hairline that starts at the top centre
