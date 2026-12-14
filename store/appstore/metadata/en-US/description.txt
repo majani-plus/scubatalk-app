@@ -1,23 +1,28 @@
 ScubaTalk is a free, open-source app for the ScubaBoard diving forums, built for your phone.
 
-Read every forum in a calm, native layout with text that's easy on the eyes, in light or dark mode. Threads open where you left off, with a clear "new since your last visit" marker and a one-tap jump to the latest post. Polls, question threads with votes, quotes, spoilers, photos and videos all display natively.
+Read every forum in a calm, native layout with text that's easy on the eyes, in light or dark mode. Threads open at the first post, then pick up at your first unread reply, with a clear "new since your last visit" marker. Tap a quote to jump back to the original post and return to where you were. Polls, question threads with votes, quotes, spoilers, photos and videos all display natively.
 
-Log in with your existing ScubaBoard account to reply, quote, react, vote, send direct messages and get your alerts. Or browse as a guest; reading needs no account.
+Log in with your existing ScubaBoard account to reply, quote, react, vote, send direct messages, chat in General chit-chat and get your alerts as push notifications. Or browse as a guest; reading needs no account.
 
 FEATURES
 • All ScubaBoard forums, threads, polls and question threads
-• Opens threads at your first unread post
+• Picks up at your first unread post; jump to any quoted post
 • Feed: unread, watched and new posts in one place
-• Search threads, posts and members
-• Alerts and direct messages
-• Reply, quote, react and vote
+• Search threads, posts and members, with filters
+• Alerts, push notifications and direct messages
+• General chit-chat, live
+• Reply, quote, react and vote, with a formatting toolbar and preview
+• Edit your profile, avatar and banner
 • Member profiles with dive details
-• Media gallery and resources
+• Media gallery and resources, including reviews
 • Light and dark mode, adjustable text size
 • Report posts, block members and filter words
 
 PRIVATE BY DESIGN
-Your username and password go straight to ScubaBoard. We don't run servers that receive your posts or messages, and there are no ads, analytics or tracking.
+Your username and password go straight to ScubaBoard, and your posts and messages never pass through us. Notifications are optional and encrypted by ScubaBoard for your phone; our small relay passes them on without being able to read them. No ads, no analytics, no tracking. Crash reports leave out your username and posts, and you can turn them off in Settings.
+
+OPEN SOURCE
+The app, its SDK and the notification relay are MIT-licensed on GitHub. Suggest ideas or report problems at feedback.scubatalk.app.
 
 UNOFFICIAL
-ScubaTalk is an independent app made by Majani Plus LLC. It is not affiliated with, endorsed or sponsored by ScubaBoard or its owners. Posts and usernames belong to ScubaBoard and its members. ScubaBoard's own rules apply to everything you post.
+ScubaTalk is a free, open-source community project, published by Majani Plus. It is not affiliated with, endorsed or sponsored by ScubaBoard or its owners. Posts and usernames belong to ScubaBoard and its members. ScubaBoard's own rules apply to everything you post.
