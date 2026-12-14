@@ -1,19 +1,20 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Switch, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
 import { idParam } from '@/lib/format';
 import { db } from '@/sdk/client';
 import { errorMessage } from '@/sdk/query';
 import { useCanWrite } from '@/sdk/session';
 import { makeStyles, useTheme } from '@/theme';
-import { Button, Text, TextField } from '@/ui';
+import { Button, Text, TextField, useSheetClose } from '@/ui';
 import { hidePost } from './filters';
 import { ss } from './strings';
 
 export function ReportScreen() {
   const t = useTheme();
   const sty = useStyles();
+  const close = useSheetClose();
   // `post` reports a post; `member` reports a member (profile spam, abusive messages).
   const params = useLocalSearchParams<{ post?: string; member?: string }>();
   const postId = params.post ? idParam(params.post) : 0;
@@ -40,7 +41,7 @@ export function ReportScreen() {
           `mailto:hello@scubatalk.app?subject=${encodeURIComponent('ScubaTalk report')}&body=${encodeURIComponent(body)}`,
         );
       }
-      router.back();
+      close();
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -49,45 +50,42 @@ export function ReportScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={sty.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={sty.body}>
-        <Text variant="title2" accessibilityRole="header">
-          {postId ? ss.reportTitle : ss.reportMemberTitle}
-        </Text>
-        <Text variant="subhead" color="ink2">
-          {postId ? ss.reportHelp : ss.reportMemberHelp}
-        </Text>
-        <TextField
-          label={ss.reason}
-          placeholder={ss.reasonPlaceholder}
-          value={reason}
-          onChangeText={setReason}
-          multiline
-          error={error}
-          autoFocus
-        />
-        {toSite && (
-          <View style={sty.row}>
-            <Text variant="bodyUI" style={sty.flex}>
-              {ss.alsoEmail}
-            </Text>
-            <Switch
-              value={email}
-              onValueChange={setEmail}
-              accessibilityLabel={ss.alsoEmail}
-              trackColor={{ true: t.colors.harbour }}
-            />
-          </View>
-        )}
-        <Button title={ss.send} block loading={busy} onPress={send} />
-        <Button variant="plain" title={ss.cancel} onPress={() => router.back()} />
-      </View>
-    </KeyboardAvoidingView>
+    <ScrollView contentContainerStyle={sty.body} keyboardShouldPersistTaps="handled">
+      <Text variant="title2" accessibilityRole="header">
+        {postId ? ss.reportTitle : ss.reportMemberTitle}
+      </Text>
+      <Text variant="subhead" color="ink2">
+        {postId ? ss.reportHelp : ss.reportMemberHelp}
+      </Text>
+      <TextField
+        label={ss.reason}
+        placeholder={ss.reasonPlaceholder}
+        value={reason}
+        onChangeText={setReason}
+        multiline
+        error={error}
+        autoFocus
+      />
+      {toSite && (
+        <View style={sty.row}>
+          <Text variant="bodyUI" style={sty.flex}>
+            {ss.alsoEmail}
+          </Text>
+          <Switch
+            value={email}
+            onValueChange={setEmail}
+            accessibilityLabel={ss.alsoEmail}
+            trackColor={{ true: t.colors.harbour }}
+          />
+        </View>
+      )}
+      <Button title={ss.send} block loading={busy} onPress={send} />
+      <Button variant="plain" title={ss.cancel} onPress={() => close()} />
+    </ScrollView>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.colors.surface },
   flex: { flex: 1 },
   body: { padding: t.space.xxl, gap: t.space.l },
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space.m },

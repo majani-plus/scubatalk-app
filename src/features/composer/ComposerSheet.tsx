@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { makeStyles, useTheme } from '@/theme';
 import { ease, Icon, ms } from '@/ui';
-import { release, type SheetGeo, snapTop } from './sheet';
+import { release, type SheetGeo, sheetTop, snapTop } from './sheet';
 import { cs } from './strings';
 
 export type SheetApi = { close: () => void };
@@ -17,8 +17,13 @@ export type SheetApi = { close: () => void };
  * drawn by the screen itself, so the thread above a half-height reply still scrolls). Replies open
  * at half height so the thread stays in view; drag the handle (or tap it) to go full screen, drag down
  * to close. Closing keeps the draft: it's saved on every keystroke. `half={false}` opens full and
- * only offers full or closed (new thread, new message, edit). The top edge is what moves, so the
- * content's flex layout and the keyboard-pinned toolbar inside work as on a full screen.
+ * only offers full or closed (new thread, new message, edit).
+ *
+ * Keyboard: the sheet's bottom padding follows the keyboard frame by frame, so its content (header,
+ * input, toolbar) is laid out in the space above the keyboard, in normal flex flow. Nothing inside
+ * needs its own keyboard handling. Every animated style reads its shared values directly: a value
+ * read only inside a nested helper isn't tracked, and the style stops following it (build 12's
+ * half sheet ignored the keyboard and sat behind it).
  */
 export function ComposerSheet({
   half: canHalf,
@@ -46,7 +51,10 @@ export function ComposerSheet({
   const kb = useReanimatedKeyboardAnimation();
   const gap = t.space.s;
   const topInset = insets.top;
+  const bottomInset = insets.bottom;
 
+  /** The area the sheet lives in, measured (the window until the first layout). */
+  const area = useSharedValue(winH);
   const half = useSharedValue(canHalf);
   /** Offset of the top edge from its snap: off screen at first, 0 at rest, follows the finger while dragging. */
   const drag = useSharedValue(winH);
@@ -59,7 +67,11 @@ export function ComposerSheet({
 
   const geo = (): SheetGeo => {
     'worklet';
-    return { winH, topInset, kb: -kb.height.get(), gap };
+    return { winH: area.get(), topInset, kb: -kb.height.get(), gap };
+  };
+  const topNow = () => {
+    'worklet';
+    return sheetTop(geo(), half.get(), drag.get());
   };
   /** Glide to full or half from wherever the edge is (`from`), rebasing the offset so it doesn't jump. */
   const settle = (h: boolean, from: number) => {
@@ -74,13 +86,8 @@ export function ComposerSheet({
     if (locked) return settle(half.get(), topNow());
     if (closing.get()) return;
     closing.set(true);
-    drag.set(withTiming(winH - snapTop(half.get(), geo()), { duration: ms.sheetClose, easing: ease.out }));
+    drag.set(withTiming(area.get() - snapTop(half.get(), geo()), { duration: ms.sheetClose, easing: ease.out }));
     setTimeout(onClosed, ms.sheetClose);
-  };
-  const topNow = () => {
-    'worklet';
-    const g = geo();
-    return Math.min(winH, Math.max(snapTop(false, g), snapTop(half.get(), g) + drag.get()));
   };
 
   const pan = usePanGesture({
@@ -103,11 +110,18 @@ export function ComposerSheet({
     },
   });
 
-  const sheetStyle = useAnimatedStyle(() => ({ top: topNow() }));
+  const sheetStyle = useAnimatedStyle(() => {
+    const k = -kb.height.get();
+    const g = { winH: area.get(), topInset, kb: k, gap };
+    // Above the keyboard when it's up, above the home indicator / nav bar when it's down.
+    return { top: sheetTop(g, half.get(), drag.get()), paddingBottom: Math.max(bottomInset, k) };
+  });
   // The scrim follows the sheet: clear off screen, light at half (the thread stays readable), full at full.
   const scrimStyle = useAnimatedStyle(() => {
-    const fullTop = snapTop(false, geo());
-    return { opacity: Math.min(1, Math.max(0, (winH - topNow()) / Math.max(1, winH - fullTop))) };
+    const g = { winH: area.get(), topInset, kb: -kb.height.get(), gap };
+    const fullTop = snapTop(false, g);
+    const top = sheetTop(g, half.get(), drag.get());
+    return { opacity: Math.min(1, Math.max(0, (g.winH - top) / Math.max(1, g.winH - fullTop))) };
   });
 
   // A route gets Android back from the navigator; inline, the sheet takes it.
@@ -125,7 +139,7 @@ export function ComposerSheet({
   const passThrough = inline && canHalf && !expanded;
   const api: SheetApi = { close };
   return (
-    <View style={sty.root} pointerEvents="box-none">
+    <View style={sty.root} pointerEvents="box-none" onLayout={(e) => area.set(e.nativeEvent.layout.height)}>
       <Animated.View
         pointerEvents={passThrough ? 'none' : 'auto'}
         style={[StyleSheet.absoluteFill, sty.scrim, scrimStyle]}
@@ -156,7 +170,7 @@ export function ComposerSheet({
             {header(api)}
           </View>
         </GestureDetector>
-        {children}
+        <View style={sty.flex}>{children}</View>
       </Animated.View>
     </View>
   );

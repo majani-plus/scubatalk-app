@@ -2,6 +2,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -23,6 +24,23 @@ initSentry();
 
 export const unstable_settings = { anchor: '(tabs)' };
 
+const SHEET_ROUTES = [
+  'report',
+  'thread-edit',
+  'conversation-edit',
+  'media-upload',
+  'media-edit',
+  'resource-review',
+  'resource-update',
+  'web',
+];
+/** The sheet slides itself in and out; the route only fades (its own `router.back()` pops). */
+const sheetRoute = {
+  presentation: 'transparentModal',
+  animation: 'fade',
+  contentStyle: { backgroundColor: 'transparent' },
+} as const;
+
 export default function RootLayout() {
   const t = useTheme();
   useDevRunHook();
@@ -35,6 +53,8 @@ export default function RootLayout() {
   }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Status bar icons follow the app's light/dark choice (Settings can override the system). */}
+      <StatusBar style="auto" />
       <KeyboardProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <KillSwitchGate>
@@ -44,7 +64,6 @@ export default function RootLayout() {
               <Stack.Screen name="thread/[id]" />
               <Stack.Screen name="login" options={{ presentation: 'fullScreenModal' }} />
               <Stack.Screen name="two-step" options={{ presentation: 'fullScreenModal' }} />
-              {/* Page sheets, not formSheet: formSheet breaks flex layout and keyboard avoidance (spike). */}
               {/* The composer draws its own sheet over the screen behind (thread stays visible). */}
               <Stack.Screen
                 name="compose"
@@ -54,14 +73,10 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: 'transparent' },
                 }}
               />
-              <Stack.Screen name="report" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="thread-edit" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="conversation-edit" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="media-upload" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="media-edit" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="resource-review" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="resource-update" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="web" options={{ presentation: 'modal' }} />
+              {/* Sheets, not full-screen modals: each route draws ui/RouteSheet over the screen behind. */}
+              {SHEET_ROUTES.map((name) => (
+                <Stack.Screen key={name} name={name} options={sheetRoute} />
+              ))}
               <Stack.Screen name="session-expired" options={{ presentation: 'transparentModal', animation: 'fade' }} />
               <Stack.Screen name="media/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
             </Stack>

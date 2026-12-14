@@ -1,6 +1,7 @@
+import { usePreventRemove, useNavigation } from 'expo-router';
 import { openSitePage } from '@/lib/sitePage';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Switch, View } from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { markdownToHtml, parseContent } from 'scubatalk-client';
 import { PostContent } from '@/features/content/PostContent';
@@ -24,22 +25,40 @@ import {
 } from '@/ui';
 import { ss } from '../strings';
 
-/** Sub-page for one account settings form: Save in the header, enabled once something changed. */
+/**
+ * Sub-page for one account settings form: Save in the header, enabled once something changed. Leaving
+ * with unsaved changes asks first. `progress` describes a long save step (a photo upload).
+ */
 export function AccountFormScreen<T extends object>({
   title,
   intro,
   form,
+  progress,
   children,
 }: {
   title: string;
   intro: string;
   form: SettingsForm<T>;
+  progress?: string;
   children: (value: T) => ReactNode;
 }) {
   const t = useTheme();
   const st = useStyles();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { query, value } = form;
+  // Discard: stop preventing first, then replay the navigation (dispatching it while still prevented
+  // only asks again, seen on Android).
+  const [leaving, setLeaving] = useState<Parameters<typeof navigation.dispatch>[0]>();
+  usePreventRemove(form.dirty && !form.saving && !leaving, ({ data }) =>
+    Alert.alert(ss.discardTitle, ss.discardBody, [
+      { text: ss.keepEditing, style: 'cancel' },
+      { text: ss.discard, style: 'destructive', onPress: () => setLeaving(data.action) },
+    ]),
+  );
+  useEffect(() => {
+    if (leaving) navigation.dispatch(leaving);
+  }, [leaving, navigation]);
   return (
     <KeyboardAvoidingView style={st.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenHeader
@@ -50,9 +69,11 @@ export function AccountFormScreen<T extends object>({
         }
       />
       {/* Outside the scroll view so the result of Save is visible however far down the form is. */}
-      {(!!form.error || form.saved) && (
+      {(!!progress || !!form.error || form.saved) && (
         <View style={st.status}>
-          {form.error ? (
+          {progress ? (
+            <Banner icon="photo" text={progress} />
+          ) : form.error ? (
             <Banner tone="warning" icon="error" text={errorMessage(form.error)} />
           ) : (
             <Banner icon="check" text={ss.saved} />

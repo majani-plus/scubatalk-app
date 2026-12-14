@@ -1,5 +1,6 @@
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 import { type Href, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -22,6 +23,7 @@ import { ss } from './strings';
 const CRASH_REPORTS = 'settings.crashReports';
 const TEXT_SCALES = [0.9, 1, 1.15, 1.3] as const;
 const PRIVACY_URL = 'https://scubatalk.app/privacy';
+const FEEDBACK_URL = 'https://feedback.scubatalk.app';
 
 const accountPages: { title: string; icon: IconName; href: Href }[] = [
   { title: ss.profile, icon: 'me', href: '/account/profile' as Href },
@@ -36,6 +38,18 @@ const accountPages: { title: string; icon: IconName; href: Href }[] = [
 const versionLabel = () => {
   const v = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '';
   return Application.nativeBuildVersion ? `${v} (${Application.nativeBuildVersion})` : v;
+};
+
+/** Pre-fills the bug form's device field (editable there, seen only by the team). */
+const bugReportUrl = () => {
+  const device = [
+    `ScubaTalk ${versionLabel()}`,
+    `${Device.osName ?? ''} ${Device.osVersion ?? ''}`.trim(),
+    Device.modelName,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return `${FEEDBACK_URL}/new?type=issue&device=${encodeURIComponent(device)}`;
 };
 
 export function SettingsScreen() {
@@ -140,6 +154,19 @@ export function SettingsScreen() {
         <Label text={ss.about} />
         <ListGroup>
           <Row title={ss.version} trailing={<Value text={versionLabel()} />} />
+          <Row
+            title={ss.suggestIdea}
+            subtitle={ss.feedbackBoard}
+            icon="new"
+            chevron
+            onPress={() => WebBrowser.openBrowserAsync(`${FEEDBACK_URL}/new?type=idea`)}
+          />
+          <Row
+            title={ss.reportProblem}
+            icon="error"
+            chevron
+            onPress={() => WebBrowser.openBrowserAsync(bugReportUrl())}
+          />
           <Row
             title={ss.contact}
             subtitle={ss.email}

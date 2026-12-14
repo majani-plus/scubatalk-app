@@ -2,6 +2,13 @@
 export const sThread = {
   // Who reacted
   reactionsFurther: 'None of these on the loaded pages. Show more to keep looking.',
+  // Quote taps
+  loadingEarlier: 'Loading earlier posts…',
+  backTo: (n: number) => `Back to #${n}`,
+  backToLabel: (n: number) => `Back to post ${n}, where you were reading`,
+  // Opening
+  jumpNew: (n: number) => `Jump to new (${n})`,
+  jumpNewLabel: (n: number) => `Jump to ${n} new ${n === 1 ? 'post' : 'posts'}`,
   // Header menu
   threadOptions: 'Thread options',
   editThread: 'Edit title and prefix',

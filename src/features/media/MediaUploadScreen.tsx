@@ -2,14 +2,14 @@ import { File } from 'expo-file-system';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { router, useNavigation } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { isScubaTalkError } from 'scubatalk-client';
 import { db } from '@/sdk/client';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { makeStyles, useTheme } from '@/theme';
-import { Banner, Button, Chip, Icon, Text, TextField } from '@/ui';
+import { Banner, Button, Chip, Icon, SheetGrab, Text, TextField, useSheetClose, useSheetLock } from '@/ui';
 import { sm } from './strings';
 
 /**
@@ -33,6 +33,7 @@ type Picked = { uri: string; name: string; width: number; height: number };
 export function MediaUploadScreen() {
   const t = useTheme();
   const st = useStyles();
+  const close = useSheetClose();
   const u = sm.uploader;
   const [photo, setPhoto] = useState<Picked>();
   const [category, setCategory] = useState<number>(CATEGORIES[0].id);
@@ -40,9 +41,8 @@ export function MediaUploadScreen() {
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  // No swipe-away mid-upload: finishing would then pop whatever screen is on top.
-  const nav = useNavigation();
-  useEffect(() => nav.setOptions({ gestureEnabled: !busy }), [nav, busy]);
+  // No closing mid-upload: finishing would then pop whatever screen is on top.
+  useSheetLock(busy);
 
   const pick = async () => {
     const r = await ImagePicker.launchImageLibraryAsync({
@@ -82,13 +82,15 @@ export function MediaUploadScreen() {
 
   return (
     <View style={st.screen}>
-      <View style={st.top}>
-        <Button small variant="plain" title={u.cancel} disabled={busy} onPress={() => router.back()} />
-        <Text variant="headline" accessibilityRole="header" align="center" style={st.center}>
-          {u.title}
-        </Text>
-        <Button small title={u.upload} disabled={!photo} loading={busy} onPress={upload} />
-      </View>
+      <SheetGrab>
+        <View style={st.top}>
+          <Button small variant="plain" title={u.cancel} disabled={busy} onPress={close} />
+          <Text variant="headline" accessibilityRole="header" align="center" style={st.center}>
+            {u.title}
+          </Text>
+          <Button small title={u.upload} disabled={!photo} loading={busy} onPress={upload} />
+        </View>
+      </SheetGrab>
       <ScrollView contentContainerStyle={st.content} keyboardShouldPersistTaps="handled">
         {!!error && <Banner tone="warning" icon="error" text={error} />}
         <Pressable

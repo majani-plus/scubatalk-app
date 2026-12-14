@@ -61,6 +61,8 @@ export const ss = {
     forum: 'Forum',
     anyForum: 'Any forum',
     childForums: 'Include sub-forums',
-    formError: "Couldn't load the prefix and forum lists.",
+    formError: "Couldn't load the content type, prefix and forum lists.",
+    formGuest: 'Log in to filter by content type, prefix or forum.',
+    retry: 'Try again',
   },
 } as const;

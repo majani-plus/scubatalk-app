@@ -3,9 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isScubaTalkError, parseContent } from 'scubatalk-client';
 import { PostContent } from '@/features/content/PostContent';
 import { htmlToMarkdown } from '@/features/settings/account/markdown';
@@ -80,7 +78,6 @@ export function Composer({
   const t = useTheme();
   const sty = useStyles();
   const reduce = useReducedMotion();
-  const insets = useSafeAreaInsets();
   const write = useCanWrite();
   const mode: Mode = p.mode ?? 'reply';
   const id = idParam(p.id);
@@ -344,6 +341,12 @@ export function Composer({
               ? cs.editPost
               : cs.reply;
   const halfSheet = mode === 'reply' || mode === 'dm' || mode === 'media';
+  // Inputs follow the in-app text size like `Text` does (the system font size applies on its own).
+  const sized = (v: { fontSize: number; lineHeight: number }) => ({
+    ...v,
+    fontSize: v.fontSize * t.textScale,
+    lineHeight: v.lineHeight * t.textScale,
+  });
   return (
     <ComposerSheet
       half={halfSheet}
@@ -389,13 +392,9 @@ export function Composer({
           </View>
         )}
         {!!status && <View style={sty.status}>{<Banner tone={status.tone} icon="time" text={status.text} />}</View>}
-        {/* Keyboard-aware so the caret stays above the keyboard and toolbar as a long post grows. */}
-        <KeyboardAwareScrollView
-          style={sty.flex}
-          contentContainerStyle={sty.content}
-          keyboardShouldPersistTaps="handled"
-          bottomOffset={t.size.touchMin + t.space.l}
-        >
+        {/* The sheet ends at the keyboard, so this is all visible space. The message box takes what's left
+            and scrolls itself, keeping the caret in view natively (no keyboard maths). */}
+        <ScrollView style={sty.flex} contentContainerStyle={sty.content} keyboardShouldPersistTaps="handled">
           {mode === 'newdm' && <RecipientsField value={to} onChange={setTo} autoFocus={!to.length} />}
           {mode === 'newdm' && (!subjectOn || !dmOptions) && (
             <View style={sty.subjectRow}>
@@ -429,7 +428,7 @@ export function Composer({
               // Focus moves here when the member taps "Add a subject".
               autoFocus={mode === 'newdm' && !saved.title}
               placeholderTextColor={t.colors.ink3}
-              style={[t.type.title3, sty.title]}
+              style={[sized(t.type.title3), sty.title]}
               maxLength={150}
             />
           )}
@@ -438,6 +437,8 @@ export function Composer({
               horizontal
               showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
+              // ScrollViews grow by default; in this column that stretched the chips tall.
+              style={sty.prefixBar}
               contentContainerStyle={sty.prefixes}
               accessibilityLabel={cs.prefix}
             >
@@ -460,7 +461,7 @@ export function Composer({
               accessibilityHint={cs.tagsHint}
               placeholderTextColor={t.colors.ink3}
               autoCapitalize="none"
-              style={[t.type.subhead, sty.title]}
+              style={[sized(t.type.subhead), sty.title]}
             />
           )}
           {pollsAllowed &&
@@ -521,7 +522,7 @@ export function Composer({
               multiline
               autoFocus={mode !== 'newdm' || to.length > 0}
               textAlignVertical="top"
-              style={[t.type.body, sty.body]}
+              style={[sized(t.type.body), sty.body, { minHeight: t.type.body.lineHeight * t.textScale * 3 }]}
             />
           )}
           {photos.length > 0 && (
@@ -539,14 +540,11 @@ export function Composer({
               {cs.uploading}
             </Text>
           )}
-        </KeyboardAwareScrollView>
-        {/* Pinned to the keyboard: RN's KeyboardAvoidingView mis-measures inside page sheets. */}
-        <KeyboardStickyView offset={{ opened: insets.bottom - t.space.s }}>
+        </ScrollView>
+        {/* In flow at the sheet's bottom edge, which is the keyboard's top edge while it's up. */}
+        <View>
           {!preview && <MentionSuggestions text={body} sel={sel} onPick={apply} />}
-          <View
-            style={[sty.toolbar, { paddingBottom: Math.max(insets.bottom, t.space.s) }]}
-            accessibilityRole="toolbar"
-          >
+          <View style={sty.toolbar} accessibilityRole="toolbar">
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -578,7 +576,7 @@ export function Composer({
               onPress={() => setPreview((v) => !v)}
             />
           </View>
-        </KeyboardStickyView>
+        </View>
       </View>
     </ComposerSheet>
   );
@@ -599,6 +597,7 @@ const useStyles = makeStyles((t) => ({
   status: { paddingHorizontal: t.space.l, paddingBottom: t.space.s },
   content: { padding: t.space.l, gap: t.space.m, flexGrow: 1 },
   title: { color: t.colors.ink, borderBottomWidth: 1, borderBottomColor: t.colors.line, paddingBottom: t.space.s },
+  prefixBar: { flexGrow: 0 },
   prefixes: { gap: t.space.s },
   subjectRow: { flexDirection: 'row', marginTop: -t.space.s },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space.s },
@@ -610,13 +609,13 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.quote,
     padding: t.space.m,
   },
-  body: { color: t.colors.ink, minHeight: 200 },
+  body: { color: t.colors.ink, flex: 1, padding: 0 },
   toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space.s,
     paddingHorizontal: t.space.s,
-    paddingTop: t.space.s,
+    paddingVertical: t.space.s,
     borderTopWidth: 1,
     borderTopColor: t.colors.line,
     backgroundColor: t.colors.surface,

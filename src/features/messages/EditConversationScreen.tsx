@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ToggleRow } from '@/features/composer/PollFields';
 import { RecipientsField } from '@/features/composer/RecipientsField';
@@ -11,7 +11,7 @@ import { db } from '@/sdk/client';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { useCanWrite } from '@/sdk/session';
 import { makeStyles, useTheme } from '@/theme';
-import { Banner, Button, Text, TextField } from '@/ui';
+import { Banner, Button, SheetGrab, Text, TextField, useSheetClose } from '@/ui';
 import { sMessages as s } from './strings';
 
 /** The conversation's edit form as it stands on the site (title, open invite, locked). Fresh each time. */
@@ -37,6 +37,7 @@ const refresh = (id: number) => {
 export function EditConversationScreen() {
   const t = useTheme();
   const sty = useStyles();
+  const close = useSheetClose();
   const p = useLocalSearchParams<{ id: string; mode?: 'invite' | 'edit' }>();
   const id = idParam(p.id);
   const invite = p.mode === 'invite';
@@ -51,7 +52,6 @@ export function EditConversationScreen() {
   const [locked, setLocked] = useState<boolean>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const d = form.data;
   const next = d && {
@@ -89,20 +89,22 @@ export function EditConversationScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={sty.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={[sty.top, { paddingTop: top + t.space.s }]}>
-        <Button small variant="plain" title={s.cancel} onPress={close} />
-        <Text variant="headline" accessibilityRole="header" align="center" style={sty.flex}>
-          {invite ? s.inviteTitle : s.editTitle}
-        </Text>
-        <Button
-          small
-          title={invite ? s.inviteSend : s.save}
-          loading={busy}
-          disabled={!changed || !write.ok}
-          onPress={() => void save()}
-        />
-      </View>
+    <View style={sty.screen}>
+      <SheetGrab>
+        <View style={[sty.top, { paddingTop: top + t.space.s }]}>
+          <Button small variant="plain" title={s.cancel} onPress={close} />
+          <Text variant="headline" accessibilityRole="header" align="center" style={sty.flex}>
+            {invite ? s.inviteTitle : s.editTitle}
+          </Text>
+          <Button
+            small
+            title={invite ? s.inviteSend : s.save}
+            loading={busy}
+            disabled={!changed || !write.ok}
+            onPress={() => void save()}
+          />
+        </View>
+      </SheetGrab>
       <ScrollView contentContainerStyle={sty.body} keyboardShouldPersistTaps="handled">
         {!write.ok && <Banner tone="warning" icon="lock" text={write.detail ?? write.reason} />}
         {!!error && <Banner tone="warning" icon="error" text={error} />}
@@ -133,7 +135,7 @@ export function EditConversationScreen() {
           </>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

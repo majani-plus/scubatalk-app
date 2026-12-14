@@ -2,6 +2,7 @@ import { useIsFocused } from 'expo-router';
 import { type InfiniteData, keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { ForumFilters, Post } from 'scubatalk-client';
 import { useState } from 'react';
+import { openingPlan } from '@/features/thread/layout';
 import { db } from './client';
 import { queryClient } from './query';
 
@@ -53,12 +54,28 @@ export function useWatchedForums(loggedIn: boolean) {
 }
 
 export type ThreadStart = { unread?: boolean; page?: number; post?: number };
-type ThreadPageResult = Awaited<ReturnType<typeof db.threads.get>> & { focusPostId?: number };
+type ThreadPageResult = Awaited<ReturnType<typeof db.threads.get>> & {
+  focusPostId?: number;
+  /** How a plain opening chose this page (see `openingPlan`): the first unread post, or the last page. */
+  opening?: 'unread' | 'last';
+};
+
+/**
+ * A plain opening (no post or page asked for): the site's /unread redirect says where the reader got
+ * to; partly read opens there, anything else at the last page (a second request, after the first).
+ */
+async function openThread(id: number, signal?: AbortSignal): Promise<ThreadPageResult> {
+  const pg = db.loggedIn ? await db.threads.unread(id, { signal }) : await db.threads.get(id, { signal });
+  const plan = openingPlan(pg);
+  if (plan.kind === 'unread') return { ...pg, focusPostId: plan.firstUnread, opening: 'unread' };
+  const last = pg.page >= pg.totalPages ? pg : await db.threads.get(pg.id, { page: pg.totalPages, signal });
+  return { ...last, focusPostId: undefined, opening: 'last' };
+}
 type ThreadData = InfiniteData<ThreadPageResult>;
 
 /**
  * A thread as pages loaded in both directions. The first load opens where the reader should land:
- * a specific post, the first unread post, or a page.
+ * a specific post, a page, or (a plain opening) the first unread post or the last page.
  */
 export function useThread(id: number, start: ThreadStart) {
   const enabled = useFocusGate() && (id > 0 || !!start.post);
@@ -66,7 +83,7 @@ export function useThread(id: number, start: ThreadStart) {
   // persisted cache) resolves `start` again, so reopening an unread thread lands on its new posts.
   const [openedAt] = useState(Date.now);
   return useInfiniteQuery({
-    queryKey: ['thread', id, start],
+    queryKey: threadKey(id, start),
     enabled,
     initialPageParam: null as { thread: number; page: number } | null,
     queryFn: async ({ pageParam, signal, queryKey }): Promise<ThreadPageResult> => {
@@ -76,14 +93,17 @@ export function useThread(id: number, start: ThreadStart) {
       const had = state && state.dataUpdatedAt >= openedAt ? state.data?.pages[0] : undefined;
       const at = pageParam ?? (had && { thread: had.id, page: had.page });
       const page: ThreadPageResult = at
-        ? { ...(await db.threads.get(at.thread, { page: at.page, signal })), focusPostId: had?.focusPostId }
+        ? {
+            ...(await db.threads.get(at.thread, { page: at.page, signal })),
+            // Kept from whichever page carried them (earlier pages may have been loaded above it since).
+            focusPostId: had && state?.data?.pages.find((x) => x.focusPostId)?.focusPostId,
+            opening: had && state?.data?.pages.find((x) => x.opening)?.opening,
+          }
         : start.post
           ? await db.posts.get(start.post, { signal })
           : start.page
             ? await db.threads.get(id, { page: start.page, signal })
-            : start.unread
-              ? await db.threads.unread(id, { signal })
-              : await db.threads.get(id, { signal });
+            : await openThread(id, signal);
       // Reading a thread's last page clears its unread state on the site; mirror that in cached lists.
       if (page.page >= page.totalPages) markReadInCache(page.id, ['forum', 'feed', 'watched']);
       return page;
@@ -92,6 +112,50 @@ export function useThread(id: number, start: ThreadStart) {
     getNextPageParam: (last) => (last.page < last.totalPages ? { thread: last.id, page: last.page + 1 } : undefined),
     getPreviousPageParam: (first) => (first.page > 1 ? { thread: first.id, page: first.page - 1 } : undefined),
     staleTime: 30_000,
+  });
+}
+
+/** The `useThread` query key. */
+export const threadKey = (id: number, start: ThreadStart) => ['thread', id, start] as const;
+
+/**
+ * Load the pages from `fromPage` up to (not including) the first loaded one into a `useThread` query,
+ * one request after another, then add them all at once: the list changes in one step, not per page.
+ * `beforeAdd` runs once they're all in, just before they're added. Returns false (nothing added) if
+ * the query moved on meanwhile.
+ */
+export async function prependThreadPages(
+  key: ReturnType<typeof threadKey>,
+  threadId: number,
+  fromPage: number,
+  beforeAdd?: () => Promise<void>,
+): Promise<boolean> {
+  const firstPage = queryClient.getQueryData<ThreadData>(key)?.pages[0]?.page;
+  if (!firstPage || fromPage >= firstPage) return false;
+  const got: ThreadPageResult[] = [];
+  for (let n = fromPage; n < firstPage; n++) got.push(await db.threads.get(threadId, { page: n }));
+  await beforeAdd?.();
+  let added = false;
+  queryClient.setQueryData<ThreadData>(key, (d) => {
+    if (!d || d.pages[0]?.page !== firstPage) return d;
+    added = true;
+    return {
+      pages: [...got, ...d.pages],
+      pageParams: [...got.map((pg) => ({ thread: pg.id, page: pg.page })), ...d.pageParams],
+    };
+  });
+  return added;
+}
+
+/** Which thread and page hold a post: one request (the site's post link lands on its page). Cached. */
+export function fetchPostPage(postId: number): Promise<{ thread: number; page: number }> {
+  return queryClient.fetchQuery({
+    queryKey: ['postPage', postId],
+    queryFn: async ({ signal }) => {
+      const pg = await db.posts.get(postId, { signal });
+      return { thread: pg.id, page: pg.page };
+    },
+    staleTime: 10 * 60_000,
   });
 }
 

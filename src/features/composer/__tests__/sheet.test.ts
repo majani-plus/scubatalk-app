@@ -1,4 +1,4 @@
-import { MIN_VISIBLE, release, snapTop } from '../sheet';
+import { MIN_VISIBLE, release, sheetTop, snapTop } from '../sheet';
 
 const g = { winH: 800, topInset: 40, kb: 0, gap: 8 };
 
@@ -19,4 +19,16 @@ test('release picks the nearest snap after the fling', () => {
   // Full-only sheets go back up or close.
   expect(release(360, 0, g, false)).toBe('full');
   expect(release(500, 0, g, false)).toBe('close');
+});
+
+test('the half sheet keeps its room above the keyboard as the keyboard rises', () => {
+  // Build 12: a 336pt keyboard on a 923pt screen left the half sheet at 45% height, behind the keyboard.
+  const kbUp = { winH: 923, topInset: 54, kb: 336, gap: 8 };
+  expect(kbUp.winH - kbUp.kb - sheetTop(kbUp, true, 0)).toBe(MIN_VISIBLE);
+  // Mid-animation the top edge follows the keyboard (no snapping), and dragging offsets from the snap.
+  expect(sheetTop({ ...kbUp, kb: 100 }, true, 0)).toBeCloseTo(923 * 0.45);
+  expect(sheetTop(kbUp, true, 40)).toBe(923 - 336 - MIN_VISIBLE + 40);
+  // Never above full, never below the bottom (opening from off screen).
+  expect(sheetTop(kbUp, true, -2000)).toBe(62);
+  expect(sheetTop(kbUp, true, 5000)).toBe(923);
 });

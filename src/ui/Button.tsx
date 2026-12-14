@@ -89,6 +89,8 @@ export type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   tone?: 'surface' | 'fill' | 'none';
   color?: keyof ThemeColors;
   size?: number;
+  /** Glyph size; defaults to 45% of `size`. */
+  iconSize?: number;
 };
 
 /** Circular icon-only button, 44pt. `disabled` dims it to 40% and ignores presses. */
@@ -100,6 +102,7 @@ export function IconButton({
   tone = 'surface',
   color = 'ink',
   size,
+  iconSize,
   onPress,
   disabled,
   style,
@@ -137,7 +140,7 @@ export function IconButton({
         press.style,
       ]}
     >
-      <Icon name={icon} filled={filled} color={color} size={Math.round(d * 0.45)} />
+      <Icon name={icon} filled={filled} color={color} size={iconSize ?? Math.round(d * 0.45)} />
       {!!badge && (
         <View style={styles.badge}>
           <Badge count={badge} />

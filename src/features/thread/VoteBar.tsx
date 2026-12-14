@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 import type { Post } from 'scubatalk-client';
 import { db } from '@/sdk/client';
@@ -10,7 +10,10 @@ import { guardWrite, useSession } from '@/sdk/session';
 import { makeStyles } from '@/theme';
 import { IconButton, riseIn, Text } from '@/ui';
 
-/** Question threads: up, score (red when it's your vote), down, side by side in the post's footer. */
+// Material's arrow_drop glyphs fill under half their box; SF Symbols' triangles fill most of theirs.
+const ARROW = Platform.OS === 'android' ? 40 : 26;
+
+/** Question threads: down, score (red when it's your vote), up, side by side in the post's footer (44pt targets). */
 export function VoteBar({ post, own }: { post: Post & { votes: NonNullable<Post['votes']> }; own?: boolean }) {
   const sty = useStyles();
   const reduce = useReducedMotion();
@@ -43,14 +46,14 @@ export function VoteBar({ post, own }: { post: Post & { votes: NonNullable<Post[
   return (
     <View style={sty.bar}>
       <IconButton
-        icon="voteUp"
-        filled={state.mine === 'up'}
-        label={state.mine === 'up' ? 'Remove upvote' : 'Upvote'}
+        icon="voteDown"
+        filled={state.mine === 'down'}
+        label={state.mine === 'down' ? 'Remove downvote' : 'Downvote'}
         tone="none"
-        color={state.mine === 'up' ? 'actionText' : 'ink2'}
-        size={40}
+        color={state.mine === 'down' ? 'actionText' : 'ink2'}
+        iconSize={ARROW}
         disabled={!can}
-        onPress={can ? () => void vote('up') : undefined}
+        onPress={can ? () => void vote('down') : undefined}
       />
       {/* Skipped as the row mounts (scrolling back never replays it); a changed score remounts by key. */}
       <LayoutAnimationConfig skipEntering>
@@ -66,14 +69,14 @@ export function VoteBar({ post, own }: { post: Post & { votes: NonNullable<Post[
         </Animated.View>
       </LayoutAnimationConfig>
       <IconButton
-        icon="voteDown"
-        filled={state.mine === 'down'}
-        label={state.mine === 'down' ? 'Remove downvote' : 'Downvote'}
+        icon="voteUp"
+        filled={state.mine === 'up'}
+        label={state.mine === 'up' ? 'Remove upvote' : 'Upvote'}
         tone="none"
-        color={state.mine === 'down' ? 'actionText' : 'ink2'}
-        size={40}
+        color={state.mine === 'up' ? 'actionText' : 'ink2'}
+        iconSize={ARROW}
         disabled={!can}
-        onPress={can ? () => void vote('down') : undefined}
+        onPress={can ? () => void vote('up') : undefined}
       />
     </View>
   );

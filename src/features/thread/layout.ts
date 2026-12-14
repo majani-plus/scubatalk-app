@@ -46,6 +46,7 @@ export function threadRows({
   op,
   cut,
   collapseOp,
+  newFirst,
 }: {
   pages: readonly PageLike[];
   /** The first post, when it's not in the loaded pages (fetched on its own). */
@@ -53,6 +54,8 @@ export function threadRows({
   cut?: number;
   /** Show the first post as a preview even with no gap (the reader came for a later post). */
   collapseOp?: boolean;
+  /** The list starts at the first unread post: put "New since your last visit" above it too. */
+  newFirst?: boolean;
 }): { rows: Row[]; hidden: number; op?: Post } {
   const first = pages[0];
   if (!first) return { rows: [], hidden: 0 };
@@ -76,17 +79,126 @@ export function threadRows({
   if (gap) rows.push({ kind: 'gap', count: earlier });
   shown.forEach((post, i) => {
     // "New since your last visit" only where read posts are followed by unread ones.
-    if (post.unread && i > 0 && !shown[i - 1].unread) rows.push({ kind: 'divider' });
+    if (post.unread && (i > 0 ? !shown[i - 1].unread : !!newFirst)) rows.push({ kind: 'divider' });
     rows.push({ kind: 'post', post });
   });
   return { rows, hidden, op: opPost };
 }
 
-/** Reading progress, 0–1, for the post at the top of the screen (`atEnd`: the last post is in view). */
-export function progress(position: number | undefined, total: number | undefined, atEnd: boolean): number {
-  if (atEnd) return 1;
-  if (!position || !total) return 0;
-  return Math.max(0, Math.min(1, position / total));
+/**
+ * Where each list row sits (content y of its top edge; `starts` has one extra entry, the end of the last
+ * row) and which stretch of the thread it covers, in posts: post #p covers p-1 to p; the first post's
+ * preview, the gap row and dividers cover nothing. Rows not measured yet count as the average height.
+ */
+export type ProgressMap = { starts: number[]; lo: number[]; hi: number[]; total: number };
+
+export function progressMap(
+  rows: readonly Row[],
+  heights: ReadonlyMap<string, number>,
+  top: number,
+  gap: number,
+  total: number,
+): ProgressMap {
+  const known = [...heights.values()];
+  const avg = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
+  const firstShown = rows.find((r) => r.kind === 'post' && !r.collapsed);
+  let at = firstShown?.kind === 'post' ? Math.max(0, (firstShown.post.position ?? 1) - 1) : 0;
+  let y = top;
+  const m: ProgressMap = { starts: [], lo: [], hi: [], total };
+  for (const r of rows) {
+    m.starts.push(y);
+    m.lo.push(at);
+    if (r.kind === 'post' && !r.collapsed && r.post.position) at = Math.max(at, r.post.position);
+    m.hi.push(at);
+    y += (heights.get(rowKey(r)) ?? avg) + gap;
+  }
+  m.starts.push(y - (rows.length ? gap : 0));
+  return m;
+}
+
+/**
+ * Reading progress, 0–1, continuous with scrolling: how far a reading line has got through the posts.
+ * The line runs from the top of the screen (scrolled to the top) to the bottom (scrolled to the end),
+ * so the last post is fully read at the bottom: 1 once the thread's last post is loaded. Inside a
+ * post it moves with every point scrolled, by the share of that post passed (not in post steps), and
+ * it agrees with the "#n of N" pill. Worklet: runs on every scroll frame.
+ */
+export function readingProgress(y: number, viewH: number, contentH: number, m: ProgressMap): number {
+  'worklet';
+  const n = m.lo.length;
+  if (!n || !m.total) return 0;
+  const room = contentH - viewH;
+  const f = room > 0 ? Math.max(0, Math.min(1, y / room)) : 1;
+  const line = Math.max(0, y) + f * viewH;
+  let i = 0;
+  while (i < n - 1 && m.starts[i + 1] <= line) i++;
+  const s = m.starts[i];
+  const e = m.starts[i + 1];
+  const frac = e > s ? Math.max(0, Math.min(1, (line - s) / (e - s))) : 1;
+  return Math.max(0, Math.min(1, (m.lo[i] + frac * (m.hi[i] - m.lo[i])) / m.total));
+}
+
+/**
+ * Where a thread opens when the reader didn't ask for a post or page (feed, forum list, watched): always
+ * at the top, post #1 first, then the gap row, then:
+ * - partly read: from the first unread post (`unread`, the site's /unread redirect names it). A
+ *   one-page thread shows all its posts instead (`cut` false), with the divider above the first unread;
+ * - never opened (the site sends you to an unread #1) or fully read: the last page (`last`).
+ */
+export function openingPlan(
+  pg: PageLike & { focusPostId?: number },
+): { kind: 'unread'; firstUnread: number; cut: boolean } | { kind: 'last' } {
+  const focus = pg.items.find((p) => p.id === pg.focusPostId) ?? pg.items.find((p) => p.unread && p.position !== 1);
+  const neverOpened = !!pg.items.find((p) => p.position === 1)?.unread;
+  return focus?.unread && focus.position !== 1 && !neverOpened
+    ? { kind: 'unread', firstUnread: focus.id, cut: pg.totalPages > 1 }
+    : { kind: 'last' };
+}
+
+/** A last page with fewer than 3 posts of its own gets the page before it too (loaded after it, never alongside). */
+export function wantsPageBefore(pg: PageLike): boolean {
+  return pg.page > 1 && pg.page >= pg.totalPages && pg.items.filter((p) => p.position !== 1).length < 3;
+}
+
+/**
+ * The outline of a pill `w` × `h` (stroke `sw` drawn inside it) as an SVG path that starts at the top
+ * centre and runs clockwise, and its length: a progress stroke dashes along it from the start.
+ */
+export function pillPath(w: number, h: number, sw: number): { d: string; length: number } {
+  const x0 = sw / 2;
+  const y0 = sw / 2;
+  const x1 = w - sw / 2;
+  const y1 = h - sw / 2;
+  const r = Math.max(0, Math.min((y1 - y0) / 2, (x1 - x0) / 2));
+  const straight = Math.max(0, x1 - x0 - 2 * r);
+  const d = [
+    `M ${w / 2} ${y0}`,
+    `L ${x1 - r} ${y0}`,
+    `A ${r} ${r} 0 0 1 ${x1 - r} ${y1}`,
+    `L ${x0 + r} ${y1}`,
+    `A ${r} ${r} 0 0 1 ${x0 + r} ${y0}`,
+    'Z',
+  ].join(' ');
+  return { d, length: 2 * straight + 2 * Math.PI * r };
+}
+
+/** Most pages a quote tap loads, one after another, to reach the quoted post above the loaded ones. */
+export const QUOTE_MAX_PAGES = 8;
+
+/**
+ * What a tap on a quote of a post that isn't in the list does, once the site says where that post
+ * is (`at`: its thread and page). `load`: fetch `pages` earlier pages, one at a time, then scroll to
+ * it. `jump`: too far back (or it should be loaded but isn't): reopen this screen at the post, with
+ * the gap row above it. `other`: it's in another thread (a quote from elsewhere): open that thread.
+ */
+export function quotePlan(
+  at: { thread: number; page: number },
+  threadId: number,
+  firstPage: number,
+): { kind: 'load'; pages: number } | { kind: 'jump' } | { kind: 'other' } {
+  if (at.thread !== threadId) return { kind: 'other' };
+  const pages = firstPage - at.page;
+  return pages > 0 && pages <= QUOTE_MAX_PAGES ? { kind: 'load', pages } : { kind: 'jump' };
 }
 
 export const rowKey = (r: Row) => (r.kind === 'post' ? String(r.post.id) : r.kind);

@@ -1,20 +1,23 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { errorMessage } from '@/sdk/query';
 import { makeStyles } from '@/theme';
-import { Button, Chip, Skeleton, Text, TextField } from '@/ui';
+import { BottomSheet, Button, Chip, Skeleton, Text, TextField } from '@/ui';
 import { addLabel, mergeLabels } from './labels';
 import { saveBookmark, useBookmarkForm } from './queries';
 import { sb } from './strings';
 
 /**
- * Edit a bookmark's private note and labels: a page sheet. `postId` set = open. Loads the bookmark first,
+ * Edit a bookmark's private note and labels: a bottom sheet. `postId` set = open. Loads the bookmark first,
  * because saving replaces both the note and the labels.
  */
 export function BookmarkEditSheet({ postId, onClose }: { postId?: number; onClose: () => void }) {
   const st = useStyles();
-  const form = useBookmarkForm(postId);
+  // The last bookmark shown stays loaded while the sheet slides away.
+  const [shownId, setShownId] = useState(postId);
+  if (postId && postId !== shownId) setShownId(postId);
+  const form = useBookmarkForm(shownId);
   // Edits start from the loaded bookmark; undefined = untouched.
   const [note, setNote] = useState<string>();
   const [labels, setLabels] = useState<string[]>();
@@ -64,86 +67,83 @@ export function BookmarkEditSheet({ postId, onClose }: { postId?: number; onClos
   };
 
   return (
-    <Modal visible={!!postId} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <KeyboardAvoidingView style={st.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
-          <Text variant="title2" accessibilityRole="header">
-            {sb.editTitle}
-          </Text>
-          {form.isError ? (
-            <>
-              <Text variant="subhead" color="ink2" accessibilityLiveRegion="polite">
-                {`${sb.loadFormError} ${errorMessage(form.error)}`}
-              </Text>
-              <Button variant="tonal" title={sb.retry} onPress={() => void form.refetch()} />
-            </>
-          ) : !form.data ? (
-            <View style={st.skel}>
-              <Skeleton height={96} radius={16} />
-              <Skeleton width="60%" height={32} radius={16} />
-            </View>
-          ) : (
-            <>
-              <TextField
-                label={sb.note}
-                placeholder={sb.notePlaceholder}
-                value={curNote}
-                onChangeText={setNote}
-                multiline
-                textAlignVertical="top"
-              />
-              <Text variant="footnote" weight="600" color="ink2" accessibilityRole="header">
-                {sb.labels}
-              </Text>
-              {all.length > 0 ? (
-                <View style={st.chips}>
-                  {all.map((l) => (
-                    <Chip
-                      key={l}
-                      label={l}
-                      selected={curLabels.includes(l)}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: curLabels.includes(l) }}
-                      onPress={() => toggle(l)}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <Text variant="footnote" color="ink3">
-                  {sb.noLabels}
-                </Text>
-              )}
-              <View style={st.addRow}>
-                <View style={st.flex}>
-                  <TextField
-                    label={sb.newLabel}
-                    placeholder={sb.newLabelPlaceholder}
-                    value={newLabel}
-                    onChangeText={setNewLabel}
-                    onSubmitEditing={add}
-                    returnKeyType="done"
-                    autoCorrect={false}
+    <BottomSheet visible={!!postId} onClose={close} padded={false} expandable>
+      <ScrollView contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
+        <Text variant="title2" accessibilityRole="header">
+          {sb.editTitle}
+        </Text>
+        {form.isError ? (
+          <>
+            <Text variant="subhead" color="ink2" accessibilityLiveRegion="polite">
+              {`${sb.loadFormError} ${errorMessage(form.error)}`}
+            </Text>
+            <Button variant="tonal" title={sb.retry} onPress={() => void form.refetch()} />
+          </>
+        ) : !form.data ? (
+          <View style={st.skel}>
+            <Skeleton height={96} radius={16} />
+            <Skeleton width="60%" height={32} radius={16} />
+          </View>
+        ) : (
+          <>
+            <TextField
+              label={sb.note}
+              placeholder={sb.notePlaceholder}
+              value={curNote}
+              onChangeText={setNote}
+              multiline
+              textAlignVertical="top"
+            />
+            <Text variant="footnote" weight="600" color="ink2" accessibilityRole="header">
+              {sb.labels}
+            </Text>
+            {all.length > 0 ? (
+              <View style={st.chips}>
+                {all.map((l) => (
+                  <Chip
+                    key={l}
+                    label={l}
+                    selected={curLabels.includes(l)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: curLabels.includes(l) }}
+                    onPress={() => toggle(l)}
                   />
-                </View>
-                <Button small variant="tonal" icon="add" title={sb.add} disabled={!newLabel.trim()} onPress={add} />
+                ))}
               </View>
-              {!!error && (
-                <Text variant="footnote" color="actionText" accessibilityLiveRegion="polite">
-                  {error}
-                </Text>
-              )}
-              <Button title={sb.save} block loading={busy} disabled={busy} onPress={() => void save()} />
-            </>
-          )}
-          <Button variant="plain" title={sb.cancel} disabled={busy} onPress={close} />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Modal>
+            ) : (
+              <Text variant="footnote" color="ink3">
+                {sb.noLabels}
+              </Text>
+            )}
+            <View style={st.addRow}>
+              <View style={st.flex}>
+                <TextField
+                  label={sb.newLabel}
+                  placeholder={sb.newLabelPlaceholder}
+                  value={newLabel}
+                  onChangeText={setNewLabel}
+                  onSubmitEditing={add}
+                  returnKeyType="done"
+                  autoCorrect={false}
+                />
+              </View>
+              <Button small variant="tonal" icon="add" title={sb.add} disabled={!newLabel.trim()} onPress={add} />
+            </View>
+            {!!error && (
+              <Text variant="footnote" color="actionText" accessibilityLiveRegion="polite">
+                {error}
+              </Text>
+            )}
+            <Button title={sb.save} block loading={busy} disabled={busy} onPress={() => void save()} />
+          </>
+        )}
+        <Button variant="plain" title={sb.cancel} disabled={busy} onPress={close} />
+      </ScrollView>
+    </BottomSheet>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.colors.surface },
   flex: { flex: 1 },
   body: { padding: t.space.xxl, gap: t.space.l },
   skel: { gap: t.space.m },

@@ -7,7 +7,7 @@ import { isSite } from '@/lib/sitePage';
 import { db, USER_AGENT } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 import { makeStyles, useTheme } from '@/theme';
-import { Button, Icon, Text } from '@/ui';
+import { Button, Icon, SheetGrab, Text, useSheetClose } from '@/ui';
 import { afterLogin, signUpLinkEnabled } from './auth';
 
 type Purpose = 'signup' | 'reset' | 'captcha' | 'browse';
@@ -25,6 +25,7 @@ const copy: Record<Purpose, string> = {
 export function WebSheet() {
   const t = useTheme();
   const sty = useStyles();
+  const close = useSheetClose();
   const p = useLocalSearchParams<{ purpose?: Purpose; url?: string }>();
   const purpose: Purpose = p.purpose ?? 'captcha';
   const start =
@@ -53,21 +54,23 @@ export function WebSheet() {
 
   return (
     <View style={sty.screen}>
-      <View style={sty.top}>
-        <Icon name="lock" size={14} color="success" />
-        <Text variant="subhead" weight="600" style={sty.flex} numberOfLines={1}>
-          {host}
-        </Text>
-        <Button
-          small
-          variant="plain"
-          title="Done"
-          onPress={async () => {
-            if (purpose === 'captcha') await queryClient.refetchQueries({ type: 'active', stale: true });
-            router.back();
-          }}
-        />
-      </View>
+      <SheetGrab>
+        <View style={sty.top}>
+          <Icon name="lock" size={14} color="success" />
+          <Text variant="subhead" weight="600" style={sty.flex} numberOfLines={1}>
+            {host}
+          </Text>
+          <Button
+            small
+            variant="plain"
+            title="Done"
+            onPress={async () => {
+              if (purpose === 'captcha') await queryClient.refetchQueries({ type: 'active', stale: true });
+              close();
+            }}
+          />
+        </View>
+      </SheetGrab>
       {!!copy[purpose] && (
         <Text variant="footnote" color="ink2" style={sty.explain}>
           {copy[purpose]}

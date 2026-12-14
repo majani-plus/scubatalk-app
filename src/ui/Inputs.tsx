@@ -1,6 +1,14 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  TextInput,
+  type TextInputProps,
+  View,
+} from 'react-native';
 import { useTheme } from '@/theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -62,7 +70,11 @@ export function TextField({ label, error, secret, style, ...rest }: TextFieldPro
   );
 }
 
-/** Segmented tabs (Unread · Watched · All new · Media). */
+/**
+ * Segmented tabs (Unread · Watched · All new · Media). Each segment is as wide as its label and the
+ * row grows to fill, so short labels leave room for long ones; labels never truncate. When the labels
+ * can't fit at all (large text), the row scrolls sideways and keeps the selected tab in view.
+ */
 export function SegmentedTabs<T extends string>({
   options,
   value,
@@ -73,40 +85,66 @@ export function SegmentedTabs<T extends string>({
   onChange: (v: T) => void;
 }) {
   const t = useTheme();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const xs = useRef(new Map<T, { x: number; w: number }>());
+  const [room, setRoom] = useState(0);
+  const [needed, setNeeded] = useState(0);
+  const overflow = room > 0 && needed > room + 1;
+  // Keep the selected tab in view when the row scrolls (on first show, and after a change).
+  useEffect(() => {
+    const seg = xs.current.get(value);
+    if (overflow && seg) scroll.current?.scrollTo({ x: Math.max(0, seg.x - (room - seg.w) / 2), animated: true });
+  }, [overflow, value, room]);
   return (
-    <View
-      accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: t.colors.fill, borderRadius: 999, padding: t.space.xs }]}
+    <ScrollView
+      ref={scroll}
+      testID="segmented-tabs"
+      horizontal
+      scrollEnabled={overflow}
+      showsHorizontalScrollIndicator={false}
+      onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
+      onContentSizeChange={(w) => setNeeded(w)}
+      style={{ flexGrow: 0, backgroundColor: t.colors.fill, borderRadius: 999 }}
+      contentContainerStyle={[styles.track, { padding: t.space.xs }]}
     >
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            onPress={() => {
-              if (!on) Haptics.selectionAsync();
-              onChange(o.value);
-            }}
-            style={[
-              styles.segment,
-              { minHeight: t.size.buttonHeightSmall, borderRadius: 999 },
-              on && [{ backgroundColor: t.colors.surfaceRaised }, t.elevation.control],
-            ]}
-          >
-            <Text variant="subhead" weight={on ? '700' : '500'} color={on ? 'ink' : 'ink2'} numberOfLines={1}>
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+      <View accessibilityRole="tablist" style={styles.row}>
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onLayout={(e) => {
+                const { x, width } = e.nativeEvent.layout;
+                xs.current.set(o.value, { x, w: width });
+              }}
+              onPress={() => {
+                if (!on) Haptics.selectionAsync();
+                onChange(o.value);
+              }}
+              style={[
+                styles.segment,
+                { minHeight: t.size.buttonHeightSmall, borderRadius: 999, paddingHorizontal: t.space.m },
+                on && [{ backgroundColor: t.colors.surfaceRaised }, t.elevation.control],
+              ]}
+            >
+              <Text variant="subhead" weight={on ? '700' : '500'} color={on ? 'ink' : 'ink2'} numberOfLines={1}>
+                {o.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, gap: 8 },
-  track: { flexDirection: 'row' },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  // Fills the control when the labels fit; wider than it (and scrolling) when they don't.
+  track: { flexGrow: 1 },
+  row: { flexGrow: 1, flexDirection: 'row' },
+  // As wide as the label (never narrower: no truncation), sharing any spare room.
+  segment: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto', alignItems: 'center', justifyContent: 'center' },
 });

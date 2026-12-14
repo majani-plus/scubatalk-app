@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { memo, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Keyframe, ReduceMotion } from 'react-native-reanimated';
 import { parseContent, type Post } from 'scubatalk-client';
 import { toPlainText } from 'scubatalk-client';
 import { PostContent, PostErrorBoundary } from '@/features/content/PostContent';
@@ -31,6 +32,8 @@ type Props = {
   onReactionsPress?: (post: Post) => void;
   /** Show a short preview (the thread's first post above a gap); tapping it opens the full post. */
   collapsed?: boolean;
+  /** Changes to briefly ring the post: the reader just jumped here (a quote tap). 0: none. */
+  flash?: number;
 };
 
 /** One post: author, body, reactions summary, actions. Filtered posts collapse to a one-line notice. */
@@ -43,6 +46,7 @@ export const PostCard = memo(function PostCard({
   onMore,
   onReactionsPress,
   collapsed,
+  flash,
 }: Props) {
   const t = useTheme();
   const st = useStyles();
@@ -116,7 +120,8 @@ export const PostCard = memo(function PostCard({
           <Avatar name={post.author.name} url={post.author.avatarUrl} size={t.size.avatarLg} />
           <View style={st.flex}>
             <View style={st.nameRow}>
-              <Text variant="headline" color="link" numberOfLines={1} style={st.shrink}>
+              {/* Wraps rather than cuts off at large text sizes (the subtitle below may truncate). */}
+              <Text variant="headline" color="link" numberOfLines={2} style={st.shrink}>
                 {post.author.name}
               </Text>
               {isOp && (
@@ -244,9 +249,31 @@ export const PostCard = memo(function PostCard({
         </Text>
       )}
       <ReactionPicker visible={picker} mine={mine} onPick={(id) => void react(id)} onClose={() => setPicker(false)} />
+      {!!flash && (
+        <Animated.View
+          key={flash}
+          entering={flashRing}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[StyleSheet.absoluteFill, st.flash]}
+        >
+          <View style={[StyleSheet.absoluteFill, st.flashTint]} />
+        </Animated.View>
+      )}
     </View>
   );
 });
+
+/** "You're here": a ring that fades in and out. Opacity only, so it stays under Reduce Motion. */
+const flashRing = new Keyframe({
+  0: { opacity: 0 },
+  15: { opacity: 1 },
+  60: { opacity: 1 },
+  100: { opacity: 0 },
+})
+  .duration(1600)
+  .reduceMotion(ReduceMotion.Never);
 
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
@@ -259,6 +286,14 @@ const useStyles = makeStyles((t) => ({
     ...t.elevation.card,
   },
   collapsed: { flexDirection: 'row', alignItems: 'center', paddingVertical: t.space.s },
+  flash: {
+    borderRadius: t.radius.post,
+    borderWidth: 2,
+    borderColor: t.colors.link,
+    overflow: 'hidden',
+  },
+  // A light wash under the ring; the post stays readable through it.
+  flashTint: { backgroundColor: t.colors.container, opacity: 0.35 },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space.m },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
   op: { backgroundColor: t.colors.container, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },

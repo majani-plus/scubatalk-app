@@ -1,5 +1,18 @@
 import type { Post } from 'scubatalk-client';
-import { type PageLike, postsPerPage, progress, threadRows, threadTotal } from '../layout';
+import {
+  openingPlan,
+  type PageLike,
+  pillPath,
+  postsPerPage,
+  progressMap,
+  quotePlan,
+  QUOTE_MAX_PAGES,
+  readingProgress,
+  type Row,
+  threadRows,
+  threadTotal,
+  wantsPageBefore,
+} from '../layout';
 import { hasDraft, quoteBBCode, withQuote } from '../quote';
 
 const post = (position: number, unread = false) =>
@@ -75,11 +88,51 @@ test('the first post stays a preview when the reader came for a later post, unle
   expect(kinds(threadRows({ pages, cut: 1001, collapseOp: true }).rows).slice(0, 2)).toEqual(['#1', '#2']);
 });
 
-test('progress', () => {
-  expect(progress(undefined, 100, false)).toBe(0);
-  expect(progress(25, 100, false)).toBe(0.25);
-  expect(progress(130, 100, false)).toBe(1);
-  expect(progress(3, 100, true)).toBe(1);
+test('reading progress follows the posts, continuously', () => {
+  const post = (id: number, position: number, collapsed?: boolean): Row => ({
+    kind: 'post',
+    post: { id, position } as Post,
+    collapsed,
+  });
+  // The first post's preview, the gap, then #41–#43 of 100; header 100 tall, rows 200 apart (190 + 10 gap).
+  const rows: Row[] = [post(1, 1, true), { kind: 'gap', count: 39 }, post(41, 41), post(42, 42), post(43, 43)];
+  const heights = new Map([
+    ['1', 190],
+    ['gap', 190],
+    ['41', 190],
+    ['42', 190],
+  ]); // #43 not measured yet: average height.
+  const m = progressMap(rows, heights, 110, 10, 100);
+  expect(m.starts).toEqual([110, 310, 510, 710, 910, 1100]);
+  expect(m.lo).toEqual([40, 40, 40, 41, 42]);
+  expect(m.hi).toEqual([40, 40, 41, 42, 43]);
+  // 1100 of content in a 500 window: 600 of scroll.
+  // At the top the line is in the header: everything above #41 counts as read.
+  expect(readingProgress(0, 500, 1100, m)).toBe(0.4);
+  // Halfway: the line (300 + 250 = 550) is a fifth into #41.
+  expect(readingProgress(300, 500, 1100, m)).toBeCloseTo(0.402);
+  // Every point scrolled moves it; it never goes backwards.
+  expect(readingProgress(301, 500, 1100, m)).toBeGreaterThan(readingProgress(300, 500, 1100, m));
+  // At the bottom the line reaches the end of #43.
+  expect(readingProgress(600, 500, 1100, m)).toBe(0.43);
+  expect(readingProgress(700, 500, 1100, m)).toBe(0.43);
+  // The thread's last post read: 1. Unknown total: 0.
+  expect(readingProgress(600, 500, 1100, { ...m, total: 43 })).toBe(1);
+  expect(readingProgress(0, 500, 1100, { ...m, total: 0 })).toBe(0);
+  // Short content that doesn't scroll counts as read to the end.
+  expect(readingProgress(0, 2000, 1100, m)).toBe(0.43);
+});
+
+test('quote plan', () => {
+  // Two pages above the first loaded one: load them.
+  expect(quotePlan({ thread: 7, page: 3 }, 7, 5)).toEqual({ kind: 'load', pages: 2 });
+  expect(quotePlan({ thread: 7, page: 1 }, 7, 1 + QUOTE_MAX_PAGES)).toEqual({ kind: 'load', pages: QUOTE_MAX_PAGES });
+  // Too far back: reopen at the post instead of fetching every page in between.
+  expect(quotePlan({ thread: 7, page: 1 }, 7, 2 + QUOTE_MAX_PAGES)).toEqual({ kind: 'jump' });
+  // On a loaded (or later) page but not in the list (deleted, moved): reopen at it.
+  expect(quotePlan({ thread: 7, page: 5 }, 7, 5)).toEqual({ kind: 'jump' });
+  // Quoted from another thread.
+  expect(quotePlan({ thread: 8, page: 1 }, 7, 5)).toEqual({ kind: 'other' });
 });
 
 test('quoting a selection appends to the reply draft', () => {
@@ -96,4 +149,75 @@ test('a reply draft counts once something is written', () => {
   expect(hasDraft('{"body":"half a thought"}')).toBe(true);
   expect(hasDraft('null')).toBe(false);
   expect(hasDraft('{')).toBe(false);
+});
+
+test('opening plan: partly read opens at the first unread post', () => {
+  const read = (n: number) => ({ ...post(n), unread: false }) as Post;
+  const unread = (n: number) => ({ ...post(n), unread: true }) as Post;
+  const pg = (page: number, totalPages: number, items: Post[], focusPostId?: number) => ({
+    page,
+    totalPages,
+    items,
+    focusPostId,
+  });
+  // Page 3 of 5, read up to #23: the site names #24.
+  expect(openingPlan(pg(3, 5, [read(21), read(22), read(23), unread(24), unread(25)], 1024))).toEqual({
+    kind: 'unread',
+    firstUnread: 1024,
+    cut: true,
+  });
+  // No anchor from the site: the first unread post on the page (never #1).
+  expect(openingPlan(pg(3, 5, [read(21), unread(22)]))).toEqual({ kind: 'unread', firstUnread: 1022, cut: true });
+  // A one-page thread shows all its posts (no gap), the divider marks the first unread.
+  expect(openingPlan(pg(1, 1, [read(1), read(2), unread(3)]))).toEqual({
+    kind: 'unread',
+    firstUnread: 1003,
+    cut: false,
+  });
+});
+
+test('opening plan: never opened or fully read opens at the last page', () => {
+  const read = (n: number) => ({ ...post(n), unread: false }) as Post;
+  const unread = (n: number) => ({ ...post(n), unread: true }) as Post;
+  // Never opened: the site sends you to an unread #1.
+  expect(openingPlan({ page: 1, totalPages: 9, items: [unread(1), unread(2)], focusPostId: 1001 })).toEqual({
+    kind: 'last',
+  });
+  // Fully read: the site sends you to the latest post, which you've read.
+  expect(openingPlan({ page: 9, totalPages: 9, items: [read(81), read(82)], focusPostId: 1082 })).toEqual({
+    kind: 'last',
+  });
+  // Logged out (no read marks at all).
+  expect(openingPlan({ page: 1, totalPages: 9, items: [read(1), read(2)] })).toEqual({ kind: 'last' });
+});
+
+test('a short last page brings the page before it', () => {
+  const page = (n: number, total: number, count: number) => ({
+    page: n,
+    totalPages: total,
+    items: Array.from({ length: count }, (_, i) => post((n - 1) * 10 + i + 1)),
+  });
+  expect(wantsPageBefore(page(9, 9, 2))).toBe(true);
+  expect(wantsPageBefore(page(9, 9, 3))).toBe(false);
+  // Only the last page, and never before page 1.
+  expect(wantsPageBefore(page(8, 9, 2))).toBe(false);
+  expect(wantsPageBefore(page(1, 1, 1))).toBe(false);
+  // A forum that repeats #1 on later pages: it doesn't count.
+  expect(wantsPageBefore({ page: 2, totalPages: 2, items: [post(1), post(11), post(12)] })).toBe(true);
+});
+
+test('the divider sits above the first unread post when the list starts there', () => {
+  const unread = (n: number) => ({ ...post(n), unread: true }) as Post;
+  const pages = [{ page: 3, totalPages: 5, items: [post(21), unread(22), unread(23)] }];
+  const { rows } = threadRows({ pages, op: post(1), cut: 1022, newFirst: true });
+  expect(rows.map((r) => (r.kind === 'post' ? r.post.position : r.kind))).toEqual([1, 'gap', 'divider', 22, 23]);
+});
+
+test('pill outline path: starts top centre, runs clockwise, has the right length', () => {
+  const { d, length } = pillPath(300, 60, 2);
+  // Radius 29 (inside the stroke): two 240 straights plus a full circle.
+  expect(length).toBeCloseTo(2 * 240 + 2 * Math.PI * 29);
+  expect(d.startsWith('M 150 1 L 270 1 A 29 29 0 0 1 270 59 L 30 59 A 29 29 0 0 1 30 1')).toBe(true);
+  // Not laid out yet: no length, nothing drawn.
+  expect(pillPath(0, 0, 2).length).toBe(0);
 });

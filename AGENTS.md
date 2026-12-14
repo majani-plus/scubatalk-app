@@ -42,6 +42,8 @@ Before using any Expo or React Native API, check the SDK 58 docs (`https://docs.
 
 ## Publishing
 
+Add every user-visible change to `CHANGELOG.md` under **Unreleased**, in plain words; store "What's new" and TestFlight notes come from it.
+
 Store uploads, releases and website deploys are done by the maintainers only (see `docs/release.md`). Agents don't submit to the stores, publish releases, make repos public or deploy without a maintainer's go-ahead.
 
 ## Issue tracking: beads
@@ -60,7 +62,7 @@ Close finished issues and run `bun run check` before committing.
 
 ## Rules learned the hard way
 
-- **formSheet** (react-native-screens) breaks flex layouts and keyboard avoidance, and `fitToContents` anchors to the top. Use `presentation: 'modal'` (iOS page sheet) or a `transparentModal` with a bottom card.
+- **Sheets, not full-screen modals.** Anything that isn't sign-in or a media viewer opens as a sheet from `src/ui/BottomSheet.tsx`: `<BottomSheet>` for in-screen sheets, `<RouteSheet>` for a route (in the route file; the route is a `transparentModal` in `SHEET_ROUTES` in `src/app/_layout.tsx`). Sheets open short (`detent` `content` or `medium`), drag up to full height (`expandable`; full stops below the status bar) and down to close; wrap a header bar in `<SheetGrab>` so it drags too. `padded={false}` when the content has its own bars and padding. The sheet owns the keyboard and safe areas: no `KeyboardAvoidingView` inside it, no `insets` padding, no `flex: 1` root in a content-height sheet. Never use RN `Modal presentationStyle="pageSheet"` or stack `presentation: 'modal'` (full screen on Android). Not native `formSheet` either: it broke flex layouts and keyboard avoidance here, and react-native-screens 4.31 draws no grabber on Android.
 - **ESLint 10** crashes `eslint-plugin-react` (`getFilename is not a function`); stay on ESLint 9 until eslint-config-expo moves.
 - **React Compiler lint** flags ref access in functions built during render (toolbar arrays, step handlers). Wrap calls (`onPress={() => x.run()}`) or avoid the ref.
 - **Session state**: the SDK updates `db.loggedIn` while parsing, after its `response` event. Re-check on query settle (`src/sdk/session.ts`), not on `response`.

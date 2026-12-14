@@ -1,19 +1,19 @@
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { parseContent, toPlainText } from 'scubatalk-client';
 import { idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
-import { makeStyles, useTheme } from '@/theme';
-import { Button, Text, TextField } from '@/ui';
+import { useTheme } from '@/theme';
+import { Button, Text, TextField, useSheetClose } from '@/ui';
 import { useEditMedia, useMediaItem } from './queries';
 import { sm } from './strings';
 
 /** Edit your own media item's title and description. Opened from the viewer, whose item is cached. */
 export function MediaEditScreen() {
   const t = useTheme();
-  const st = useStyles();
+  const close = useSheetClose();
   const e = sm.editor;
   const id = idParam(useLocalSearchParams<{ id: string }>().id);
   const m = useMediaItem(id).data;
@@ -33,7 +33,7 @@ export function MediaEditScreen() {
       {
         onSuccess: () => {
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          router.back();
+          close();
         },
         onError: (x) => setError(`${e.failed} ${errorMessage(x)}`),
       },
@@ -41,20 +41,14 @@ export function MediaEditScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={st.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: t.space.xxl, gap: t.space.l }} keyboardShouldPersistTaps="handled">
-        <Text variant="title2" accessibilityRole="header">
-          {e.title}
-        </Text>
-        <TextField label={e.titleLabel} value={title} onChangeText={setTitle} error={error} autoFocus />
-        <TextField label={e.description} value={description} onChangeText={setDescription} multiline />
-        <Button title={e.save} block loading={edit.isPending} onPress={save} />
-        <Button variant="plain" title={e.cancel} disabled={edit.isPending} onPress={() => router.back()} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <ScrollView contentContainerStyle={{ padding: t.space.xxl, gap: t.space.l }} keyboardShouldPersistTaps="handled">
+      <Text variant="title2" accessibilityRole="header">
+        {e.title}
+      </Text>
+      <TextField label={e.titleLabel} value={title} onChangeText={setTitle} error={error} autoFocus />
+      <TextField label={e.description} value={description} onChangeText={setDescription} multiline />
+      <Button title={e.save} block loading={edit.isPending} onPress={save} />
+      <Button variant="plain" title={e.cancel} disabled={edit.isPending} onPress={() => close()} />
+    </ScrollView>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.colors.surface },
-}));

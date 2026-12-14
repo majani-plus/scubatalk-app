@@ -1,15 +1,15 @@
 import { File } from 'expo-file-system';
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import { isScubaTalkError, markdownToHtml, type UploadedAttachment } from 'scubatalk-client';
 import { MarkdownField } from '@/features/settings/account/AccountForm';
 import { idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { guardWrite } from '@/sdk/session';
 import { makeStyles, useTheme } from '@/theme';
-import { Banner, Button, Chip, Skeleton, Text, TextField } from '@/ui';
+import { Banner, Button, Chip, Skeleton, Text, TextField, useSheetClose } from '@/ui';
 import { removeVersionFile, usePostResourceUpdate, useResourceUpdateForm, uploadVersionFile } from './queries';
 import { sr } from './strings';
 import { type UpdateDraft, updateProblem } from './update';
@@ -22,6 +22,7 @@ import { type UpdateDraft, updateProblem } from './update';
 export function UpdateScreen() {
   const t = useTheme();
   const st = useStyles();
+  const close = useSheetClose();
   const v = sr.post;
   const params = useLocalSearchParams<{ id: string; mode?: string; current?: string }>();
   const id = idParam(params.id);
@@ -89,7 +90,7 @@ export function UpdateScreen() {
             {
               onSuccess: () => {
                 void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                router.back();
+                close();
               },
               onError: (e) => {
                 if (isScubaTalkError(e) && e.outcome === 'unknown') {
@@ -117,7 +118,7 @@ export function UpdateScreen() {
   );
 
   return (
-    <KeyboardAvoidingView style={st.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={st.screen}>
       <ScrollView contentContainerStyle={{ padding: t.space.xxl, gap: t.space.l }} keyboardShouldPersistTaps="handled">
         <Text variant="title2" accessibilityRole="header">
           {mode === 'version' ? v.release : v.update}
@@ -228,9 +229,9 @@ export function UpdateScreen() {
           disabled={!form.data || post.isPending || uploading || uncertain}
           onPress={send}
         />
-        <Button variant="plain" title={v.cancel} disabled={post.isPending} onPress={() => router.back()} />
+        <Button variant="plain" title={v.cancel} disabled={post.isPending} onPress={() => close()} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

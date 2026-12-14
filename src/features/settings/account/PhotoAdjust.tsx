@@ -1,20 +1,19 @@
 import { Image } from 'expo-image';
 import { type ReactNode, useState } from 'react';
-import { Modal, useWindowDimensions, View } from 'react-native';
-import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
+import { useWindowDimensions, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { makeStyles, useTheme } from '@/theme';
-import { Button, Text } from '@/ui';
+import { BottomSheet, Button, Text } from '@/ui';
 import { ss } from '../strings';
 import { bannerShift, clamp, CROP_BOX, cropSpace, dragPercent, startCrop } from './crop';
 
-/** Page sheet shell for the photo adjusters. Gestures inside an RN Modal need their own root view on Android. */
+/** Bottom sheet shell for the photo adjusters. */
 function Sheet({
   visible,
   title,
   help,
-  busy,
   canSave,
   onSave,
   onClose,
@@ -23,7 +22,6 @@ function Sheet({
   visible: boolean;
   title: string;
   help: string;
-  busy: boolean;
   canSave: boolean;
   onSave: () => void;
   onClose: () => void;
@@ -31,21 +29,19 @@ function Sheet({
 }) {
   const st = useStyles();
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <GestureHandlerRootView style={st.screen}>
-        <View style={st.body}>
-          <Text variant="title2" accessibilityRole="header">
-            {title}
-          </Text>
-          <Text variant="subhead" color="ink2">
-            {help}
-          </Text>
-          {children}
-          <Button title={ss.saveCrop} block loading={busy} disabled={busy || !canSave} onPress={onSave} />
-          <Button variant="plain" title={ss.cropCancel} disabled={busy} onPress={onClose} />
-        </View>
-      </GestureHandlerRootView>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onClose} padded={false}>
+      <View style={st.body}>
+        <Text variant="title2" accessibilityRole="header">
+          {title}
+        </Text>
+        <Text variant="subhead" color="ink2">
+          {help}
+        </Text>
+        {children}
+        <Button title={ss.saveCrop} block disabled={!canSave} onPress={onSave} />
+        <Button variant="plain" title={ss.cropCancel} onPress={onClose} />
+      </View>
+    </BottomSheet>
   );
 }
 
@@ -59,7 +55,6 @@ export function AvatarCropSheet({
   uri,
   start,
   box = CROP_BOX,
-  busy,
   onSave,
   onClose,
 }: {
@@ -68,8 +63,8 @@ export function AvatarCropSheet({
   start?: { x: number; y: number };
   /** The site's crop space (`account.avatar().size`). */
   box?: number;
-  busy: boolean;
-  onSave: (x: number, y: number) => void;
+  /** The crop offsets, and the same as `contentPosition` percentages for a preview. */
+  onSave: (x: number, y: number, pos: { left: `${number}%`; top: `${number}%` }) => void;
   onClose: () => void;
 }) {
   const t = useTheme();
@@ -129,10 +124,14 @@ export function AvatarCropSheet({
     <Sheet
       visible={!!uri}
       title={ss.cropTitle}
-      help={size && max === 0 ? ss.cropNothing : ss.cropHelp}
-      busy={busy}
-      canSave={!!size && max > 0}
-      onSave={() => onSave(Math.round(x.get()), Math.round(y.get()))}
+      help={size && max === 0 && start ? ss.cropNothing : ss.cropHelp}
+      // A square photo has nothing to adjust, but a new one can still be used.
+      canSave={!!size && (max > 0 || !start)}
+      onSave={() => {
+        const cx = Math.round(x.get());
+        const cy = Math.round(y.get());
+        onSave(cx, cy, { left: `${maxX ? (cx / maxX) * 100 : 50}%`, top: `${maxY ? (cy / maxY) * 100 : 50}%` });
+      }}
       onClose={onClose}
     >
       <GestureDetector gesture={pan}>
@@ -188,14 +187,12 @@ const BANNER_ASPECT = 3;
 export function BannerPositionSheet({
   uri,
   startPct = 50,
-  busy,
   onSave,
   onClose,
 }: {
   uri?: string;
   /** The saved focus (`Member.banner.positionY`); a picked photo starts in the middle. */
   startPct?: number;
-  busy: boolean;
   onSave: (pct: number) => void;
   onClose: () => void;
 }) {
@@ -245,7 +242,6 @@ export function BannerPositionSheet({
       visible={!!uri}
       title={ss.bannerTitle}
       help={ss.bannerHelp}
-      busy={busy}
       canSave={!!imageH}
       onSave={() => onSave(Math.round(pct.get()))}
       onClose={onClose}

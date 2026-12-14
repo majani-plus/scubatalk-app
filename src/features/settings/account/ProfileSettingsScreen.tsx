@@ -6,7 +6,7 @@ import { ss } from '../strings';
 import { AccountFormScreen, Choices, MarkdownField } from './AccountForm';
 import { htmlToMarkdown } from './markdown';
 import { nameBlankOption } from './options';
-import { ProfilePhotos } from './ProfilePhotos';
+import { ProfilePhotos, usePhotoDraft } from './ProfilePhotos';
 
 type Field = ProfileSettings['customFields'][number];
 type Profile = {
@@ -48,16 +48,33 @@ export function ProfileSettingsScreen() {
         }),
       ),
   );
+  // Photos wait for Save too: they go first, and a failed upload keeps everything open to retry.
+  const photos = usePhotoDraft();
+  const all = {
+    ...form,
+    set: (patch: Partial<Profile>) => {
+      photos.clearStatus();
+      form.set(patch);
+    },
+    dirty: form.dirty || photos.dirty,
+    saving: form.saving || !!photos.progress,
+    saved: (form.saved || photos.done) && !photos.error,
+    error: photos.error ?? form.error,
+    save: async () => {
+      if (photos.dirty && !(await photos.apply())) return;
+      if (form.dirty) form.save();
+    },
+  };
   return (
-    <AccountFormScreen title={ss.profile} intro={ss.profileIntro} form={form}>
+    <AccountFormScreen title={ss.editProfile} intro={ss.profileIntro} form={all} progress={photos.progress}>
       {(v) => (
         <>
-          <ProfilePhotos />
-          <TextField label={ss.location} value={v.location} onChangeText={(location) => form.set({ location })} />
+          <ProfilePhotos photos={photos} />
+          <TextField label={ss.location} value={v.location} onChangeText={(location) => all.set({ location })} />
           <TextField
             label={ss.website}
             value={v.website}
-            onChangeText={(website) => form.set({ website })}
+            onChangeText={(website) => all.set({ website })}
             keyboardType="url"
             autoCapitalize="none"
             autoCorrect={false}
@@ -66,14 +83,14 @@ export function ProfileSettingsScreen() {
             label={ss.aboutYou}
             value={v.about}
             lossy={v.aboutLossy}
-            onChange={(about) => form.set({ about })}
+            onChange={(about) => all.set({ about })}
           />
           {v.fields.map((f) => (
             <CustomField
               key={f.id}
               field={f}
               value={v.custom[f.id] ?? f.value}
-              onChange={(x) => form.set({ custom: { ...v.custom, [f.id]: x } })}
+              onChange={(x) => all.set({ custom: { ...v.custom, [f.id]: x } })}
             />
           ))}
         </>
