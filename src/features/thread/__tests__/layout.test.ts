@@ -1,5 +1,6 @@
 import type { Post } from 'scubatalk-sdk';
 import {
+  metaLine,
   openingPlan,
   type PageLike,
   pillPath,
@@ -220,4 +221,15 @@ test('pill outline path: starts top centre, runs clockwise, has the right length
   expect(d.startsWith('M 150 1 L 270 1 A 29 29 0 0 1 270 59 L 30 59 A 29 29 0 0 1 30 1')).toBe(true);
   // Not laid out yet: no length, nothing drawn.
   expect(pillPath(0, 0, 2).length).toBe(0);
+});
+
+test('metaLine breaks only after a separator, keeping each part whole', () => {
+  const line = metaLine(['DrysuitDmitri', '30 Oct', false, '5 replies', '842 views', undefined]);
+  expect(line).toBe('DrysuitDmitri\u00a0· 30\u00a0Oct\u00a0· 5\u00a0replies\u00a0· 842\u00a0views');
+  expect(line.split(' ')).toEqual([
+    'DrysuitDmitri\u00a0·',
+    '30\u00a0Oct\u00a0·',
+    '5\u00a0replies\u00a0·',
+    '842\u00a0views',
+  ]);
 });

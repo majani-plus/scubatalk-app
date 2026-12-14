@@ -70,6 +70,7 @@ import type { SheetApi } from '@/features/composer/ComposerSheet';
 import { PostActions } from '@/features/safety/PostActions';
 import { storage } from '@/services/storage';
 import {
+  metaLine,
   pillPath,
   progressMap,
   quotePlan,
@@ -553,14 +554,13 @@ export function ThreadScreen() {
   const views = summary?.views;
   const meta = (spoken: boolean) => {
     const n = (v: number) => (spoken ? v.toLocaleString() : count(v));
-    return [
+    const parts = [
       first?.author?.name,
       ago(first?.startDate),
       replyCount !== undefined && strings.thread.replies(replyCount, n(replyCount)),
       views !== undefined && strings.thread.views(views, n(views)),
-    ]
-      .filter(Boolean)
-      .join(spoken ? ', ' : ' · ');
+    ];
+    return spoken ? parts.filter(Boolean).join(', ') : metaLine(parts);
   };
   const header = first && (
     <View
@@ -974,12 +974,12 @@ const viewability = { itemVisiblePercentThreshold: 20 };
 const VEIL = { out: 70, in: 120 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const RING = 1.5;
+const RING = 1;
 /** The outline's opacity: while scrolling, at rest (it fades there after a scroll), and always under Reduce Motion. */
-const OUTLINE = { on: 0.65, rest: 0.3, still: 0.5 };
+const OUTLINE = { on: 0.35, rest: 0.12, still: 0.2 };
 
 /**
- * Reading progress traced around the reply island's outline: a hairline that starts at the top centre
+ * Reading progress traced around the reply island's outline: a muted hairline (a hint, not an outline) that starts at the top centre
  * and runs clockwise as you read (no track: the island's edge is the track). It's clear while you
  * scroll and fades to faint when you stop (`strength`), so near the end of a long thread it doesn't
  * read as a heavy ring. The dash offset is an animated prop on the UI thread, continuous with the scroll
@@ -1003,7 +1003,7 @@ function ReadingOutline({ progress, strength }: { progress: SharedValue<number>;
         <Svg width={size.w} height={size.h}>
           <AnimatedPath
             d={d}
-            stroke={t.colors.link}
+            stroke={t.colors.ink3}
             strokeWidth={RING}
             fill="none"
             strokeDasharray={[length, length]}

@@ -202,3 +202,14 @@ export function quotePlan(
 }
 
 export const rowKey = (r: Row) => (r.kind === 'post' ? String(r.post.id) : r.kind);
+
+/**
+ * A " · " line that wraps only after a separator: each part stays whole ("842 views", "30 Oct") and no
+ * line starts with the dot (non-breaking spaces everywhere else).
+ */
+export function metaLine(parts: readonly (string | false | undefined)[]): string {
+  return parts
+    .filter((p): p is string => !!p)
+    .map((p) => p.replace(/ /g, '\u00a0'))
+    .join('\u00a0· ');
+}
