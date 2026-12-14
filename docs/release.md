@@ -54,6 +54,10 @@ fastlane is pinned in the `Gemfile` (`bundle install`, then prefix the commands 
 3. Android: promote the closed-testing release to production in Play Console.
 4. Website: flip `launch.apkAvailable` / `launch.reposPublic` in `scubatalk-web/src/site.config.ts` when the APK release and public repos exist.
 
-## Optional: side-loaded APK
+## APK on GitHub Releases
 
-`npx eas-cli build -p android --profile apk` builds a signed APK for GitHub Releases. Publish its SHA-256 on the download page.
+Every store release also ships as an APK (same version and build number, signed with the app's upload key, so it can't update a Play install):
+
+1. `bunx eas-cli build -p android --profile apk`, download the `.apk`, and note `shasum -a 256`.
+2. `gh release create vX.Y.Z --target <build commit> --notes-file <notes> --latest scubatalk-X.Y.Z.apk`, with the changelog section and the SHA-256 in the notes.
+3. Redeploy the website: the download page reads the version, size, date and SHA-256 from the latest release at build time. Update `apkFallback` in `site.config.ts` too.
