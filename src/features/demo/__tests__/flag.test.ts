@@ -13,6 +13,7 @@ test.each([
 ])('DEMO with launch argument %p is %p', (arg, on) => {
   jest.isolateModules(() => {
     jest.doMock('react-native', () => ({ Platform: { OS: 'ios' }, Settings: { get: () => arg } }));
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- a fresh load of the module under the mock
     expect(require('../flag').DEMO).toBe(on);
   });
 });
