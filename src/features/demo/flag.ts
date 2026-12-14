@@ -8,9 +8,16 @@ import { Platform, Settings } from 'react-native';
  */
 export const DEMO = __DEV__ && Platform.OS === 'ios' && launchedForDemo();
 
+/**
+ * A launch argument's value as on/off. NSUserDefaults hands `-scubatalkDemo 0` over as the string "0", which is
+ * truthy: only 1 / true / yes turn demo mode on.
+ */
+export const flagOn = (v: unknown) =>
+  v === true || v === 1 || (typeof v === 'string' && /^(1|true|yes)$/i.test(v.trim()));
+
 function launchedForDemo() {
   try {
-    return !!Settings.get('scubatalkDemo');
+    return flagOn(Settings.get('scubatalkDemo'));
   } catch {
     return false; // Jest has no SettingsManager native module
   }
