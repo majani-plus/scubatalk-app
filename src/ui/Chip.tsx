@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type PressableProps, StyleSheet, View } from 'react-native';
+import { type PressableProps, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { count } from '@/lib/format';
 import { prefixChips, type ThemeColors, useTheme } from '@/theme';
 import { Icon, type IconName } from './Icon';
@@ -55,10 +55,13 @@ export function PrefixChip({ label }: { label: string }) {
  * it's unknown. Decorative: put `s.common.posts(replies + 1)` in the row's label.
  */
 export function PostCount({ replies, color = 'ink3' }: { replies?: number; color?: keyof ThemeColors }) {
+  const t = useTheme();
+  // The bubble grows with the number next to it (system and in-app text size).
+  const size = Math.round(13 * Math.min(useWindowDimensions().fontScale, 2) * t.textScale);
   if (replies === undefined) return null;
   return (
     <View style={styles.postCount}>
-      <Icon name="forum" size={13} color={color} />
+      <Icon name="forum" size={size} color={color} />
       <Text variant="footnote" weight="600" color={color} tabular>
         {count(replies + 1)}
       </Text>

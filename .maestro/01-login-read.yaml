@@ -28,7 +28,7 @@ appId: app.scubatalk
 - extendedWaitUntil: { visible: ".*pinned threads.*", timeout: 60000 }
 - takeScreenshot: 04-forum
 - tapOn:
-    text: ".*replies.*|.*reply.*"
+    text: ".*[0-9] posts?, .*"
     index: 0
 - extendedWaitUntil: { visible: "You can't reply to this thread|Write a reply|Log in to reply", timeout: 60000 }
 - takeScreenshot: 05-thread
