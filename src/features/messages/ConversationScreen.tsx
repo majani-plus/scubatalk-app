@@ -2,7 +2,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
-import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, useKeyboardHandler, useKeyboardState } from 'react-native-keyboard-controller';
 import { useSharedValue } from 'react-native-reanimated';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -88,6 +88,8 @@ export function ConversationScreen() {
   // Opening the keyboard to type jumps to the latest messages, as chat apps do.
   // Only when it opens: a drag-to-dismiss you let go of brings it back up without moving the list.
   const keyboardUp = useSharedValue(false);
+  // Visible from the moment it starts opening until it has fully closed, so dragging it away isn't a pull.
+  const keyboardOpen = useKeyboardState((k) => k.isVisible);
   useKeyboardHandler({
     onEnd: (e) => {
       'worklet';
@@ -197,7 +199,9 @@ export function ConversationScreen() {
             keyExtractor={(i, n) => (i.kind === 'msg' ? `m${i.m.id}` : i.kind === 'pending' ? i.p.key : `d${n}`)}
             contentContainerStyle={{ padding: t.space.l, paddingBottom: t.space.xxl }}
             refreshControl={
-              <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
+              keyboardOpen ? undefined : (
+                <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
+              )
             }
             onEndReached={() => {
               if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();

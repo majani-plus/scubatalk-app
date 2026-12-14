@@ -22,7 +22,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - The reply box stays above the keyboard, and taps on the reply bar no longer reach the posts behind it.
 - The app opens on Feed with the Feed tab selected.
 - New chat messages show up within a few seconds while the chat is open, also right after you switch back from another app.
-- In chat and in conversations, scrolling down pulls the keyboard away with your finger, as in Messages (on Android, scrolling hides it).
+- In chat and in conversations, scrolling down pulls the keyboard away with your finger, as in Messages (on Android, scrolling hides it). Pulling down while typing no longer reloads the conversation.
 - Tapping an alert marks it read.
 - Guests see the Feed again.
 - The status bar icons are readable in light mode on Android.
