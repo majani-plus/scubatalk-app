@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { isSite, openSitePage } from '@/lib/sitePage';
 import { resourceRoute } from '@/features/resources/links';
 import * as WebBrowser from 'expo-web-browser';
-import { type LinkTarget, resolveLink } from 'scubatalk-client';
+import { type LinkTarget, resolveLink } from 'scubatalk-sdk';
 
 /** Open a link from post content: in-app routes for what the app shows, the browser for the rest. */
 /** ScubaBoard pages open in the in-app web view with the app's login; anything else in the system browser. */

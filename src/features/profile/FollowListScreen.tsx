@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, RefreshControl, View } from 'react-native';
-import type { MemberListItem } from 'scubatalk-client';
+import type { MemberListItem } from 'scubatalk-sdk';
 import { idParam } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';

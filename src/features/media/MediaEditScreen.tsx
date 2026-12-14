@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { parseContent, toPlainText } from 'scubatalk-client';
+import { parseContent, toPlainText } from 'scubatalk-sdk';
 import { idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { useTheme } from '@/theme';

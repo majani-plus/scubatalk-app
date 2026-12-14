@@ -5,7 +5,7 @@ import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { storage } from '@/services/storage';
 import { makeStyles, useTheme } from '@/theme';
-import type { UploadedAttachment } from 'scubatalk-client';
+import type { UploadedAttachment } from 'scubatalk-sdk';
 import { Chip, ease, fadeOut, Icon, ms, popIn, Text } from '@/ui';
 import { sMessages as s } from './strings';
 

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Category, ForumNode } from 'scubatalk-client';
+import type { Category, ForumNode } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';

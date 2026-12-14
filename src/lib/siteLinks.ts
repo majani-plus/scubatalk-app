@@ -1,4 +1,4 @@
-import { type LinkTarget, resolveLink } from 'scubatalk-client';
+import { type LinkTarget, resolveLink } from 'scubatalk-sdk';
 
 /** Map a ScubaBoard URL to an in-app path, or null when the app has no screen for it. */
 export function appPathFor(url: string): string | null {

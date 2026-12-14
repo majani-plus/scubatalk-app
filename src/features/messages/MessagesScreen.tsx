@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { usePullRefresh } from '@/lib/usePullRefresh';
-import type { ConversationSummary } from 'scubatalk-client';
+import type { ConversationSummary } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';

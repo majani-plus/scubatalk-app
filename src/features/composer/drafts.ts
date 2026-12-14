@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { markdownToHtml, type ReplyForm } from 'scubatalk-client';
+import { markdownToHtml, type ReplyForm } from 'scubatalk-sdk';
 import { htmlToMarkdown } from '@/features/settings/account/markdown';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';

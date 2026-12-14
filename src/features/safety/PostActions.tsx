@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Share } from 'react-native';
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 import { toggleBookmark } from '@/features/bookmarks/queries';
 import { sb } from '@/features/bookmarks/strings';
 import { db } from '@/sdk/client';

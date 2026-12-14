@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/majani-plus/scubatalk-app/security/advisories/new
     about: Please report vulnerabilities privately, not as a public issue.
   - name: SDK problem (parsing, site requests)
-    url: https://github.com/majani-plus/scubatalk-client/issues
+    url: https://github.com/majani-plus/scubatalk-sdk/issues
     about: If the data from ScubaBoard is wrong or missing, the fix probably belongs in the ScubaTalk SDK.
   - name: Account or forum questions
     url: https://scubaboard.com

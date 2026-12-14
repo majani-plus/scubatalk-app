@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import type { ResourceSummary } from 'scubatalk-client';
+import type { ResourceSummary } from 'scubatalk-sdk';
 import { ago, count, idParam } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';

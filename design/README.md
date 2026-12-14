@@ -7,7 +7,7 @@ ScubaTalk is an unofficial, open-source (MIT) mobile client for the ScubaBoard f
 1. **`BUILD-BRIEF.md`**: how the app should look and behave, screen by screen. Read it in full before writing UI code.
 2. **`screens/contact-sheet.png`**: all 22 screens at a glance. Then open each screen in `screens/png/` as you build it.
 3. **`design-tokens/tokens.ts`**: drop it into the app (for example `src/theme/tokens.ts`) and use only these values. `theme('light' | 'dark')` returns the resolved palette.
-4. **`reference/client-sdk-design-brief.md`**: what the `scubatalk-client` SDK provides. The screens are built on it.
+4. **`reference/client-sdk-design-brief.md`**: what the `scubatalk-sdk` SDK provides. The screens are built on it.
 
 ## Contents
 

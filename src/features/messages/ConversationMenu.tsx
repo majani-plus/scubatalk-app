@@ -4,7 +4,7 @@ import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import type { ConversationSummary, Paged } from 'scubatalk-client';
+import type { ConversationSummary, Paged } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { guardWrite } from '@/sdk/session';

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import type { Bookmark } from 'scubatalk-client';
+import type { Bookmark } from 'scubatalk-sdk';
 import { SessionChecking } from '@/features/account/SessionChecking';
 import { openResult } from '@/features/content/links';
 import { ago } from '@/lib/format';

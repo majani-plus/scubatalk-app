@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { useState } from 'react';
-import type { ReplyForm, UploadedAttachment } from 'scubatalk-client';
+import type { ReplyForm, UploadedAttachment } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { errorMessage } from '@/sdk/query';
 import { cs } from './strings';

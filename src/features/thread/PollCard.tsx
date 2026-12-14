@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import type { Poll, PollResult } from 'scubatalk-client';
+import type { Poll, PollResult } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { errorMessage } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';

@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
-import type { SearchForm } from 'scubatalk-client';
+import type { SearchForm } from 'scubatalk-sdk';
 import { useSession } from '@/sdk/session';
 import { makeStyles, useTheme } from '@/theme';
 import { BottomSheet, Button, Chip, Icon, SheetGrab, Skeleton, Text, TextField } from '@/ui';

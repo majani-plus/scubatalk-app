@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatRoom } from 'scubatalk-client';
+import type { ChatMessage, ChatRoom } from 'scubatalk-sdk';
 import { lastMessage, mergeUpdate, type Pending, roomUsers, unsettled } from '../queries';
 import { when } from '../strings';
 

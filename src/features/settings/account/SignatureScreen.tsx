@@ -1,4 +1,4 @@
-import { markdownToHtml } from 'scubatalk-client';
+import { markdownToHtml } from 'scubatalk-sdk';
 import { useSettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';
 import { ss } from '../strings';

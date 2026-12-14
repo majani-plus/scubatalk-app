@@ -632,6 +632,39 @@ export const THREADS: DemoThread[] = [
     views: '540',
     posts: [{ by: 'carver', ago: 3 * 24 * 60, html: p('Rinse, wax, store open. Anything else people swear by?') }],
   },
+  {
+    id: 113,
+    forum: 42,
+    title: 'Manta shots at a cleaning station: settings that worked',
+    by: 'nell',
+    ago: 4 * 24 * 60,
+    replies: 21,
+    views: '1.3K',
+    posts: [
+      {
+        by: 'nell',
+        ago: 4 * 24 * 60,
+        html: p('Wide angle, strobes low and wide, 1/160 s. Let the manta come to you; chasing gets you tail shots.'),
+      },
+    ],
+  },
+  {
+    id: 114,
+    forum: 32,
+    title: 'Best season for mantas on a liveaboard?',
+    by: 'ria',
+    ago: 6 * 24 * 60,
+    replies: 17,
+    views: '2.0K',
+    posts: [
+      { by: 'ria', ago: 6 * 24 * 60, html: p('Planning a week on a boat next year. Which months give the best odds?') },
+      {
+        by: 'walt',
+        ago: 6 * 24 * 60 - 120,
+        html: p('Plankton season. Ask the operator when the manta sightings peak; most keep a log by month.'),
+      },
+    ],
+  },
 ];
 
 /** Feed order: most recent activity first. */

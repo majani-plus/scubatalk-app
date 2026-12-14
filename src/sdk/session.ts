@@ -1,7 +1,7 @@
 import type { QueryCacheNotifyEvent } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Alert, AppState } from 'react-native';
-import type { AccountStatus, UserRef, Visitor } from 'scubatalk-client';
+import type { AccountStatus, UserRef, Visitor } from 'scubatalk-sdk';
 import { storage } from '@/services/storage';
 import { s } from '@/strings';
 import { db } from './client';

@@ -1,4 +1,4 @@
-import type { NewPoll } from 'scubatalk-client';
+import type { NewPoll } from 'scubatalk-sdk';
 
 export type CloseUnits = NonNullable<NewPoll['closeAfter']>['units'];
 

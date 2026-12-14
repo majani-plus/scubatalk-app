@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { MediaSummary, ThreadSummary } from 'scubatalk-client';
+import type { MediaSummary, ThreadSummary } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';

@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
-import type { MediaSummary, Paged, ThreadSummary } from 'scubatalk-client';
+import type { MediaSummary, Paged, ThreadSummary } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 
 export type ThreadFeed = 'unread' | 'watched' | 'new';

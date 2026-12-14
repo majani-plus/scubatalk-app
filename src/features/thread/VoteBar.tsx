@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { patchPost } from '@/sdk/hooks';
 import { guardWrite, useSession } from '@/sdk/session';

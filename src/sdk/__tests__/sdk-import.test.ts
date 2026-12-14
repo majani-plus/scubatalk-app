@@ -1,5 +1,5 @@
-import { parseContent, ScubaTalk } from 'scubatalk-client';
-import { createMockSite, page, reply } from 'scubatalk-client/testing';
+import { parseContent, ScubaTalk } from 'scubatalk-sdk';
+import { createMockSite, page, reply } from 'scubatalk-sdk/testing';
 
 test('the SDK loads from the workspace source and runs against the mock site', async () => {
   const site = createMockSite([

@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { Component, type ReactNode, useState } from 'react';
 import { Platform, Pressable, Image as RNImage, ScrollView, type TextStyle, View } from 'react-native';
-import type { Block, Inline, Mark } from 'scubatalk-client';
-import { absUrl } from 'scubatalk-client';
+import type { Block, Inline, Mark } from 'scubatalk-sdk';
+import { absUrl } from 'scubatalk-sdk';
 import { makeStyles, type Theme, useTheme } from '@/theme';
 import { Icon, SiteImage, Text } from '@/ui';
 import { emojiView } from './emoji';

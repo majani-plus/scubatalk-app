@@ -1,6 +1,6 @@
 // Demo mode's ScubaBoard: the SDK's mock site, serving XenForo-shaped pages built from `data.ts`. Only the
 // markup the SDK's parsers read is rendered. Nothing here talks to the network.
-import { createMockSite, reply, type MockRoute } from 'scubatalk-client/testing';
+import { createMockSite, reply, type MockRoute } from 'scubatalk-sdk/testing';
 import {
   ABOUT,
   ABOUT_HTML,
@@ -344,8 +344,11 @@ const searchForm = () =>
 function searchResults(q: string, member?: number) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = THREADS.flatMap((t) => t.posts.map((x, i) => ({ t, x, i })))
-    .filter(({ t, x }) =>
-      member ? MEMBERS[x.by].id === member : words.every((w) => `${t.title} ${x.html}`.toLowerCase().includes(w)),
+    // As on the site: the title is searched with the first post only (that result is the "Thread").
+    .filter(({ t, x, i }) =>
+      member
+        ? MEMBERS[x.by].id === member
+        : words.every((w) => `${i ? '' : t.title} ${x.html}`.toLowerCase().includes(w)),
     )
     .sort((a, b) => a.x.ago - b.x.ago)
     .slice(0, 12);
@@ -357,7 +360,7 @@ function searchResults(q: string, member?: number) {
         const id = postId(t, i);
         const snippet = x.html.replace(/<blockquote[\s\S]*?<\/blockquote>|<[^>]+>/g, ' ').slice(0, 220);
         return `<li class="block-row"><div class="contentRow-main"><h3 class="contentRow-title"><a href="${threadUrl(t)}post-${id}">${t.prefix ? `<span class="label">${t.prefix}</span>` : ''}${esc(t.title)}</a></h3>
-<div class="contentRow-snippet">${snippet}</div><div class="contentRow-minor"><ul class="listInline"><li>${user(x.by)}</li><li>${i ? `Post #${i + 1}` : 'Thread'}</li><li>${time(x.ago)}</li><li>Forum: <a href="${forumUrl(t.forum)}">${esc(forumOf(t.forum).title)}</a></li></ul></div></div></li>`;
+<div class="contentRow-snippet">${snippet}</div><div class="contentRow-minor"><ul class="listInline"><li>${user(x.by)}</li><li>${i ? `Post #${i + 1}` : 'Thread'}</li><li>${time(x.ago)}</li>${i ? '' : `<li>Replies: ${t.replies}</li>`}<li>Forum: <a href="${forumUrl(t.forum)}">${esc(forumOf(t.forum).title)}</a></li></ul></div></div></li>`;
       })
       .join('\n')}</div>`,
   });

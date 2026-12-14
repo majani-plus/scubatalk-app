@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
-import type { MediaItem } from 'scubatalk-client';
+import type { MediaItem } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 
 export type MediaSource = { kind: 'all' | 'albums' } | { kind: 'member' | 'album' | 'category'; id: number };

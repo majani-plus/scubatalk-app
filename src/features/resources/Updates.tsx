@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { parseContent, type ResourceUpdate } from 'scubatalk-client';
+import { parseContent, type ResourceUpdate } from 'scubatalk-sdk';
 import { PostContent } from '@/features/content/PostContent';
 import { ago } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';

@@ -1,4 +1,4 @@
-import type { Paged, ThreadSummary } from 'scubatalk-client';
+import type { Paged, ThreadSummary } from 'scubatalk-sdk';
 import { queryClient } from '@/sdk/query';
 
 /**

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
-import type { ThreadSummary } from 'scubatalk-client';
+import type { ThreadSummary } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { useWatchedThreads } from '@/sdk/hooks';
 import { useSession } from '@/sdk/session';

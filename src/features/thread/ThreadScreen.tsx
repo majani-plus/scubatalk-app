@@ -29,7 +29,7 @@ import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 import { ago, count, idParam } from '@/lib/format';
 import { db } from '@/sdk/client';
 import {

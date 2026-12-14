@@ -2,7 +2,7 @@ import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { useContentFilters } from '@/features/safety/filters';
-import type { Member } from 'scubatalk-client';
+import type { Member } from 'scubatalk-sdk';
 import { ago, count, idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import type { Resource, ResourceReview } from 'scubatalk-client';
+import type { Resource, ResourceReview } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { makeStyles, useTheme } from '@/theme';
 import { Avatar, Card, Icon, SectionHeader, Text } from '@/ui';

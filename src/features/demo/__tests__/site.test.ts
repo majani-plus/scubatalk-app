@@ -1,4 +1,4 @@
-import { ScubaTalk } from 'scubatalk-client';
+import { ScubaTalk } from 'scubatalk-sdk';
 import { createDemoSite } from '../site';
 
 // Every SDK call the demo screens make parses into real content, strictly, with no unrouted request.
@@ -69,7 +69,12 @@ test('the demo site serves every screen the store shots use', async () => {
   expect(form.forums.length).toBeGreaterThan(5);
   expect(form.orders).toHaveLength(3);
   const found = await db.search.query('manta');
-  expect(found.items.length).toBeGreaterThan(0);
+  expect(found.items.map((r) => [r.kind, r.replies])).toEqual([
+    ['Thread', 12],
+    ['Thread', 21],
+    ['Post #2', undefined],
+    ['Thread', 17],
+  ]);
 
   const me = await db.members.get(5001);
   expect(me.name).toBe('TidepoolTess');

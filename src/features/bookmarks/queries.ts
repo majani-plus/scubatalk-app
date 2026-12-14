@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useIsFocused } from 'expo-router';
 import { Alert } from 'react-native';
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { patchPost } from '@/sdk/hooks';
 import { errorMessage, queryClient } from '@/sdk/query';

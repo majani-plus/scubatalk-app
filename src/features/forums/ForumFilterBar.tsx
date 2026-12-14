@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
-import type { ForumFilters } from 'scubatalk-client';
+import type { ForumFilters } from 'scubatalk-sdk';
 import { makeStyles } from '@/theme';
 import { BottomSheet, Chip, Icon, Text } from '@/ui';
 

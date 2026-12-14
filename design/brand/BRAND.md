@@ -7,12 +7,12 @@ The single source for names, wording and visual identity across the app, the SDK
 | Thing | Write it as | Never |
 | --- | --- | --- |
 | The app and the project | **ScubaTalk** (one word, capital S and T) | Scuba Talk, Scubatalk, SCUBATALK, Scuba-Talk, Scuba talk |
-| The library | **ScubaTalk SDK** in prose; the package is `scubatalk-client` | Scuba Talk client, ScubaTalk Client SDK |
+| The library | **ScubaTalk SDK** in prose; the package is `scubatalk-sdk` | Scuba Talk client, ScubaTalk Client SDK |
 | The push relay | **ScubaTalk push relay** | Scuba Talk relay |
 | The forum | **ScubaBoard** (one word, capital S and B, as the site spells it) | Scuba Board, Scubaboard, SB (in user-facing text) |
 | The publisher | **Majani Plus** in prose; **Majani Plus LLC** in footers and copyright lines; **Majani Plus for Wholesale and Retail Trade LLC** on legal pages (terms, privacy) and where a store asks for the legal name | Majani+, MajaniPlus |
 
-Lowercase `scubatalk` appears only in identifiers: the domain `scubatalk.app`, the bundle and package id `app.scubatalk`, repos `scubatalk-app`, `scubatalk-client`, `scubatalk-web`, `scubatalk-push-relay`, and code. Never in prose or headings.
+Lowercase `scubatalk` appears only in identifiers: the domain `scubatalk.app`, the bundle and package id `app.scubatalk`, repos `scubatalk-app`, `scubatalk-sdk`, `scubatalk-web`, `scubatalk-push-relay`, and code. Never in prose or headings.
 
 ## Who makes it
 

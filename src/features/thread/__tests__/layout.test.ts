@@ -1,4 +1,4 @@
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 import {
   openingPlan,
   type PageLike,

@@ -12,11 +12,11 @@ A status snapshot written for the owner during the initial build (historical). T
 
 ## Repos
 
-| Repo                           | What                                                    | State                                                                                                                  |
-| ------------------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `majani-plus/scubatalk-client` | the SDK                                                 | lint, typecheck, 83 tests and package checks pass. New since last time: `members.about`, RN `File` uploads, lint fixes |
-| `majani-plus/scubatalk-app`    | the app (this repo)                                     | `bun run check` passes; runs on the iOS simulator against the live site                                                |
-| `majani-plus/scubatalk-web`    | scubatalk.app (Astro, Cloudflare Workers static assets) | builds; ready for you to connect Cloudflare                                                                            |
+| Repo                        | What                                                    | State                                                                                                                  |
+| --------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `majani-plus/scubatalk-sdk` | the SDK                                                 | lint, typecheck, 83 tests and package checks pass. New since last time: `members.about`, RN `File` uploads, lint fixes |
+| `majani-plus/scubatalk-app` | the app (this repo)                                     | `bun run check` passes; runs on the iOS simulator against the live site                                                |
+| `majani-plus/scubatalk-web` | scubatalk.app (Astro, Cloudflare Workers static assets) | builds; ready for you to connect Cloudflare                                                                            |
 
 Task tracking: `bd ready` / `bd list` in this repo (beads, prefix `st-`).
 

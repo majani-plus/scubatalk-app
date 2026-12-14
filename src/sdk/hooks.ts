@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import { type InfiniteData, keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { ForumFilters, Post, ThreadSummary } from 'scubatalk-client';
+import type { ForumFilters, Post, ThreadSummary } from 'scubatalk-sdk';
 import { useState } from 'react';
 import { openingPlan } from '@/features/thread/layout';
 import { db } from './client';

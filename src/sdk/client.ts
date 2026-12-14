@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
-import { ScubaTalk } from 'scubatalk-client';
+import { ScubaTalk } from 'scubatalk-sdk';
 import { DEMO } from '@/features/demo/flag';
 
 const version = Constants.expoConfig?.version ?? '0';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
-import type { PreferenceSettings } from 'scubatalk-client';
+import type { PreferenceSettings } from 'scubatalk-sdk';
 import { changed, useSettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';
 import { useTheme } from '@/theme';

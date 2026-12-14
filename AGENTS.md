@@ -28,7 +28,7 @@ Before using any Expo or React Native API, check the SDK 58 docs (`https://docs.
 ## Architecture rules
 
 - **Routes** live in `src/app/` (Expo Router) and stay thin. Features live in `src/features/<area>`, the kit in `src/ui`, the theme in `src/theme`, the data layer in `src/sdk`, services in `src/services`, and copy in `src/strings.ts`.
-- **The SDK** is `vendor/scubatalk-client` (git submodule + Bun workspace; the `react-native` export resolves to its TypeScript source). Screens never call it directly: they use hooks and mutations in `src/sdk`.
+- **The SDK** is the npm package `scubatalk-sdk` (its `react-native` export resolves to its TypeScript source; source and docs at github.com/majani-plus/scubatalk-sdk). SDK changes are made and released there first, then picked up here with `bun update scubatalk-sdk`. Screens never call it directly: they use hooks and mutations in `src/sdk`.
 - **No raw colours, sizes or fonts in features.** Use theme tokens (`design/design-tokens/tokens.ts` is copied unchanged to `src/theme/tokens.ts`) and kit components. Red (`action`) only where the brief allows.
 - **Accessibility:** every icon-only control has a label; badges announce counts; unread status is part of row labels; text always scales; targets are 44pt or more.
 - **Pace:** never fan out requests. Gate queries on screen focus; background polling uses `priority: 'low'`.
@@ -36,7 +36,7 @@ Before using any Expo or React Native API, check the SDK 58 docs (`https://docs.
 
 ## Testing on the live site
 
-- Use your own ScubaBoard account to **read** and **preview** only. Don't post, comment, react, vote, follow or DM from the app while testing; write paths are tested against the SDK mock site (`scubatalk-client/testing`, demo mode). If you do test a write live, do it in a thread you own and say so in the PR.
+- Use your own ScubaBoard account to **read** and **preview** only. Don't post, comment, react, vote, follow or DM from the app while testing; write paths are tested against the SDK mock site (`scubatalk-sdk/testing`, demo mode). If you do test a write live, do it in a thread you own and say so in the PR.
 - Credentials stay outside the repo (Maestro flows take them as `-e LOGIN=… -e PASSWORD=…`). Never commit or print them.
 - Run one simulator or emulator at a time.
 
@@ -73,4 +73,4 @@ Close finished issues and run `bun run check` before committing.
 
 ## Brand (standing rule)
 
-Names and wording follow `design/brand/BRAND.md`. In short: **ScubaTalk** (one word, never "Scuba Talk"), **ScubaTalk SDK** (package `scubatalk-client`), **ScubaBoard** (never "Scuba Board"), **Majani Plus** (legal pages: Majani Plus for Wholesale and Retail Trade LLC). Lowercase `scubatalk` only in identifiers. Always say the app is unofficial and not affiliated with ScubaBoard.
+Names and wording follow `design/brand/BRAND.md`. In short: **ScubaTalk** (one word, never "Scuba Talk"), **ScubaTalk SDK** (package `scubatalk-sdk`), **ScubaBoard** (never "Scuba Board"), **Majani Plus** (legal pages: Majani Plus for Wholesale and Retail Trade LLC). Lowercase `scubatalk` only in identifiers. Always say the app is unofficial and not affiliated with ScubaBoard.

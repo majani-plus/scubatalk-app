@@ -1,4 +1,4 @@
-import { type Block, type Inline, type Mark, markdownToHtml, parseContent, toPlainText } from 'scubatalk-client';
+import { type Block, type Inline, type Mark, markdownToHtml, parseContent, toPlainText } from 'scubatalk-sdk';
 
 /**
  * Editor HTML (signature, "About you") → Markdown that the SDK's `markdownToHtml` turns back into the same content,

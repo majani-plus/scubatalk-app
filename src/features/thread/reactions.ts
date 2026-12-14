@@ -1,4 +1,4 @@
-import type { Post, ReactionCount, ReactionEntry } from 'scubatalk-client';
+import type { Post, ReactionCount, ReactionEntry } from 'scubatalk-sdk';
 import { reactions as tokenReactions } from '@/theme/tokens';
 
 export type ReactionChoice = { id: number; title: string; color: string; imageUrl: string };

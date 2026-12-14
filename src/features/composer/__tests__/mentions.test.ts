@@ -1,4 +1,4 @@
-import { markdownToHtml } from 'scubatalk-client';
+import { markdownToHtml } from 'scubatalk-sdk';
 import { insertMention, mentionAt } from '../markdown';
 
 const at = (text: string, i = text.length) => ({ start: i, end: i });

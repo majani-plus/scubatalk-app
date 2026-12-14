@@ -1,4 +1,4 @@
-import { markdownToHtml, type ProfileSettings } from 'scubatalk-client';
+import { markdownToHtml, type ProfileSettings } from 'scubatalk-sdk';
 import { changed, useSettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';
 import { TextField } from '@/ui';

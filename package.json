@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
-  "workspaces": [
-    "vendor/*"
-  ],
   "scripts": {
     "start": "expo start --dev-client",
     "ios": "expo run:ios",
@@ -61,7 +58,7 @@
     "react-native-svg": "~15.16.0",
     "react-native-webview": "14.0.1",
     "react-native-worklets": "0.13.0",
-    "scubatalk-client": "workspace:*"
+    "scubatalk-sdk": "^0.8.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
@@ -81,7 +78,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|scubatalk-client|@shopify/flash-list|nitro-core|react-native-nitro-modules|react-native-mmkv)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|scubatalk-sdk|@shopify/flash-list|nitro-core|react-native-nitro-modules|react-native-mmkv)"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",

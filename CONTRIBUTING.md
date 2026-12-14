@@ -5,7 +5,7 @@ Thanks for helping. ScubaTalk is a community project, not affiliated with ScubaB
 ## Setup
 
 ```bash
-git clone --recurse-submodules https://github.com/majani-plus/scubatalk-app
+git clone https://github.com/majani-plus/scubatalk-app
 cd scubatalk-app
 bun install
 bun run ios        # or: bun run android
@@ -24,13 +24,13 @@ You need Bun 1.4+, Node 22.13+, and Xcode 27 or the Android SDK 36. See the [REA
 
 ## Testing against the live site
 
-- Use your own ScubaBoard account, and only to read. Don't post, react, vote, follow or send messages from a development build; write paths are tested against the SDK's mock site (`scubatalk-client/testing`).
+- Use your own ScubaBoard account, and only to read. Don't post, react, vote, follow or send messages from a development build; write paths are tested against the SDK's mock site (`scubatalk-sdk/testing`).
 - If a change must be tried live, do it in a thread you own and say so in the PR.
 - Never commit credentials, cookies, HAR files or screenshots that show private messages.
 
 ## Where changes belong
 
-- Data from ScubaBoard is wrong or missing: that's usually the [ScubaTalk SDK](https://github.com/majani-plus/scubatalk-client) (`vendor/scubatalk-client`). Fix it there first, then update the submodule here.
+- Data from ScubaBoard is wrong or missing: that's usually the [ScubaTalk SDK](https://github.com/majani-plus/scubatalk-sdk) (`scubatalk-sdk` on npm). Fix it there first; once the fix is released, update the dependency here (`bun update scubatalk-sdk`). To try an unreleased SDK change, `bun link` your local checkout.
 - Push delivery: the [push relay](https://github.com/majani-plus/scubatalk-push-relay).
 
 ## Being a good citizen

@@ -1,7 +1,7 @@
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { parseContent } from 'scubatalk-client';
+import { parseContent } from 'scubatalk-sdk';
 import { SessionChecking } from '@/features/account/SessionChecking';
 import { PostContent } from '@/features/content/PostContent';
 import { idParam } from '@/lib/format';

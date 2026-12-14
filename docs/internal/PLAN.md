@@ -4,7 +4,7 @@ Status: v1 plan, 2026-11-29. Historical: kept for the reasoning behind decisions
 
 - the design handoff (`design/`: brief, tokens, 22 screens, brand assets);
 - `research/stack.md` and `research/release-compliance.md` (in this folder);
-- the SDK, `vendor/scubatalk-client` (git submodule).
+- the SDK, `vendor/scubatalk-sdk` (git submodule).
 
 ## 1. Product
 
@@ -67,7 +67,7 @@ src/
                               search, media, resources, profile, settings, auth, onboarding)
   services/                   storage (MMKV), secure, sentry, haptics, push, linking, kill switch
   strings.ts
-vendor/scubatalk-client/      the SDK (git submodule + Bun workspace; "react-native" export → src)
+vendor/scubatalk-sdk/      the SDK (git submodule + Bun workspace; "react-native" export → src)
 fastlane/                     lanes (not run against the stores without approval)
 design/                       the handoff (tokens, brand, screens)
 docs/                         PLAN, research, decisions, store (review notes, privacy labels, metadata)
@@ -167,7 +167,7 @@ Epics follow the design brief's order, plus infrastructure:
 8. **Writes:**
    - nothing is written live by the agent; no live uploads either, since a preview upload leaves an orphan attachment;
    - writes are proven against the SDK mock site;
-   - **demo mode:** the app can run on the mock site (`scubatalk-client/testing` as `fetch`), for Maestro write flows, deterministic screenshots, and possibly the store demo;
+   - **demo mode:** the app can run on the mock site (`scubatalk-sdk/testing` as `fetch`), for Maestro write flows, deterministic screenshots, and possibly the store demo;
    - the owner runs a written write-checklist before submission (`docs/store/write-checklist.md`).
 9. **Terms are accepted at sign-in** (satisfies both stores).
 
@@ -219,4 +219,4 @@ Epics follow the design brief's order, plus infrastructure:
 
 - Use your own account for reading and preview only: never post, comment, react, vote or DM from the app during testing.
 - One emulator or simulator running at a time.
-- Mock-site tests (`scubatalk-client/testing`) cover every write path.
+- Mock-site tests (`scubatalk-sdk/testing`) cover every write path.

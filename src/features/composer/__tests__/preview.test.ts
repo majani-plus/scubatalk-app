@@ -1,4 +1,4 @@
-import { parseContent } from 'scubatalk-client';
+import { parseContent } from 'scubatalk-sdk';
 import { quoteBBCode } from '@/features/thread/quote';
 import { messageHtml } from '../markdown';
 

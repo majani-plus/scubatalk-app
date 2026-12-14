@@ -1,4 +1,4 @@
-import { markdownToHtml } from 'scubatalk-client';
+import { markdownToHtml } from 'scubatalk-sdk';
 
 /** Toolbar edits on a Markdown string. Each returns the new text and the new selection. */
 export type Sel = { start: number; end: number };

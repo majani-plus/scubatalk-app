@@ -1,4 +1,4 @@
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 
 /** A site quote of part of a post: attributed and linked to it, as the site's own "Quote" makes. */
 export function quoteBBCode(post: Pick<Post, 'id' | 'author'>, text: string): string {

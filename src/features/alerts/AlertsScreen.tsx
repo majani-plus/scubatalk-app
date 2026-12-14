@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type Alert, resolveLink } from 'scubatalk-client';
+import { type Alert, resolveLink } from 'scubatalk-sdk';
 import { openLink } from '@/features/content/links';
 import { ago } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';

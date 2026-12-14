@@ -1,5 +1,5 @@
 import { ScrollView, useWindowDimensions, View } from 'react-native';
-import type { ChatUser } from 'scubatalk-client';
+import type { ChatUser } from 'scubatalk-sdk';
 import { makeStyles } from '@/theme';
 import { Avatar, BottomSheet, Text } from '@/ui';
 import { sChat as s } from './strings';

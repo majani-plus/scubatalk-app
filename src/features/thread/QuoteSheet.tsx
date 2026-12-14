@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Platform, TextInput, useWindowDimensions, View } from 'react-native';
-import { parseContent, type Post, toPlainText } from 'scubatalk-client';
+import { parseContent, type Post, toPlainText } from 'scubatalk-sdk';
 import { storage } from '@/services/storage';
 import { st as strings } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';

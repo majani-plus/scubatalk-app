@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { isScubaTalkError } from 'scubatalk-client';
+import { isScubaTalkError } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { makeStyles, useTheme } from '@/theme';

@@ -5,7 +5,7 @@ import { File, Paths } from 'expo-file-system';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { parseForumList, parseThread, ScubaTalk } from 'scubatalk-client';
+import { parseForumList, parseThread, ScubaTalk } from 'scubatalk-sdk';
 import { WebView } from 'react-native-webview';
 import SiteCookies from '../../modules/site-cookies';
 

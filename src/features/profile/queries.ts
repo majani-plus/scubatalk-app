@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import { useMMKVString } from 'react-native-mmkv';
-import { isScubaTalkError, type MemberListItem, type SearchPage } from 'scubatalk-client';
+import { isScubaTalkError, type MemberListItem, type SearchPage } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 import {

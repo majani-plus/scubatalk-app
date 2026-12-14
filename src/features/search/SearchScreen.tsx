@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { SearchResult } from 'scubatalk-client';
+import type { SearchResult } from 'scubatalk-sdk';
 import { ago, idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { s } from '@/strings';

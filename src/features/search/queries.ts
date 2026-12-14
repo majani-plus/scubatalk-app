@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
-import type { SearchPage } from 'scubatalk-client';
+import type { SearchPage } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import type { SearchOrder } from './filters';
 

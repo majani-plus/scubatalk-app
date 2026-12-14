@@ -3,7 +3,7 @@ import { useContentFilters } from '@/features/safety/filters';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
-import type { ForumFilters, ForumNode, ThreadSummary } from 'scubatalk-client';
+import type { ForumFilters, ForumNode, ThreadSummary } from 'scubatalk-sdk';
 import { ForumFilterBar } from './ForumFilterBar';
 import { type ForumWatch, WatchSheet } from './WatchSheet';
 import { sw } from './strings';

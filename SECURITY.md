@@ -12,7 +12,7 @@ Relevant reports include:
 - Push notifications decrypted or delivered to the wrong device.
 - Dependency vulnerabilities that affect the app.
 
-Problems in parsing or site requests may belong to the [ScubaTalk SDK](https://github.com/majani-plus/scubatalk-client/security); problems with the relay to [scubatalk-push-relay](https://github.com/majani-plus/scubatalk-push-relay/security). If unsure, report here.
+Problems in parsing or site requests may belong to the [ScubaTalk SDK](https://github.com/majani-plus/scubatalk-sdk/security); problems with the relay to [scubatalk-push-relay](https://github.com/majani-plus/scubatalk-push-relay/security). If unsure, report here.
 
 ## How the app handles your data
 

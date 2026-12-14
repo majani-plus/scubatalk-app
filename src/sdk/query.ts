@@ -3,10 +3,10 @@ import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persist
 import type { PersistedClient } from '@tanstack/react-query-persist-client';
 import Constants from 'expo-constants';
 import * as Network from 'expo-network';
-import sdkPackage from 'scubatalk-client/package.json';
+import sdkPackage from 'scubatalk-sdk/package.json';
 import { storage } from '@/services/storage';
 import { AppState, Platform } from 'react-native';
-import { isScubaTalkError } from 'scubatalk-client';
+import { isScubaTalkError } from 'scubatalk-sdk';
 
 export const queryClient = new QueryClient({
   defaultOptions: {

@@ -1,8 +1,6 @@
-# EAS copies the working folder (submodule included), minus these.
+# EAS copies the working folder, minus these.
 # Same exclusions as .gitignore, plus local-only folders.
 node_modules/
-vendor/scubatalk-client/node_modules/
-vendor/scubatalk-client/dist/
 .expo/
 dist/
 web-build/

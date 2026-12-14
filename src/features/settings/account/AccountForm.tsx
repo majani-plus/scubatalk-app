@@ -3,7 +3,7 @@ import { openSitePage } from '@/lib/sitePage';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { markdownToHtml, parseContent } from 'scubatalk-client';
+import { markdownToHtml, parseContent } from 'scubatalk-sdk';
 import { PostContent } from '@/features/content/PostContent';
 import type { SettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';

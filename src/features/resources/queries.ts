@@ -1,7 +1,7 @@
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import type { Paged, ResourceSummary, UploadedAttachment } from 'scubatalk-client';
+import type { Paged, ResourceSummary, UploadedAttachment } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 

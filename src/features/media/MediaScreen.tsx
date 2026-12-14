@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import type { MediaSummary } from 'scubatalk-client';
+import type { MediaSummary } from 'scubatalk-sdk';
 import { ago, idParam } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';

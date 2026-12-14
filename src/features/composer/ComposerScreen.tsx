@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type Ref, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
-import { isScubaTalkError, parseContent } from 'scubatalk-client';
+import { isScubaTalkError, parseContent } from 'scubatalk-sdk';
 import { PostContent } from '@/features/content/PostContent';
 import { htmlToMarkdown } from '@/features/settings/account/markdown';
 import { idParam } from '@/lib/format';

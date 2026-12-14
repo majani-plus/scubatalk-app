@@ -1,4 +1,4 @@
-import type { Alert } from 'scubatalk-client';
+import type { Alert } from 'scubatalk-sdk';
 import { setAlertUnread } from '../queries';
 
 jest.mock('expo-router', () => ({ useIsFocused: () => true, router: {} }));

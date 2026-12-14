@@ -1,6 +1,6 @@
 # ScubaTalk: app design brief
 
-For whoever designs the ScubaTalk mobile app. It describes what ScubaBoard offers, what the app can do through the `scubatalk-client` SDK, and the constraints the design has to respect. There's no visual direction yet: that's the job.
+For whoever designs the ScubaTalk mobile app. It describes what ScubaBoard offers, what the app can do through the `scubatalk-sdk` SDK, and the constraints the design has to respect. There's no visual direction yet: that's the job.
 
 ## The product
 

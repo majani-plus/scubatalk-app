@@ -1,4 +1,4 @@
-import { parseContent } from 'scubatalk-client';
+import { parseContent } from 'scubatalk-sdk';
 import { emojiView } from '../emoji';
 
 test('smilies become Unicode, custom images stay images', () => {

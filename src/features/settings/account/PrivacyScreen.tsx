@@ -1,4 +1,4 @@
-import type { PrivacySettings } from 'scubatalk-client';
+import type { PrivacySettings } from 'scubatalk-sdk';
 import { useSettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';
 import { ListGroup } from '@/ui';

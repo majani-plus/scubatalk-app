@@ -23,9 +23,6 @@
     "expo-env.d.ts"
   ],
   "exclude": [
-    "node_modules",
-    "vendor/scubatalk-client/test",
-    "vendor/scubatalk-client/scripts",
-    "vendor/scubatalk-client/examples"
+    "node_modules"
   ]
 }

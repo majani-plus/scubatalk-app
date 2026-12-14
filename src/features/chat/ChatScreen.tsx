@@ -8,7 +8,7 @@ import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { type ChatMessage, isScubaTalkError, markdownToHtml, parseContent, toPlainText } from 'scubatalk-client';
+import { type ChatMessage, isScubaTalkError, markdownToHtml, parseContent, toPlainText } from 'scubatalk-sdk';
 import { SessionChecking } from '@/features/account/SessionChecking';
 import { dayLabel, groupByDay } from '@/features/alerts/format';
 import { sAlerts } from '@/features/alerts/strings';

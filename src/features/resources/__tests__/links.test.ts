@@ -1,4 +1,4 @@
-import { resolveLink } from 'scubatalk-client';
+import { resolveLink } from 'scubatalk-sdk';
 import { resourceRoute } from '../links';
 
 test('a review link opens the resource at that review', () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
-import type { ForumNode } from 'scubatalk-client';
+import type { ForumNode } from 'scubatalk-sdk';
 import { SwitchRow } from '@/features/settings/account/AccountForm';
 import { makeStyles } from '@/theme';
 import { BottomSheet, Button, Icon, ListGroup, Row, Text } from '@/ui';

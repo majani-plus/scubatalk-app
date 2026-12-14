@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
-import { isScubaTalkError, markdownToHtml, type UploadedAttachment } from 'scubatalk-client';
+import { isScubaTalkError, markdownToHtml, type UploadedAttachment } from 'scubatalk-sdk';
 import { MarkdownField } from '@/features/settings/account/AccountForm';
 import { idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';

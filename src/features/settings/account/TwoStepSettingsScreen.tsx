@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
-import { isScubaTalkError } from 'scubatalk-client';
+import { isScubaTalkError } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { errorMessage } from '@/sdk/query';
 import { makeStyles, useTheme } from '@/theme';

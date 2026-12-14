@@ -6,7 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type MediaComment, type MediaItem, parseContent } from 'scubatalk-client';
+import { type MediaComment, type MediaItem, parseContent } from 'scubatalk-sdk';
 import { PostContent } from '@/features/content/PostContent';
 import { ago, count, idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';

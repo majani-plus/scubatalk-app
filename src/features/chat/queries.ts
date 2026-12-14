@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { type ChatMessage, type ChatRoom, type ChatUpdate, isScubaTalkError } from 'scubatalk-client';
+import { type ChatMessage, type ChatRoom, type ChatUpdate, isScubaTalkError } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 

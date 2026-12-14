@@ -1,4 +1,4 @@
-import { markdownToHtml } from 'scubatalk-client';
+import { markdownToHtml } from 'scubatalk-sdk';
 import { htmlToMarkdown } from '../markdown';
 
 test('signature Markdown survives a round trip through editor HTML', () => {

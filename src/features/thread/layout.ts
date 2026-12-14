@@ -1,4 +1,4 @@
-import type { Post } from 'scubatalk-client';
+import type { Post } from 'scubatalk-sdk';
 
 /** What the thread list needs from a loaded page. */
 export type PageLike = { page: number; totalPages: number; items: Post[] };

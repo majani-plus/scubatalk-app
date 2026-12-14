@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
-import { type ChatRoom, ScubaTalk } from 'scubatalk-client';
+import { type ChatRoom, ScubaTalk } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 import { useChatPoll } from '../queries';

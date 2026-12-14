@@ -1,16 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import type { Alert, ScubaTalk } from 'scubatalk-client';
-import type { MockSite } from 'scubatalk-client/testing';
+import type { Alert, ScubaTalk } from 'scubatalk-sdk';
+import type { MockSite } from 'scubatalk-sdk/testing';
 import { setAlertRead, useToggleAlertRead } from '../queries';
 
 jest.mock('expo-router', () => ({ useIsFocused: () => true, router: {} }));
 // The app's client, pointed at the SDK's mock site.
 jest.mock('@/sdk/client', () => {
-  const { ScubaTalk } = jest.requireActual<typeof import('scubatalk-client')>('scubatalk-client');
+  const { ScubaTalk } = jest.requireActual<typeof import('scubatalk-sdk')>('scubatalk-sdk');
   const { createMockSite, page, reply } =
-    jest.requireActual<typeof import('scubatalk-client/testing')>('scubatalk-client/testing');
+    jest.requireActual<typeof import('scubatalk-sdk/testing')>('scubatalk-sdk/testing');
   const visitor = { conversations_unread: '1', alerts_unviewed: '0', total_unread: '1' };
   const site = createMockSite([
     ['GET', '/misc/style', () => reply.html(page({ loggedIn: true }))],

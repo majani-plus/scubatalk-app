@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, RefreshControl, View } from 'react-native';
-import type { MemberListItem } from 'scubatalk-client';
+import type { MemberListItem } from 'scubatalk-sdk';
 import { blockMember, useBlockedMembers } from '@/features/profile/queries';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';

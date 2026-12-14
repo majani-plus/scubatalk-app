@@ -1,6 +1,6 @@
 # ScubaTalk: design build brief
 
-This is the design spec for building the ScubaTalk mobile app (iOS and Android, React Native / Expo). It sits alongside `reference/client-sdk-design-brief.md`, which describes what the `scubatalk-client` SDK can do. This document says how it should look and behave.
+This is the design spec for building the ScubaTalk mobile app (iOS and Android, React Native / Expo). It sits alongside `reference/client-sdk-design-brief.md`, which describes what the `scubatalk-sdk` SDK can do. This document says how it should look and behave.
 
 - **Screens:** `screens/png/` holds 22 screens at iPhone size (390 × 844 pt, rendered @2x). They are the visual target.
 - **Tokens:** `design-tokens/tokens.ts`, mirrored in `tokens.json`, is the source of truth for colour, type, spacing, radius and elevation. Don't copy hex values out of the screen files; the tokens are more precise in a couple of places.

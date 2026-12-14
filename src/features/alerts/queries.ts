@@ -1,6 +1,6 @@
 import { type InfiniteData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
-import type { Alert, Paged } from 'scubatalk-client';
+import type { Alert, Paged } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 
 /** Alerts, one page at a time as the list scrolls. Only while focused and logged in. */

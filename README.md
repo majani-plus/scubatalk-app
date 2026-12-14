@@ -18,12 +18,12 @@ Version 1.0 is in beta testing (TestFlight and Google Play closed testing). Read
 
 ## How it fits together
 
-| Repo                                                                          | What                                                                                      |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `scubatalk-app` (this repo)                                                   | The Expo / React Native app                                                               |
-| [`scubatalk-client`](https://github.com/majani-plus/scubatalk-client)         | The ScubaTalk SDK: talks to ScubaBoard and parses its pages. A git submodule in `vendor/` |
-| [`scubatalk-push-relay`](https://github.com/majani-plus/scubatalk-push-relay) | Optional Cloudflare Worker that forwards ScubaBoard's encrypted Web Push to APNs and FCM  |
-| [`scubatalk-web`](https://github.com/majani-plus/scubatalk-web)               | The website, scubatalk.app (privacy, terms, support, the remote status file)              |
+| Repo                                                                          | What                                                                                              |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `scubatalk-app` (this repo)                                                   | The Expo / React Native app                                                                       |
+| [`scubatalk-sdk`](https://github.com/majani-plus/scubatalk-sdk)               | The ScubaTalk SDK: talks to ScubaBoard and parses its pages. Installed from npm (`scubatalk-sdk`) |
+| [`scubatalk-push-relay`](https://github.com/majani-plus/scubatalk-push-relay) | Optional Cloudflare Worker that forwards ScubaBoard's encrypted Web Push to APNs and FCM          |
+| [`scubatalk-web`](https://github.com/majani-plus/scubatalk-web)               | The website, scubatalk.app (privacy, terms, support, the remote status file)                      |
 
 The app talks to scubaboard.com directly. Passwords and posts never go to any ScubaTalk server.
 
@@ -37,13 +37,11 @@ The app talks to scubaboard.com directly. Passwords and posts never go to any Sc
 ## Setup
 
 ```bash
-git clone --recurse-submodules https://github.com/majani-plus/scubatalk-app
+git clone https://github.com/majani-plus/scubatalk-app
 cd scubatalk-app
 bun install
 bun run ios        # or: bun run android (builds and installs a dev build)
 ```
-
-Already cloned without submodules? Run `git submodule update --init`.
 
 `bun run ios` and `bun run android` generate the native `ios/` and `android/` folders (Continuous Native Generation; they're gitignored, so never edit them by hand). After the first build, `bun run start` starts Metro for the installed dev build. `bun run prebuild` regenerates the native folders from scratch.
 
