@@ -1,5 +1,5 @@
 import type { ChatMessage, ChatRoom } from 'scubatalk-client';
-import { lastMessage, mergeUpdate, nextDelay, type Pending, roomUsers, unsettled } from '../queries';
+import { lastMessage, mergeUpdate, type Pending, roomUsers, unsettled } from '../queries';
 import { when } from '../strings';
 
 jest.mock('expo-router', () => ({ useIsFocused: () => true, router: {} }));
@@ -55,14 +55,6 @@ test('the user list is replaced only when an update carries one; active members 
   // The room page lists inactive members; polls don't. Leave them out so the count doesn't jump.
   const gone = { id: 10, name: 'Dan', url: '', activity: 'inactive' as const };
   expect(roomUsers({ ...r, users: [gone, bob] }).map((u) => u.name)).toEqual(['Bob']);
-});
-
-test('polling keeps the site page pace: 5 s while active or just after news, else 30 s', () => {
-  expect(nextDelay(0, false)).toBe(5_000);
-  expect(nextDelay(2, false)).toBe(5_000);
-  expect(nextDelay(3, false)).toBe(30_000);
-  expect(nextDelay(50, false)).toBe(30_000);
-  expect(nextDelay(50, true)).toBe(5_000);
 });
 
 test('the Forums row names the last member message, in words', () => {

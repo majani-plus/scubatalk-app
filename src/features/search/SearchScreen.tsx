@@ -17,10 +17,12 @@ import {
   Chip,
   EmptyState,
   Icon,
+  PostCount,
   ScreenHeader,
   Skeleton,
   Text,
   TextField,
+  type TextVariant,
   useTabScrollToTop,
 } from '@/ui';
 import { splitHighlights } from './highlight';
@@ -282,7 +284,13 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
         </View>
       }
       renderItem={({ item, index }) => (
-        <ResultRow result={item} query={submitted} first={index === 0} last={index === items.length - 1} />
+        <ResultRow
+          result={item}
+          query={submitted}
+          inThread={threadScope}
+          first={index === 0}
+          last={index === items.length - 1}
+        />
       )}
       ListFooterComponent={
         loaded && q.hasNextPage ? (
@@ -325,27 +333,49 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
   );
 }
 
+/**
+ * One result. `inThread` (search scoped to one thread): no thread title or forum, the post's author, number and
+ * date on top, and the snippet as the main text. Search terms are highlighted in the title and the snippet.
+ */
 function ResultRow({
   result,
   query,
+  inThread,
   first,
   last,
 }: {
   result: SearchResult;
   query: string;
+  inThread: boolean;
   first: boolean;
   last: boolean;
 }) {
   const t = useTheme();
   const st = useStyles();
-  const meta = [result.author?.name, ago(result.date)].filter(Boolean).join(' · ');
+  const when = ago(result.date);
+  const postNo = result.kind.startsWith('Post') ? result.kind : ss.firstPost;
+  const meta = [result.author?.name, inThread && postNo, when].filter(Boolean).join(' · ');
+  const posts = result.replies !== undefined && s.common.posts(result.replies + 1);
   const open = () => {
     openResult(result);
   };
+  const marked = (text: string, variant: TextVariant) =>
+    splitHighlights(text, query).map((seg, i) =>
+      seg.match ? (
+        <Text key={i} variant={variant} weight="700" color="actionText" style={st.mark}>
+          {seg.text}
+        </Text>
+      ) : (
+        seg.text
+      ),
+    );
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[result.kind, result.forum?.title, result.title, result.snippet, meta]
+      accessibilityLabel={(inThread
+        ? [meta, result.snippet]
+        : [result.kind, result.forum?.title, result.title, result.snippet, meta, posts]
+      )
         .filter(Boolean)
         .join(', ')}
       onPress={open}
@@ -357,40 +387,46 @@ function ResultRow({
         pressed && { backgroundColor: t.colors.fill },
       ]}
     >
-      <View style={st.kindRow}>
-        {!!result.kind && (
-          <View style={st.kind}>
-            <Text variant="footnote" weight="700" color="ink2">
-              {result.kind}
-            </Text>
-          </View>
-        )}
-        {!!result.forum && (
-          <Text variant="footnote" weight="600" color="ink2" numberOfLines={1} style={st.flex}>
-            {result.forum.title}
+      {inThread ? (
+        <View style={st.kindRow}>
+          {!!result.author && <Avatar name={result.author.name} url={result.author.avatarUrl} size={28} />}
+          <Text variant="footnote" color="ink2" style={st.flex}>
+            {meta}
           </Text>
-        )}
-      </View>
-      <Text variant="headline" weight="700">
-        {splitHighlights(result.title, query).map((seg, i) =>
-          seg.match ? (
-            <Text key={i} variant="headline" weight="700" color="actionText" style={st.mark}>
-              {seg.text}
-            </Text>
-          ) : (
-            seg.text
-          ),
-        )}
-      </Text>
+        </View>
+      ) : (
+        <>
+          <View style={st.kindRow}>
+            {!!result.kind && (
+              <View style={st.kind}>
+                <Text variant="footnote" weight="700" color="ink2">
+                  {result.kind}
+                </Text>
+              </View>
+            )}
+            {!!result.forum && (
+              <Text variant="footnote" weight="600" color="ink2" numberOfLines={1} style={st.flex}>
+                {result.forum.title}
+              </Text>
+            )}
+          </View>
+          <Text variant="headline" weight="700">
+            {marked(result.title, 'headline')}
+          </Text>
+        </>
+      )}
       {!!result.snippet && (
-        <Text variant="subhead" color="ink2" numberOfLines={3}>
-          {result.snippet}
+        <Text variant="subhead" color={inThread ? 'ink' : 'ink2'} numberOfLines={inThread ? 6 : 3}>
+          {marked(result.snippet, 'subhead')}
         </Text>
       )}
-      {!!meta && (
-        <Text variant="footnote" color="ink3">
-          {meta}
-        </Text>
+      {!inThread && (!!meta || !!posts) && (
+        <View style={st.kindRow}>
+          <Text variant="footnote" color="ink3" style={st.flex}>
+            {meta}
+          </Text>
+          <PostCount replies={result.replies} />
+        </View>
       )}
     </Pressable>
   );

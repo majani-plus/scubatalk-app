@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import { type InfiniteData, keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { ForumFilters, Post } from 'scubatalk-client';
+import type { ForumFilters, Post, ThreadSummary } from 'scubatalk-client';
 import { useState } from 'react';
 import { openingPlan } from '@/features/thread/layout';
 import { db } from './client';
@@ -242,6 +242,24 @@ export function clearUnread(data: unknown, id: number): unknown {
   }
   if (!d.items?.some((x) => x?.id === id && x.unread)) return data;
   return { ...d, items: d.items.map((x) => (x?.id === id && x.unread ? { ...x, unread: false } : x)) };
+}
+
+/**
+ * A thread's row in a list already loaded (forum, feed, watched), for what its own page doesn't show
+ * (views). No request: undefined when it isn't cached (a deep link). Thread rows are told from other
+ * items with the same id (media in the media feed) by their `sticky` flag.
+ */
+export function cachedThreadSummary(threadId: number): ThreadSummary | undefined {
+  for (const q of queryClient.getQueryCache().getAll()) {
+    if (!['forum', 'feed', 'watched'].includes(String(q.queryKey[0]))) continue;
+    const d = q.state.data as { items?: unknown[]; pages?: { items?: unknown[] }[] } | undefined;
+    const items = d?.pages ? d.pages.flatMap((pg) => pg?.items ?? []) : (d?.items ?? []);
+    const hit = items.find(
+      (x) => !!x && typeof x === 'object' && 'sticky' in x && (x as ThreadSummary).id === threadId,
+    );
+    if (hit) return hit as ThreadSummary;
+  }
+  return undefined;
 }
 
 /** Clear the unread flag of one thread or conversation in every cached list under these keys. */

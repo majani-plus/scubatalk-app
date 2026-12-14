@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { type ReactNode, type Ref, useEffect, useEffectEvent, useImperativeHandle, useState } from 'react';
+import { BackHandler, Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -31,9 +31,12 @@ export function ComposerSheet({
   locked,
   onClosed,
   header,
+  apiRef,
   children,
 }: {
   half: boolean;
+  /** Lets the screen behind close the sheet the same way Cancel does (inline: a tap on the thread). */
+  apiRef?: Ref<SheetApi>;
   /** Over the screen's own content: at half height the scrim lets touches through, Android back closes it. */
   inline?: boolean;
   /** The sheet has slid away: pop the route, or unmount it. */
@@ -86,6 +89,8 @@ export function ComposerSheet({
     if (locked) return settle(half.get(), topNow());
     if (closing.get()) return;
     closing.set(true);
+    // The keyboard goes down with the sheet, from the start (the sheet rides on it, so they move as one).
+    Keyboard.dismiss();
     drag.set(withTiming(area.get() - snapTop(half.get(), geo()), { duration: ms.sheetClose, easing: ease.out }));
     setTimeout(onClosed, ms.sheetClose);
   };
@@ -135,9 +140,11 @@ export function ComposerSheet({
     return () => sub.remove();
   }, [inline]);
 
-  // Inline at half height the thread above stays live (scrolls, taps); full, the scrim closes as usual.
+  // Inline at half height the thread above still scrolls (its taps close the sheet: the screen does that,
+  // see ThreadScreen); full, the scrim closes as usual.
   const passThrough = inline && canHalf && !expanded;
   const api: SheetApi = { close };
+  useImperativeHandle(apiRef, () => api);
   return (
     <View style={sty.root} pointerEvents="box-none" onLayout={(e) => area.set(e.nativeEvent.layout.height)}>
       <Animated.View
@@ -147,7 +154,11 @@ export function ComposerSheet({
         {/* Cancel and the handle are the accessible ways out; this is the tap-outside shortcut. */}
         <Pressable style={sty.flex} onPress={() => close()} accessible={false} importantForAccessibility="no" />
       </Animated.View>
-      <Animated.View accessibilityViewIsModal={!passThrough} style={[sty.sheet, sheetStyle]}>
+      <Animated.View
+        accessibilityViewIsModal={!passThrough}
+        onAccessibilityEscape={() => close()}
+        style={[sty.sheet, sheetStyle]}
+      >
         <GestureDetector gesture={pan}>
           <View>
             <Pressable

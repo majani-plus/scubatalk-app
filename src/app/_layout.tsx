@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ONBOARDED } from '@/features/account/OnboardingScreen';
+import { DEMO } from '@/features/demo/flag';
 import { pushAvailable, pushUrl, syncPushToken } from '@/features/push/push';
 import { KillSwitchGate } from '@/features/states/KillSwitchGate';
 import { OfflineBanner } from '@/features/states/OfflineBanner';
@@ -48,7 +49,7 @@ export default function RootLayout() {
   usePushRouting();
   useEffect(() => {
     // First launch shows onboarding once; returning members (or a remembered session) skip it.
-    if (!storage.getBoolean(ONBOARDED) && !storage.getString('session.lastUser') && !hasDevRun())
+    if (!storage.getBoolean(ONBOARDED) && !storage.getString('session.lastUser') && !hasDevRun() && !DEMO)
       setTimeout(() => router.push('/onboarding'), 0);
   }, []);
   return (
@@ -103,7 +104,8 @@ function useChallengeSheet() {
 /** Push: refresh the relay registration once per launch; show alerts in the foreground; open taps in-app. */
 function usePushRouting() {
   useEffect(() => {
-    if (!pushAvailable()) return;
+    // Demo mode stays offline: no relay, and no real account's registration touched.
+    if (DEMO || !pushAvailable()) return;
     void syncPushToken().catch(() => {});
     Notifications.setNotificationHandler({
       handleNotification: async () => ({

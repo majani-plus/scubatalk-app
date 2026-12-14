@@ -1,8 +1,9 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
+import { useSharedValue } from 'react-native-reanimated';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -85,10 +86,13 @@ export function ConversationScreen() {
   const list = useRef<FlashListRef<Item>>(null);
   const toEnd = () => list.current?.scrollToEnd({ animated: true });
   // Opening the keyboard to type jumps to the latest messages, as chat apps do.
+  // Only when it opens: a drag-to-dismiss you let go of brings it back up without moving the list.
+  const keyboardUp = useSharedValue(false);
   useKeyboardHandler({
     onEnd: (e) => {
       'worklet';
-      if (e.height > 0) scheduleOnRN(toEnd);
+      if (e.height > 0 && !keyboardUp.get()) scheduleOnRN(toEnd);
+      keyboardUp.set(e.height > 0);
     },
   });
 
@@ -188,6 +192,7 @@ export function ConversationScreen() {
             ref={list}
             data={items}
             extraData={wait}
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             getItemType={(i) => (i.kind === 'msg' ? (group ? 'card' : 'bubble') : i.kind)}
             keyExtractor={(i, n) => (i.kind === 'msg' ? `m${i.m.id}` : i.kind === 'pending' ? i.p.key : `d${n}`)}
             contentContainerStyle={{ padding: t.space.l, paddingBottom: t.space.xxl }}

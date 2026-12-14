@@ -1,7 +1,7 @@
 import type { PersistedClient } from '@tanstack/react-query-persist-client';
 import { firstPageOnly } from '@/lib/usePullRefresh';
-import { clearUnread } from '../hooks';
-import { fitCache } from '../query';
+import { cachedThreadSummary, clearUnread } from '../hooks';
+import { fitCache, queryClient } from '../query';
 
 jest.mock('expo-router', () => ({ useIsFocused: () => true, router: {} }));
 
@@ -51,4 +51,14 @@ test('pull-to-refresh trims an infinite list to its first page', () => {
   const one = { pages: ['a'], pageParams: [1] };
   expect(firstPageOnly(one)).toBe(one);
   expect(firstPageOnly(undefined)).toBeUndefined();
+});
+
+test('cachedThreadSummary finds a thread row in cached lists, never a same-id media item', () => {
+  queryClient.setQueryData(['feed', 'media'], { pages: [{ items: [{ id: 7, views: 999 }] }], pageParams: [1] });
+  expect(cachedThreadSummary(7)).toBeUndefined();
+  queryClient.setQueryData(['forum', 3, 1, {}], { items: [{ id: 7, sticky: false, views: 1234, replies: 5 }] });
+  expect(cachedThreadSummary(7)).toMatchObject({ views: 1234, replies: 5 });
+  queryClient.setQueryData(['thread', 7], { pages: [{ items: [{ id: 8, sticky: false }] }] });
+  expect(cachedThreadSummary(8)).toBeUndefined();
+  queryClient.clear();
 });

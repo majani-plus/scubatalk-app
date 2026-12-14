@@ -2,8 +2,8 @@
 <!--
   ScubaTalk store screenshots, built from the design canvas
   (https://claude.ai/artifact/XZxHXFWJXz9EPxZCSQHJ7Z). Rendered by render.sh:
-  frames.html?f=<1-7>&s=<ios|play> at 3x → 1320×2868 (App Store 6.9") or 1080×1920 (Google Play).
-  Screens in raw/ come from .maestro/04-store-shots.yaml (iOS simulator, guest mode).
+  frames.html?f=<1-8>&s=<ios|play> at 3x → 1320×2868 (App Store 6.9") or 1080×1920 (Google Play).
+  Screens in raw/ come from .maestro/04-store-shots.yaml (iOS simulator, demo mode: made-up members and posts).
 -->
 <html lang="en">
 <head>
@@ -22,6 +22,7 @@ h1 { margin: 0; font-family: Jakarta, Inter, sans-serif; font-weight: 800; font-
 .phone { position: absolute; background: #0B1A2E; box-shadow: 0 32px 64px rgba(3, 14, 30, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1); }
 .light .phone { box-shadow: 0 32px 64px rgba(23, 38, 61, 0.28), 0 0 0 1px rgba(23, 55, 92, 0.12); }
 .phone img { display: block; width: 100%; }
+.island { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 999px; background: #000; z-index: 1; }
 .callout { position: absolute; overflow: hidden; background: #E9EEF4; box-shadow: 0 18px 36px rgba(3, 14, 30, 0.45); }
 .callout img { position: absolute; }
 .icon { position: absolute; left: 50%; transform: translateX(-50%); box-shadow: 0 10px 24px rgba(3, 14, 30, 0.35); }
@@ -35,22 +36,21 @@ h1 { margin: 0; font-family: Jakarta, Inter, sans-serif; font-weight: 800; font-
 // Source screens are 1206 px wide (iPhone 17 Pro); callout rects are in those pixels.
 const SRC_W = 1206, SRC_H = 2622;
 const SIZES = {
-  ios:  { w: 440, h: 956, side: 28, h1: 38, sub: 17, row: 17, headTop: 72, phoneTop: 228, phoneW: 316, pad: 7, radius: 46,
+  ios:  { w: 440, h: 956, side: 28, h1: 38, sub: 17, row: 17, headTop: 72, phoneTop: 228, phoneW: 316, pad: 7,
           hero: { icon: 68, iconTop: 52, headTop: 140, phoneTop: 300 }, trust: { rowsTop: 200, phoneTop: 476, phoneW: 246 } },
-  play: { w: 360, h: 640, side: 22, h1: 30, sub: 15, row: 15, headTop: 40, phoneTop: 158, phoneW: 238, pad: 6, radius: 36,
+  play: { w: 360, h: 640, side: 22, h1: 30, sub: 15, row: 15, headTop: 40, phoneTop: 158, phoneW: 238, pad: 6,
           hero: { icon: 52, iconTop: 26, headTop: 90, phoneTop: 210 }, trust: { rowsTop: 116, phoneTop: 330, phoneW: 190 } },
 };
-const pill = { x: 850, y: 2322, w: 296, h: 164 };
-const chips = { x: 40, y: 590, w: 1000, h: 130 };
+const pill = { x: 897, y: 2307, w: 261, h: 186 };
 const FRAMES = [
   { img: 's1-feed', alt: 'The Feed', title: 'ScubaBoard, made for your phone', sub: 'Every forum, fast and easy to read', hero: true },
-  { img: 's6-thread', alt: 'A thread', title: 'Pick up where you left off', sub: 'Threads open at your first unread post',
-    callout: { rect: pill, ios: { x: 236, y: 676, w: 184 }, play: { x: 188, y: 452, w: 150 } } },
+  { img: 's4-thread', alt: 'A thread', title: 'Pick up where you left off', sub: 'Threads open at your first unread post',
+    callout: { rect: pill, ios: { x: 236, y: 770, w: 184 }, play: { x: 188, y: 526, w: 150 } } },
   { img: 's2-forums', alt: 'Forums', title: 'Every forum, one tap away', sub: 'All of ScubaBoard, neatly organised' },
-  { img: 's7-thread-dark', alt: 'Dark mode', title: 'Easy on the eyes at night', sub: 'A dark mode for late dive planning', light: true },
-  { img: 's5-forum', alt: 'A forum', title: 'Browse any forum your way', sub: 'Latest, questions, polls and pinned threads',
-    callout: { rect: chips, ios: { x: 20, y: 560, w: 400 }, play: { x: 16, y: 380, w: 328 } } },
-  { img: 's3-media', alt: 'Media', title: 'Photos from fellow divers', sub: 'The media gallery, right in your feed' },
+  { img: 's9-thread-dark', alt: 'Dark mode', title: 'Easy on the eyes at night', sub: 'A dark mode for late dive planning', light: true },
+  { img: 's5-compose', alt: 'Writing a reply', title: 'Join the conversation', sub: 'Reply, quote and react from anywhere' },
+  { img: 's6-alerts', alt: 'Alerts', title: 'Never miss a reply', sub: 'Quotes, mentions and reactions in one place' },
+  { img: 's3-chat', alt: 'Chat', title: 'Chat with fellow divers', sub: 'General chit-chat, live in the app' },
   { img: '00-onboarding', alt: 'Welcome screen', title: 'Free. Open source. No tracking.', trust: true },
 ];
 const ICONS = {
@@ -82,9 +82,12 @@ head.append(el('h1', '', {}, f.title));
 if (f.sub) head.append(el('p', 'sub', {}, f.sub));
 frame.append(head);
 
-const phoneW = f.trust ? S.trust.phoneW : S.phoneW, pad = f.trust ? S.pad - 1 : S.pad, radius = f.trust ? S.radius * 0.82 : S.radius;
-const phone = el('div', 'phone', { left: (S.w - phoneW - 2 * pad) / 2 + 'px', top: (f.trust ? S.trust.phoneTop : f.hero ? S.hero.phoneTop : S.phoneTop) + 'px', width: phoneW + 'px', padding: pad + 'px', borderRadius: radius + 'px' });
-const shot = el('img', '', { borderRadius: radius - pad + 'px' }); shot.src = `raw/${f.img}.png`; shot.alt = f.alt;
+// iPhone 17 Pro shape, as on scubatalk.app (.ph-body): everything in proportion to the phone's outer width.
+const outer = (f.trust ? S.trust.phoneW : S.phoneW) + 2 * (f.trust ? S.pad - 1 : S.pad), bezel = outer * 0.026;
+const phone = el('div', 'phone', { left: (S.w - outer) / 2 + 'px', top: (f.trust ? S.trust.phoneTop : f.hero ? S.hero.phoneTop : S.phoneTop) + 'px', width: outer - 2 * bezel + 'px', padding: bezel + 'px', borderRadius: outer * 0.172 + 'px' });
+const shot = el('img', '', { borderRadius: outer * 0.146 + 'px' }); shot.src = `raw/${f.img}.png`; shot.alt = f.alt;
+const island = el('div', 'island', { top: bezel + outer * 0.026 + 'px', width: outer * 0.295 + 'px', height: outer * 0.087 + 'px' });
+phone.append(island);
 phone.append(shot); frame.append(phone);
 
 if (f.callout) {

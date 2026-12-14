@@ -9,7 +9,7 @@ import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Button, Chip, EmptyState, ScreenHeader, Skeleton, Text } from '@/ui';
+import { Button, Chip, EmptyState, PostCount, ScreenHeader, Skeleton, Text } from '@/ui';
 import { useMember, useMemberContent } from './queries';
 import { sp } from './strings';
 
@@ -93,7 +93,16 @@ function ContentRow({ r, first, last }: { r: SearchResult; first: boolean; last:
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[r.kind, r.forum?.title, r.title, r.snippet, when].filter(Boolean).join(', ')}
+      accessibilityLabel={[
+        r.kind,
+        r.forum?.title,
+        r.title,
+        r.snippet,
+        when,
+        r.replies !== undefined && s.common.posts(r.replies + 1),
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={open}
       style={({ pressed }) => [st.card, pressed && { backgroundColor: t.colors.fill }]}
     >
@@ -119,10 +128,13 @@ function ContentRow({ r, first, last }: { r: SearchResult; first: boolean; last:
           {r.snippet}
         </Text>
       )}
-      {!!when && (
-        <Text variant="footnote" color="ink3">
-          {when}
-        </Text>
+      {(!!when || r.replies !== undefined) && (
+        <View style={st.kindRow}>
+          <Text variant="footnote" color="ink3" style={st.shrink}>
+            {when}
+          </Text>
+          <PostCount replies={r.replies} />
+        </View>
       )}
     </Pressable>
   );

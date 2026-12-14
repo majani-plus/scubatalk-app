@@ -3,9 +3,9 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
-import Animated from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { type ChatMessage, isScubaTalkError, markdownToHtml, parseContent, toPlainText } from 'scubatalk-client';
@@ -94,10 +94,13 @@ export function ChatScreen() {
 
   const list = useRef<FlashListRef<Item>>(null);
   const toEnd = () => list.current?.scrollToEnd({ animated: true });
+  // Only when it opens: a drag-to-dismiss you let go of brings it back up without moving the list.
+  const keyboardUp = useSharedValue(false);
   useKeyboardHandler({
     onEnd: (e) => {
       'worklet';
-      if (e.height > 0) scheduleOnRN(toEnd);
+      if (e.height > 0 && !keyboardUp.get()) scheduleOnRN(toEnd);
+      keyboardUp.set(e.height > 0);
     },
   });
 
@@ -220,6 +223,8 @@ export function ChatScreen() {
             ref={list}
             data={items}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2 }}
+            // Scrolling down drags the keyboard away (iMessage); the avoider above follows it frame by frame.
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             getItemType={(i) => (i.kind === 'msg' ? (i.m.bot ? 'bot' : 'msg') : i.kind)}
             keyExtractor={(i, n) => (i.kind === 'msg' ? `m${i.m.id}` : i.kind === 'pending' ? i.p.key : `d${n}`)}
             contentContainerStyle={{ padding: t.space.l, paddingBottom: t.space.l }}

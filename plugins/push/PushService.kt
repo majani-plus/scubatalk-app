@@ -4,10 +4,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.util.Base64
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import app.scubatalk.webpush.WebPushKeys
@@ -34,10 +36,18 @@ class PushService : FirebaseMessagingService() {
       encrypted?.let {
         runCatching { JSONObject(String(WebPushKeys.decrypt(this, it))) }.getOrNull() ?: return
       }
-    val title = json?.optString("title").orEmpty().ifEmpty { "ScubaTalk" }
-    val body =
-      json?.let { j -> j.optString("body").ifEmpty { j.optString("message") } }.orEmpty().ifEmpty { "New activity on ScubaBoard" }
-    show(title, body, json?.optString("url")?.ifEmpty { null })
+    val text = json?.let { j -> j.optString("body").ifEmpty { j.optString("message") } }.orEmpty()
+    // "New alert at ScubaBoard" / "bob-majani is now following you" -> "New follower" / "bob-majani is now …"
+    val shown =
+      if (text.isEmpty()) PushText("ScubaTalk", "New activity on ScubaBoard", null)
+      else PushFormat.format(json?.optString("title").orEmpty(), text)
+    // Debuggable (dev) builds only, for collecting XenForo's wording: recognised sentences log as "matched"
+    // (no names); unrecognised ones log in full, since that's the sample a new rule needs.
+    if (json != null && (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+      val said = if (shown.group == null) text else "matched"
+      Log.d("ScubaTalkPush", "keys=${json.keys().asSequence().sorted().toList()} title=${json.optString("title")} url=${json.optString("url")} body=$said")
+    }
+    show(shown, json?.optString("url")?.ifEmpty { null })
   }
 
   /**
@@ -77,7 +87,7 @@ class PushService : FirebaseMessagingService() {
   // and updates the relay (syncPushToken in src/features/push/push.ts), so nothing to do now.
   override fun onNewToken(token: String) {}
 
-  private fun show(title: String, body: String, url: String?) {
+  private fun show(text: PushText, url: String?) {
     val manager = getSystemService(NotificationManager::class.java)
     if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(CHANNEL) == null) {
       manager.createNotificationChannel(NotificationChannel(CHANNEL, "Alerts", NotificationManager.IMPORTANCE_HIGH))
@@ -91,22 +101,40 @@ class PushService : FirebaseMessagingService() {
       }
     val id = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
     val tap = PendingIntent.getActivity(this, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    val notification =
+    fun builder() =
       NotificationCompat.Builder(this, CHANNEL)
         // ponytail: app icon as the status-bar icon; add a monochrome notification_icon drawable for a crisp one.
         .setSmallIcon(applicationInfo.icon)
-        .setContentTitle(title)
-        .setContentText(body)
-        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
         .setAutoCancel(true)
         .setContentIntent(tap)
+    val notification =
+      builder()
+        .setContentTitle(text.title)
+        .setContentText(text.body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text.body))
+        .apply { text.group?.let { setGroup(GROUP + it) } }
         .build()
     // Silently dropped when the user hasn't granted POST_NOTIFICATIONS (Android 13+).
-    runCatching { NotificationManagerCompat.from(this).notify(id, notification) }
+    runCatching {
+      val nm = NotificationManagerCompat.from(this)
+      nm.notify(id, notification)
+      // Grouping needs a summary; Android 7+ draws it from the children, so it only has to exist (one per thread).
+      text.group?.let {
+        val summary =
+          builder()
+            .setContentTitle(text.title)
+            .setGroup(GROUP + it)
+            .setGroupSummary(true)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .build()
+        nm.notify(GROUP + it, 0, summary)
+      }
+    }
   }
 
   private companion object {
     const val CHANNEL = "alerts"
+    const val GROUP = "app.scubatalk.push."
     const val RELAY_HOST = "app.scubatalk.push.RELAY_HOST"
     const val MAX_BLOB = 8192
   }

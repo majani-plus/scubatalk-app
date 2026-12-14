@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { createContext, type ReactNode, use, useCallback, useEffect, useEffectEvent, useState } from 'react';
-import { BackHandler, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Keyboard, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -117,6 +117,7 @@ export function RouteSheet({ padded = false, expandable = true, ...sheet }: Shee
 }
 
 const RouteSheetApi = createContext<{ lock: (locked: boolean) => void; close: () => void } | null>(null);
+const dismissKeyboard = () => Keyboard.dismiss();
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Keeps the route sheet around a screen from closing while `locked` (an upload in flight). */
@@ -196,6 +197,8 @@ function SheetSurface({
       p.set(withTiming(1, { duration: ms.sheetOpen, easing: ease.sheet, reduceMotion: ReduceMotion.Never }));
       return;
     }
+    // The keyboard leaves with the sheet, from the first frame of the close (not when the modal goes).
+    Keyboard.dismiss();
     // Exits ease out too (faster than the open): the sheet leaves at once instead of lingering.
     p.set(withTiming(0, { duration: ms.sheetClose, easing: ease.out, reduceMotion: ReduceMotion.Never }));
     // A timer rather than an animation callback: no worklet→JS hop to get right.
@@ -252,6 +255,7 @@ function SheetSurface({
       if (to === 'close') {
         // Slide away now, on the UI thread; the JS close (route pop, state) follows when JS gets to it.
         drag.set(withTiming(g.rest, { duration: ms.sheetClose, easing: ease.out }));
+        scheduleOnRN(dismissKeyboard);
         return scheduleOnRN(onClose);
       }
       settle(to === 'full', Math.max(0, shown));

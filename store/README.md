@@ -9,6 +9,6 @@
 
 Screenshots are built from `design/`:
 
-- `design/raw/`: real app screens from the iOS simulator in guest mode (`.maestro/04-store-shots.yaml`, status bar set to 9:41).
-- `design/frames.html`: the 7 frames (headline, real screen, zoom callouts); `design/render.sh` renders them with headless Chrome at 3x into `appstore/screenshots/en-US/` (1320×2868) and `play/en-US/images/phoneScreenshots/` (1080×1920).
+- `design/raw/`: app screens from the iOS simulator in demo mode (`.maestro/04-store-shots.yaml`, status bar set to 9:41 with `xcrun simctl status_bar <device> override --time 9:41`). Demo mode runs a dev build on made-up members and posts from `src/features/demo`, offline; no real member or post appears in a screenshot. Release builds can't enter it.
+- `design/frames.html`: the 8 frames (headline, real screen, zoom callouts); `design/render.sh` renders them with headless Chrome at 3x into `appstore/screenshots/en-US/` (1320×2868) and `play/en-US/images/phoneScreenshots/` (1080×1920).
 - Fonts: Plus Jakarta Sans 800 and Inter, as on scubatalk.app (OFL, licences in `design/fonts/`).

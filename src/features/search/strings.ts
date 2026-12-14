@@ -13,6 +13,8 @@ export const ss = {
   filters: 'Filters',
   filtersOn: (n: number) => `Filters · ${n}`,
   hintThread: 'Search the posts in this thread.',
+  /** In-thread results: the site labels a match in the opening post "Thread". */
+  firstPost: 'Post #1',
   hintForum: 'Search the threads and posts in this forum.',
   searchForum: 'Search this forum',
   searchThread: 'Search this thread',

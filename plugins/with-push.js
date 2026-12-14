@@ -1,5 +1,6 @@
 /**
- * Push notifications (behind PUSH_ENABLED in app.config.ts). See the relay's README (https://github.com/majani-plus/scubatalk-push-relay) for the flow.
+ * Push notifications (behind PUSH_ENABLED in app.config.ts). Wording: plugins/push/PushFormat.{swift,kt}, tested
+ * by plugins/push/test-format.sh. See the relay's README (https://github.com/majani-plus/scubatalk-push-relay) for the flow.
  *
  * iOS:
  *   - a Notification Service Extension target ("PushExtension") that decrypts the relay's `wp`
@@ -9,7 +10,7 @@
  *     group, which expo-secure-store relies on);
  *   - `WebPushAppGroup` in both Info.plists, `aps-environment` on the app.
  * Android:
- *   - PushService (FirebaseMessagingService) copied into the app, firebase-messaging, the
+ *   - PushService (FirebaseMessagingService) and PushFormat (notification wording) copied into the app, firebase-messaging, the
  *     "alerts" channel, POST_NOTIFICATIONS;
  *   - google-services.json from GOOGLE_SERVICES_JSON through Expo's own `android.googleServicesFile`
  *     support (classpath, plugin and copy).
@@ -31,7 +32,7 @@ const {
 } = require('expo/config-plugins');
 
 const NSE = 'PushExtension';
-const NSE_SOURCES = ['NotificationService.swift', 'WebPushCrypto.swift'];
+const NSE_SOURCES = ['NotificationService.swift', 'PushFormat.swift', 'WebPushCrypto.swift'];
 const FIREBASE_MESSAGING = 'com.google.firebase:firebase-messaging:25.0.1';
 const SERVICE = 'app.scubatalk.push.PushService';
 /** The only host the native code fetches oversized pushes (`blob`) from. */
@@ -69,10 +70,8 @@ module.exports = function withPush(config, options = {}) {
     (c) => {
       const dir = path.join(c.modRequest.platformProjectRoot, NSE);
       fs.mkdirSync(dir, { recursive: true });
-      fs.copyFileSync(
-        path.join(c.modRequest.projectRoot, 'plugins/push/NotificationService.swift'),
-        path.join(dir, 'NotificationService.swift'),
-      );
+      for (const file of ['NotificationService.swift', 'PushFormat.swift'])
+        fs.copyFileSync(path.join(c.modRequest.projectRoot, 'plugins/push', file), path.join(dir, file));
       // One source of truth for the crypto: the module's file.
       fs.copyFileSync(
         path.join(c.modRequest.projectRoot, 'modules/web-push/ios/WebPushCrypto.swift'),
@@ -148,6 +147,8 @@ module.exports = function withPush(config, options = {}) {
         IPHONEOS_DEPLOYMENT_TARGET: app.IPHONEOS_DEPLOYMENT_TARGET ?? '16.4',
         TARGETED_DEVICE_FAMILY: app.TARGETED_DEVICE_FAMILY ?? '1',
         SWIFT_VERSION: '5.0',
+        // `#if DEBUG` in NotificationService.swift: payload logging in dev builds only.
+        ...(b.name === 'Debug' && { SWIFT_ACTIVE_COMPILATION_CONDITIONS: 'DEBUG' }),
         CLANG_ENABLE_MODULES: 'YES',
         GENERATE_INFOPLIST_FILE: 'NO',
         MARKETING_VERSION: c.version ?? '1.0.0',
@@ -204,10 +205,8 @@ module.exports = function withPush(config, options = {}) {
     (c) => {
       const dir = path.join(c.modRequest.platformProjectRoot, 'app/src/main/java/app/scubatalk/push');
       fs.mkdirSync(dir, { recursive: true });
-      fs.copyFileSync(
-        path.join(c.modRequest.projectRoot, 'plugins/push/PushService.kt'),
-        path.join(dir, 'PushService.kt'),
-      );
+      for (const file of ['PushService.kt', 'PushFormat.kt'])
+        fs.copyFileSync(path.join(c.modRequest.projectRoot, 'plugins/push', file), path.join(dir, file));
       return c;
     },
   ]);

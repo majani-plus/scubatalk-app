@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { type PressableProps, StyleSheet, View } from 'react-native';
-import { prefixChips, useTheme } from '@/theme';
+import { count } from '@/lib/format';
+import { prefixChips, type ThemeColors, useTheme } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { AnimatedPressable, usePressScale } from './motion';
 import { Text } from './Text';
@@ -44,6 +45,22 @@ export function PrefixChip({ label }: { label: string }) {
     <View style={[styles.prefix, { backgroundColor: bg }]}>
       <Text variant="footnote" weight="700" style={{ color: fg }}>
         {label.replace(/:$/, '')}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * Speech bubble and post count on thread rows. Takes the site's reply count (posts = replies + 1) and hides when
+ * it's unknown. Decorative: put `s.common.posts(replies + 1)` in the row's label.
+ */
+export function PostCount({ replies, color = 'ink3' }: { replies?: number; color?: keyof ThemeColors }) {
+  if (replies === undefined) return null;
+  return (
+    <View style={styles.postCount}>
+      <Icon name="forum" size={13} color={color} />
+      <Text variant="footnote" weight="600" color={color} tabular>
+        {count(replies + 1)}
       </Text>
     </View>
   );
@@ -103,6 +120,7 @@ export function Chip({ label, selected, strong, icon, leading, removable, trunca
 }
 
 const styles = StyleSheet.create({
+  postCount: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
   badge: {
     minWidth: 20,
     height: 20,

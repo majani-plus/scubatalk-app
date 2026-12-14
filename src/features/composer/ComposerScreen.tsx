@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { type Ref, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { isScubaTalkError, parseContent } from 'scubatalk-client';
@@ -15,7 +15,7 @@ import { useCanWrite, useSession } from '@/sdk/session';
 import { storage } from '@/services/storage';
 import { makeStyles, useTheme } from '@/theme';
 import { Banner, Button, Chip, ease, fadeIn, fadeOut, Icon, type IconName, ms, popIn, Text } from '@/ui';
-import { ComposerSheet } from './ComposerSheet';
+import { ComposerSheet, type SheetApi } from './ComposerSheet';
 import { useSiteDraft } from './drafts';
 import {
   link,
@@ -67,11 +67,14 @@ export function ComposerScreen() {
 export function Composer({
   params: p,
   inline,
+  sheetRef,
   onDone,
 }: {
   params: ComposerParams;
   /** Drawn by the thread screen over itself (replies), instead of as a route. */
   inline?: boolean;
+  /** Closes the sheet like Cancel (slides away, keeps the draft). */
+  sheetRef?: Ref<SheetApi>;
   /** Closed or sent: pop the route, or unmount. */
   onDone: () => void;
 }) {
@@ -351,6 +354,7 @@ export function Composer({
     <ComposerSheet
       half={halfSheet}
       inline={inline}
+      apiRef={sheetRef}
       locked={busy}
       onClosed={onDone}
       header={(sheet) => (

@@ -11,6 +11,7 @@ export const s = {
     seeAll: 'See all',
     cancel: 'Cancel',
     unread: 'Unread',
+    posts: (n: number) => `${n.toLocaleString()} ${n === 1 ? 'post' : 'posts'}`,
   },
   /** Why a logged-in account can't post, react or message yet (short: reply bar, alert title). */
   write: {
@@ -32,7 +33,6 @@ export const s = {
   forum: {
     newThread: 'New thread',
     pinned: (n: number) => `${n} pinned ${n === 1 ? 'thread' : 'threads'}`,
-    replies: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'}`,
     empty: 'No threads here yet',
     locked: 'Locked',
     watch: 'Watch forum',
@@ -86,8 +86,9 @@ export const st = {
     watching: 'Watching',
     watch: 'Watch',
     watchFailed: "Couldn't change watching. Try again.",
-    replies: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'}`,
-    views: (n: string) => `${n} views`,
+    /** `shown`: the number as displayed ("1.2K"; spelled out in accessibility labels). */
+    replies: (n: number, shown: string) => `${shown} ${n === 1 ? 'reply' : 'replies'}`,
+    views: (n: number, shown: string) => `${shown} ${n === 1 ? 'view' : 'views'}`,
     newSince: 'New since your last visit',
     writeReply: 'Write a reply',
     continueDraft: 'Continue draft',
@@ -102,10 +103,11 @@ export const st = {
     earlier: (n: number) => (n > 0 ? `${n.toLocaleString()} earlier ${n === 1 ? 'post' : 'posts'}` : 'Earlier posts'),
     showEarlier: 'Show earlier',
     toStart: 'Jump to start',
-    /** The jump pill: where you are, as the "#n" on each post. `exact`: false while the total is estimated. */
-    position: (n: number, total: number, exact: boolean) => `#${n} of ${exact ? '' : '~'}${total.toLocaleString()}`,
+    /** The jump pill, "#81/98": where you are, as the "#n" on each post, then the total (`exact`: false while estimated). */
+    position: (n: number) => `#${n}`,
+    positionOf: (total: number, exact: boolean) => `/${exact ? '' : '~'}${total.toLocaleString()}`,
     positionLabel: (n: number, total: number, exact: boolean) =>
-      `Post ${n} of ${exact ? '' : 'about '}${total}. Jump to another part of the thread`,
+      `Post ${n} of ${exact ? '' : 'about '}${total}, jump to post`,
     jumpUnread: 'First unread post',
     jumpLatest: 'Latest post',
     jumpStart: 'Start of the thread',

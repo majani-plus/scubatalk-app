@@ -22,14 +22,18 @@ import Animated, {
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 import type { Post } from 'scubatalk-client';
-import { ago, idParam } from '@/lib/format';
+import { ago, count, idParam } from '@/lib/format';
 import { db } from '@/sdk/client';
 import {
+  cachedThreadSummary,
   fetchPostPage,
   markReadInCache,
   patchThread,
@@ -62,6 +66,7 @@ import {
 } from '@/ui';
 import { toggleBookmark } from '@/features/bookmarks/queries';
 import { Composer } from '@/features/composer/ComposerScreen';
+import type { SheetApi } from '@/features/composer/ComposerSheet';
 import { PostActions } from '@/features/safety/PostActions';
 import { storage } from '@/services/storage';
 import {
@@ -125,6 +130,21 @@ export function ThreadScreen() {
   // sheet still scrolls. `n` mounts it fresh each time: it reads the saved draft (and any quote) on mount.
   const [composing, setComposing] = useState<{ n: number; quote?: number; quoteName?: string } | null>(null);
   const reply = (q?: { quote: number; quoteName: string }) => setComposing({ n: Date.now(), ...q });
+  // While the half-height reply sheet is up, the thread behind it still scrolls, but none of its buttons
+  // work (`inert`: posts, header): a tap anywhere there closes the sheet like Cancel, keeping the draft.
+  // A native tap, so a scroll (the finger moves) never counts as one. Hidden from screen readers meanwhile;
+  // they close the sheet with Cancel or the escape gesture.
+  const composerSheet = useRef<SheetApi>(null);
+  const inert = composing ? 'none' : 'auto';
+  const closeComposer = () => composerSheet.current?.close();
+  const backgroundTap = useTapGesture({
+    enabled: !!composing,
+    maxDistance: 10,
+    onActivate: () => {
+      'worklet';
+      scheduleOnRN(closeComposer);
+    },
+  });
   const { height: winH } = useWindowDimensions();
   const [watchBusy, setWatchBusy] = useState(false);
   const [watchOpen, setWatchOpen] = useState(false);
@@ -205,6 +225,18 @@ export function ThreadScreen() {
   }, [pages, opQ.data, opWaiting, cut, collapseOp, newFirst]);
   // A plain opening at a last page with under 3 posts of its own: the page before it too, once it's in.
   const wantBefore = landed && opening === 'last' && pages.length === 1 && !!first && wantsPageBefore(first);
+  // The list's scroll anchor (never the first post's preview): the post below the gap row, so "Show
+  // earlier" (and a quote's earlier pages) add posts above the reader's post without moving it; the reader
+  // scrolls up to them. While the opening's page-before is on its way the list sits at the top on the gap
+  // row instead, so that page goes in below it with nothing moving. Native reads the anchor before it
+  // applies a change, so it's set well before any rows arrive (it changes on a fetch's start, not its end).
+  // `free`: the reader has scrolled or asked for earlier posts in this opening.
+  const [freeKey, setFreeKey] = useState<string>();
+  const free = freeKey === startKey;
+  const setFree = () => setFreeKey(startKey);
+  const gapAt = rows.findIndex((r) => r.kind === 'gap');
+  const minIndexForVisible = (free || !wantBefore) && gapAt >= 0 ? gapAt + 1 : 1;
+  const anchor = useMemo(() => ({ minIndexForVisible }), [minIndexForVisible]);
   useEffect(() => {
     if (wantBefore && !q.isFetchingPreviousPage) void q.fetchPreviousPage();
   }, [wantBefore]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -289,21 +321,21 @@ export function ThreadScreen() {
       // Each pass may land on rows not measured yet: let the failure handler estimate again every time.
       retries.current = 0;
       go(false);
-      setTimeout(settle, 250);
+      setTimeout(settle, 150);
     };
-    setTimeout(settle, near ? 600 : 150);
+    setTimeout(settle, near ? 600 : 80);
   };
 
-  // The veil: while rows are added above the reader (a quote's earlier pages, posts behind the gap) the
-  // list fades out, changes and moves to its target unseen, then fades back in: no visible jumping.
-  // Opacity only; under Reduce Motion it cuts.
+  // The veil: while the list cuts to a far row (a quote's earlier pages, posts behind the gap, back) it
+  // dips out, moves to its target unseen while rows above it measure, then comes back: no visible
+  // jumping. A blink, not a fade-through (VEIL). Opacity only; under Reduce Motion it cuts.
   const veil = useSharedValue(1);
   const veilStyle = useAnimatedStyle(() => ({ opacity: veil.get() }));
-  const showList = () => veil.set(reduce ? 1 : withTiming(1, { duration: ms.enter, easing: ease.out }));
+  const showList = () => veil.set(reduce ? 1 : withTiming(1, { duration: VEIL.in, easing: ease.out }));
   const hideList = () =>
     new Promise<void>((done) => {
-      veil.set(reduce ? 0 : withTiming(0, { duration: ms.exit, easing: ease.out }));
-      setTimeout(done, reduce ? 0 : ms.exit);
+      veil.set(reduce ? 0 : withTiming(0, { duration: VEIL.out, easing: ease.out }));
+      setTimeout(done, reduce ? 0 : VEIL.out);
       // Never left hidden: a jump gives up after 8 s; if anything goes wrong the list still comes back.
       setTimeout(showList, 9000);
     });
@@ -353,7 +385,37 @@ export function ThreadScreen() {
     );
   };
   const reveal = () => setLanding({ key: startKey, cut: undefined });
-  const showEarlier = () => (hidden > 0 ? reveal() : void q.fetchPreviousPage());
+  // The earlier posts go in above the reader, who stays exactly where they are (the list anchors on the
+  // post below the gap) and scrolls up to read them. Nothing re-pins the list to the top or the end.
+  // The list's anchoring keeps whichever row peeks in at the top edge in place, and that can be one of the
+  // new posts, which then grows or shrinks as its images load and moves the reader. So the reader's post
+  // (the one below the gap) is also held at its spot on screen while the new rows settle, until they drag.
+  const keep = useRef<{ key: string; y: number }>(undefined);
+  const holdKept = () => {
+    const k = keep.current;
+    if (!k) return;
+    rowViews.current.get(k.key)?.measureInWindow((_x, y) => {
+      if (keep.current === k && Math.abs(y - k.y) > 0.5)
+        list.current?.scrollToOffset({ offset: scrollY.get() + y - k.y, animated: false });
+    });
+  };
+  const showEarlier = () => {
+    pinTop.current = false;
+    wantEnd.current = 0;
+    setFree();
+    const below = rows[gapAt + 1];
+    const key = below && rowKey(below);
+    const row = key ? rowViews.current.get(key) : undefined;
+    // Measured first, so the new anchor also reaches the list before the new rows (a fetch takes longer anyway).
+    const add = () => (hidden > 0 ? reveal() : void q.fetchPreviousPage());
+    if (!key || !row) return add();
+    row.measureInWindow((_x, y) => {
+      const k = { key, y };
+      keep.current = k;
+      setTimeout(() => keep.current === k && (keep.current = undefined), 4000);
+      add();
+    });
+  };
   const toStart = () => {
     if (first?.page === 1) {
       setLanding({ key: startKey, top: true });
@@ -475,10 +537,34 @@ export function ThreadScreen() {
     remap();
   };
   const readProgress = useDerivedValue(() => readingProgress(scrollY.get(), viewH.get(), contentH.get(), map.get()));
+  // The outline brightens while the reader scrolls (drag or fling) and fades to faint a moment after it
+  // stops. Under Reduce Motion it holds one level.
+  const outline = useSharedValue(reduce ? OUTLINE.still : OUTLINE.rest);
+  const outlineOn = () => !reduce && outline.set(withTiming(OUTLINE.on, { duration: ms.press, easing: ease.out }));
+  const outlineOff = () =>
+    !reduce && outline.set(withDelay(900, withTiming(OUTLINE.rest, { duration: 600, easing: ease.inOut })));
+  useEffect(() => outline.set(reduce ? OUTLINE.still : OUTLINE.rest), [reduce, outline]);
 
+  // "author · 26 Nov · 54 replies · 1.2K views". Replies: exact once the last page is in, else the list
+  // row's count; views only from the list row the reader came from (the thread page doesn't show them).
+  const summary = useMemo(() => cachedThreadSummary(threadId), [threadId]);
+  const replyCount = total?.exact ? total.n - 1 : summary?.replies;
+  const views = summary?.views;
+  const meta = (spoken: boolean) => {
+    const n = (v: number) => (spoken ? v.toLocaleString() : count(v));
+    return [
+      first?.author?.name,
+      ago(first?.startDate),
+      replyCount !== undefined && strings.thread.replies(replyCount, n(replyCount)),
+      views !== undefined && strings.thread.views(views, n(views)),
+    ]
+      .filter(Boolean)
+      .join(spoken ? ', ' : ' · ');
+  };
   const header = first && (
     <View
       style={sty.head}
+      pointerEvents={inert}
       onLayout={(e) => {
         headH.current = e.nativeEvent.layout.height;
         remap();
@@ -504,8 +590,8 @@ export function ThreadScreen() {
         {first.title}
       </Text>
       <View style={sty.metaRow}>
-        <Text variant="footnote" color="ink2" style={sty.flex}>
-          {[first.author?.name, ago(first.startDate)].filter(Boolean).join(' · ')}
+        <Text variant="footnote" color="ink2" style={sty.flex} accessibilityLabel={meta(true)}>
+          {meta(false)}
         </Text>
         {loggedIn && (
           <Button
@@ -533,6 +619,7 @@ export function ThreadScreen() {
         if (v) rowViews.current.set(k, v);
         else rowViews.current.delete(k);
       }}
+      pointerEvents={inert}
       onLayout={(e) => measured(rowKey(item), e.nativeEvent.layout.height)}
     >
       {renderRow(item)}
@@ -592,176 +679,202 @@ export function ThreadScreen() {
     }
   };
 
+  // Up, then down, then the rest.
   const jumps = [
+    { icon: 'up' as const, label: strings.thread.jumpStart, run: toStart },
+    { icon: 'down' as const, label: strings.thread.jumpLatest, run: () => void toLatest() },
     ...(firstUnread > 0
       ? [{ icon: 'down' as const, label: strings.thread.jumpUnread, run: () => scrollTo(firstUnread) }]
       : []),
-    { icon: 'down' as const, label: strings.thread.jumpLatest, run: () => void toLatest() },
-    { icon: 'up' as const, label: strings.thread.jumpStart, run: toStart },
   ];
 
   // Cached thread: everything is just there. Loaded after the skeleton: posts and the pill fade in.
   return (
     <View style={sty.screen}>
       <LayoutAnimationConfig skipEntering>
-        <ScreenHeader
-          actions={
-            <>
-              {/* XenForo bookmarks are per post: the thread's bookmark is its first post's. */}
-              {loggedIn && !!op && (
-                <IconButton
-                  icon="bookmark"
-                  filled={op.bookmarked}
-                  // Android's icons have no filled form: colour carries the state there.
-                  color={op.bookmarked ? 'actionText' : 'ink'}
-                  label={op.bookmarked ? strings.thread.removeThreadBookmark : strings.thread.bookmarkThread}
-                  accessibilityState={{ checked: op.bookmarked }}
-                  onPress={() => void toggleBookmark(op)}
-                />
-              )}
-              {!!first && (
-                <IconButton
-                  icon="search"
-                  label={ss.searchThread}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/search-in',
-                      params: { thread: first.id, within: first.title },
-                    } as unknown as Href)
-                  }
-                />
-              )}
-              <IconButton
-                icon="share"
-                label="Share"
-                onPress={() => first && void Share.share({ url: first.url, message: `${first.title}\n${first.url}` })}
-              />
-              {loggedIn && !!first?.canEditTitle && (
-                <IconButton icon="more" label={sThread.threadOptions} onPress={() => setMenuOpen(true)} />
-              )}
-            </>
-          }
-        />
-        {q.isPending || (needsLanding && !landed && !q.isError) ? (
-          <PostsSkeleton />
-        ) : q.isError && !q.data ? (
-          <EmptyState
-            icon="error"
-            title={errorMessage(q.error)}
-            action={s.common.retry}
-            onAction={() => void q.refetch()}
-          />
-        ) : (
-          <Animated.View entering={fadeIn} style={sty.flex}>
-            <Animated.View ref={listBox} style={[sty.flex, veilStyle]}>
-              <Animated.FlatList
-                ref={list}
-                onScroll={onScroll}
-                scrollEventThrottle={16}
-                onLayout={(e) => viewH.set(e.nativeEvent.layout.height)}
-                data={rows}
-                keyExtractor={rowKey}
-                ListHeaderComponent={header}
-                contentContainerStyle={{
-                  paddingHorizontal: t.space.l,
-                  // While replying, the last posts can scroll up above the half-height sheet.
-                  paddingBottom: composing ? winH * 0.6 : insets.bottom + 110,
-                  gap: t.space.m,
-                }}
-                // Anchor on the gap row (or the first post on screen after it), never the first post's preview:
-                // "Show earlier" then opens the earlier posts right below the gap row, where it was tapped.
-                maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
-                initialNumToRender={6}
-                windowSize={7}
-                onViewableItemsChanged={onViewable}
-                viewabilityConfig={viewability}
-                // Without getItemLayout, scrollToIndex on an unmeasured row only reports failure and doesn't move.
-                // Retrying the same call never measures it, and an average-height guess can keep landing on the
-                // same rows (tall posts): step to the furthest measured row instead, which draws the next ones,
-                // then try again. Each round gets closer.
-                onScrollToIndexFailed={(e) => {
-                  if (retries.current++ > 12) return;
-                  list.current?.scrollToIndex({ index: e.highestMeasuredFrameIndex, viewPosition: 0, animated: false });
-                  setTimeout(
-                    () => list.current?.scrollToIndex({ index: e.index, viewPosition: 0, animated: false }),
-                    100,
-                  );
-                }}
-                onContentSizeChange={(_, h) => {
-                  contentH.set(h);
-                  if (Date.now() < wantEnd.current) list.current?.scrollToEnd();
-                  else if (pinTop.current) list.current?.scrollToOffset({ offset: 0, animated: false });
-                }}
-                onScrollBeginDrag={() => {
-                  wantEnd.current = 0;
-                  pinTop.current = false;
-                  dragAt.current = Date.now();
-                }}
-                onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && void q.fetchNextPage()}
-                onEndReachedThreshold={0.6}
-                renderItem={renderItem}
-                ListFooterComponent={
-                  q.isFetchingNextPage ? <Skeleton height={120} radius={t.radius.post} /> : undefined
+        {/* While replying, everything above the sheet is background: it scrolls, a tap closes the sheet. */}
+        <GestureDetector gesture={backgroundTap}>
+          <View
+            style={sty.flex}
+            accessibilityElementsHidden={!!composing}
+            importantForAccessibility={composing ? 'no-hide-descendants' : 'auto'}
+          >
+            <View pointerEvents={inert}>
+              <ScreenHeader
+                actions={
+                  <>
+                    {/* XenForo bookmarks are per post: the thread's bookmark is its first post's. */}
+                    {loggedIn && !!op && (
+                      <IconButton
+                        icon="bookmark"
+                        filled={op.bookmarked}
+                        // Android's icons have no filled form: colour carries the state there.
+                        color={op.bookmarked ? 'actionText' : 'ink'}
+                        label={op.bookmarked ? strings.thread.removeThreadBookmark : strings.thread.bookmarkThread}
+                        accessibilityState={{ checked: op.bookmarked }}
+                        onPress={() => void toggleBookmark(op)}
+                      />
+                    )}
+                    {!!first && (
+                      <IconButton
+                        icon="search"
+                        label={ss.searchThread}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/search-in',
+                            params: { thread: first.id, within: first.title },
+                          } as unknown as Href)
+                        }
+                      />
+                    )}
+                    <IconButton
+                      icon="share"
+                      label="Share"
+                      onPress={() =>
+                        first && void Share.share({ url: first.url, message: `${first.title}\n${first.url}` })
+                      }
+                    />
+                    {loggedIn && !!first?.canEditTitle && (
+                      <IconButton icon="more" label={sThread.threadOptions} onPress={() => setMenuOpen(true)} />
+                    )}
+                  </>
                 }
               />
-            </Animated.View>
-            {!!back && !seek && !go && (
-              <Animated.View
-                entering={popIn(reduce)}
-                exiting={fadeOut}
-                style={[sty.newPill, { bottom: insets.bottom + 84 }]}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={sThread.backToLabel(back.fromPos)}
-                  onPress={() => void goBack()}
-                  hitSlop={8}
-                  style={({ pressed }) => [sty.newPillInner, pressed && sty.jumpPressed]}
-                >
-                  <Icon name="down" size={16} color="onNavy" />
-                  <Text variant="subhead" weight="700" color="onNavy">
-                    {sThread.backTo(back.fromPos)}
-                  </Text>
-                </Pressable>
+            </View>
+            {q.isPending || (needsLanding && !landed && !q.isError) ? (
+              <PostsSkeleton />
+            ) : q.isError && !q.data ? (
+              <EmptyState
+                icon="error"
+                title={errorMessage(q.error)}
+                action={s.common.retry}
+                onAction={() => void q.refetch()}
+              />
+            ) : (
+              <Animated.View entering={fadeIn} style={sty.flex}>
+                <Animated.View ref={listBox} style={[sty.flex, veilStyle]}>
+                  <Animated.FlatList
+                    ref={list}
+                    onScroll={onScroll}
+                    scrollEventThrottle={16}
+                    onLayout={(e) => viewH.set(e.nativeEvent.layout.height)}
+                    data={rows}
+                    keyExtractor={rowKey}
+                    extraData={inert}
+                    ListHeaderComponent={header}
+                    contentContainerStyle={{
+                      paddingHorizontal: t.space.l,
+                      // While replying, the last posts can scroll up above the half-height sheet.
+                      paddingBottom: composing ? winH * 0.6 : insets.bottom + 110,
+                      gap: t.space.m,
+                    }}
+                    // Keeps the first row on screen from `anchor` on where it is when rows are added above it.
+                    maintainVisibleContentPosition={anchor}
+                    initialNumToRender={6}
+                    windowSize={7}
+                    onViewableItemsChanged={onViewable}
+                    viewabilityConfig={viewability}
+                    // Without getItemLayout, scrollToIndex on an unmeasured row only reports failure and doesn't move.
+                    // Retrying the same call never measures it, and an average-height guess can keep landing on the
+                    // same rows (tall posts): step to the furthest measured row instead, which draws the next ones,
+                    // then try again. Each round gets closer.
+                    onScrollToIndexFailed={(e) => {
+                      if (retries.current++ > 12) return;
+                      list.current?.scrollToIndex({
+                        index: e.highestMeasuredFrameIndex,
+                        viewPosition: 0,
+                        animated: false,
+                      });
+                      setTimeout(
+                        () => list.current?.scrollToIndex({ index: e.index, viewPosition: 0, animated: false }),
+                        100,
+                      );
+                    }}
+                    onContentSizeChange={(_, h) => {
+                      contentH.set(h);
+                      if (Date.now() < wantEnd.current) list.current?.scrollToEnd();
+                      else if (pinTop.current) list.current?.scrollToOffset({ offset: 0, animated: false });
+                      else holdKept();
+                    }}
+                    onScrollBeginDrag={() => {
+                      keep.current = undefined;
+                      wantEnd.current = 0;
+                      pinTop.current = false;
+                      dragAt.current = Date.now();
+                      setFree();
+                      outlineOn();
+                    }}
+                    // A fling follows the drag's end: it keeps the outline up until it stops.
+                    onScrollEndDrag={outlineOff}
+                    onMomentumScrollBegin={outlineOn}
+                    onMomentumScrollEnd={outlineOff}
+                    onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && void q.fetchNextPage()}
+                    onEndReachedThreshold={0.6}
+                    renderItem={renderItem}
+                    ListFooterComponent={
+                      q.isFetchingNextPage ? <Skeleton height={120} radius={t.radius.post} /> : undefined
+                    }
+                  />
+                </Animated.View>
+                {!!back && !seek && !go && !composing && (
+                  <Animated.View
+                    entering={popIn(reduce)}
+                    exiting={fadeOut}
+                    style={[sty.newPill, { bottom: insets.bottom + 84 }]}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={sThread.backToLabel(back.fromPos)}
+                      onPress={() => void goBack()}
+                      hitSlop={8}
+                      style={({ pressed }) => [sty.newPillInner, pressed && sty.jumpPressed]}
+                    >
+                      <Icon name="down" size={16} color="onNavy" />
+                      <Text variant="subhead" weight="700" color="onNavy">
+                        {sThread.backTo(back.fromPos)}
+                      </Text>
+                    </Pressable>
+                  </Animated.View>
+                )}
+                {newBelow && !back && (
+                  <Animated.View
+                    entering={popIn(reduce)}
+                    exiting={fadeOut}
+                    style={[sty.newPill, { bottom: insets.bottom + 84 }]}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={sThread.jumpNewLabel(newCount)}
+                      onPress={() => scrollTo(divider)}
+                      hitSlop={8}
+                      style={({ pressed }) => [sty.newPillInner, pressed && sty.jumpPressed]}
+                    >
+                      <Icon name="down" size={16} color="onNavy" />
+                      <Text variant="subhead" weight="700" color="onNavy">
+                        {sThread.jumpNew(newCount)}
+                      </Text>
+                    </Pressable>
+                  </Animated.View>
+                )}
+                {seek?.loading && (
+                  <Animated.View entering={fadeIn} exiting={fadeOut} style={sty.seek} pointerEvents="none">
+                    <ActivityIndicator size="small" color={t.colors.ink2} />
+                    <Text variant="footnote" weight="600" color="ink2">
+                      {sThread.loadingEarlier}
+                    </Text>
+                  </Animated.View>
+                )}
               </Animated.View>
             )}
-            {newBelow && !back && (
-              <Animated.View
-                entering={popIn(reduce)}
-                exiting={fadeOut}
-                style={[sty.newPill, { bottom: insets.bottom + 84 }]}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={sThread.jumpNewLabel(newCount)}
-                  onPress={() => scrollTo(divider)}
-                  hitSlop={8}
-                  style={({ pressed }) => [sty.newPillInner, pressed && sty.jumpPressed]}
-                >
-                  <Icon name="down" size={16} color="onNavy" />
-                  <Text variant="subhead" weight="700" color="onNavy">
-                    {sThread.jumpNew(newCount)}
-                  </Text>
-                </Pressable>
-              </Animated.View>
-            )}
-            {seek?.loading && (
-              <Animated.View entering={fadeIn} exiting={fadeOut} style={sty.seek} pointerEvents="none">
-                <ActivityIndicator size="small" color={t.colors.ink2} />
-                <Text variant="footnote" weight="600" color="ink2">
-                  {sThread.loadingEarlier}
-                </Text>
-              </Animated.View>
-            )}
-          </Animated.View>
-        )}
+          </View>
+        </GestureDetector>
         {/* Under the reply sheet while composing: hidden, so a screen reader can't land on it there. */}
         <View
           style={[sty.replyBar, { bottom: insets.bottom + t.space.s }]}
           importantForAccessibility={composing ? 'no-hide-descendants' : 'auto'}
           accessibilityElementsHidden={!!composing}
         >
-          {multiPage && !!total && <ReadingOutline progress={readProgress} />}
+          {multiPage && !!total && <ReadingOutline progress={readProgress} strength={outline} />}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={draft ? strings.thread.continueDraftLabel : undefined}
@@ -794,10 +907,13 @@ export function ThreadScreen() {
                 onPress={() => !composing && setJumpOpen(true)}
                 style={({ pressed }) => [sty.jump, pressed && sty.jumpPressed]}
               >
+                {/* "#81/98": where you are leads; the total is smaller and muted. */}
                 <Text variant="subhead" weight="700" color="ink" tabular>
-                  {strings.thread.position(here, total.n, total.exact)}
+                  {strings.thread.position(here)}
+                  <Text variant="footnote" weight="600" color="ink3" tabular>
+                    {strings.thread.positionOf(total.n, total.exact)}
+                  </Text>
                 </Text>
-                <Icon name="sort" size={16} color="ink2" />
               </Pressable>
             </Animated.View>
           )}
@@ -837,6 +953,7 @@ export function ThreadScreen() {
           <Composer
             key={composing.n}
             inline
+            sheetRef={composerSheet}
             params={{
               mode: 'reply',
               id: String(threadId),
@@ -852,32 +969,37 @@ export function ThreadScreen() {
 }
 
 const viewability = { itemVisiblePercentThreshold: 20 };
+/** The quote jump's veil, ms: quicker than the kit's enter and exit, so a jump reads as a blink. */
+const VEIL = { out: 70, in: 120 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const RING = 2;
+const RING = 1.5;
+/** The outline's opacity: while scrolling, at rest (it fades there after a scroll), and always under Reduce Motion. */
+const OUTLINE = { on: 0.9, rest: 0.3, still: 0.6 };
 
 /**
- * Reading progress traced around the reply island's outline: a thin stroke that starts at the top
- * centre and runs clockwise as you read, over a faint full track. The dash offset is an animated prop
- * on the UI thread, continuous with the scroll position; it moves only with your own scrolling, so
- * Reduce Motion has nothing to remove. Decorative: the pill says the same in words.
+ * Reading progress traced around the reply island's outline: a hairline that starts at the top centre
+ * and runs clockwise as you read (no track: the island's edge is the track). It's clear while you
+ * scroll and fades to faint when you stop (`strength`), so near the end of a long thread it doesn't
+ * read as a heavy ring. The dash offset is an animated prop on the UI thread, continuous with the scroll
+ * position. Decorative: the pill says the same in words.
  */
-function ReadingOutline({ progress }: { progress: SharedValue<number> }) {
+function ReadingOutline({ progress, strength }: { progress: SharedValue<number>; strength: SharedValue<number> }) {
   const t = useTheme();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const { d, length } = pillPath(size.w, size.h, RING);
   const dash = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - progress.get()) }));
+  const fade = useAnimatedStyle(() => ({ opacity: strength.get() }));
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, fade]}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {length > 0 && (
         <Svg width={size.w} height={size.h}>
-          <Path d={d} stroke={t.colors.line} strokeWidth={RING} fill="none" />
           <AnimatedPath
             d={d}
             stroke={t.colors.link}
@@ -888,7 +1010,7 @@ function ReadingOutline({ progress }: { progress: SharedValue<number> }) {
           />
         </Svg>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -971,7 +1093,8 @@ const useStyles = makeStyles((t) => ({
   jump: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: t.space.xs,
+    justifyContent: 'center',
+    minWidth: t.size.touchMin,
     backgroundColor: t.colors.fill,
     borderRadius: 999,
     paddingHorizontal: t.space.l,

@@ -1,8 +1,11 @@
 import UserNotifications
+#if DEBUG
+  import os
+#endif
 
 /// Runs for every alert push with `mutable-content: 1`. The relay sends placeholder text plus `wp`,
 /// ScubaBoard's still-encrypted Web Push body; decrypt it with the device key (WebPushCrypto.swift,
-/// copied from modules/web-push) and show XenForo's real title and body. Any failure keeps the placeholder.
+/// copied from modules/web-push) and show XenForo's alert, reworded by PushFormat.swift. Any failure keeps the placeholder.
 class NotificationService: UNNotificationServiceExtension {
   private var handler: ((UNNotificationContent) -> Void)?
   private var content: UNMutableNotificationContent?
@@ -38,13 +41,28 @@ class NotificationService: UNNotificationServiceExtension {
     }
   }
 
-  /// Decrypt ScubaBoard's Web Push body and put XenForo's real title, body and link on the notification.
+  /// Decrypt ScubaBoard's Web Push body and put the alert (reworded) and its link on the notification.
   private func apply(_ body: Data) {
     guard let content, let plain = try? WebPushCrypto.decrypt(body),
       let json = (try? JSONSerialization.jsonObject(with: plain)) as? [String: Any]
     else { return }
-    if let title = json["title"] as? String, !title.isEmpty { content.title = title }
-    if let text = (json["body"] as? String) ?? (json["message"] as? String), !text.isEmpty { content.body = text }
+    let text = (json["body"] as? String) ?? (json["message"] as? String) ?? ""
+    if !text.isEmpty {
+      // "New alert at ScubaBoard" / "bob-majani is now following you" -> "New follower" / "bob-majani is now …"
+      let shown = PushFormat.format(title: json["title"] as? String ?? "", body: text)
+      content.title = shown.title
+      content.body = shown.body
+      if let group = shown.group { content.threadIdentifier = group }
+      #if DEBUG
+        // Dev builds only, for collecting XenForo's wording: recognised sentences log as "matched" (no names);
+        // unrecognised ones log in full, since that's the sample a new rule needs.
+        let keys = json.keys.sorted().joined(separator: ",")
+        let said = shown.group == nil ? text : "matched"
+        Logger(subsystem: "app.scubatalk.push", category: "payload").debug(
+          "push keys=\(keys, privacy: .public) title=\(json["title"] as? String ?? "", privacy: .public) url=\(json["url"] as? String ?? "", privacy: .public) body=\(said, privacy: .public)"
+        )
+      #endif
+    }
     var info = content.userInfo
     info.removeValue(forKey: "wp")
     info.removeValue(forKey: "blob")

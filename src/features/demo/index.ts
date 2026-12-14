@@ -1,0 +1,23 @@
+// Loaded only in demo mode (dev builds): see `flag.ts`.
+import { Image } from 'react-native';
+import { createDemoSite } from './site';
+
+const uri = (asset: number) => Image.resolveAssetSource(asset)?.uri ?? '';
+
+/** The SDK's fetch in demo mode. Images come from Metro, like any dev asset. */
+export const demoFetch = createDemoSite(
+  {
+    sketch: uri(require('./sketch.jpg')),
+    reactions: [
+      require('./reactions/1.png'),
+      require('./reactions/2.png'),
+      require('./reactions/3.png'),
+      require('./reactions/4.png'),
+      require('./reactions/5.png'),
+      require('./reactions/6.png'),
+      require('./reactions/7.png'),
+      require('./reactions/8.png'),
+    ].map(uri),
+  },
+  (method, path) => console.log(`[demo] no route for ${method} ${path}`),
+).fetch;

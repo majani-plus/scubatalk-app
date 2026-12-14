@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import type { ChatMessage, ChatRoom, ChatUpdate } from 'scubatalk-client';
+import { type ChatMessage, type ChatRoom, type ChatUpdate, isScubaTalkError } from 'scubatalk-client';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 
@@ -43,17 +43,24 @@ const patch = (fn: (room: ChatRoom) => ChatRoom) =>
   queryClient.setQueryData<ChatRoom>(KEY, (room) => (room ? fn(room) : room));
 
 /**
- * Wait before the next poll, at the site's own chat page pace (its `refreshActive` and `refreshInactive`):
- * 5 s while you're active in the chat, 30 s otherwise. A few quick polls follow anything new, since a
- * conversation is going on. Build 12 waited up to 60 s in a quiet room, so new messages seemed never to come.
+ * The poll pace while the chat is on screen, whatever the site's `active` flag says: it turns false about
+ * 30 minutes after the last message, and build 13 then slowed to 30 s, so the first message after a quiet
+ * spell (the one you're waiting for) came late. 5 s is the site page's own pace while someone is chatting.
  */
-export function nextDelay(emptyPolls: number, active: boolean) {
-  return active || emptyPolls < 3 ? 5_000 : 30_000;
-}
+const POLL_MS = 5_000;
+/**
+ * Give up on a poll after this long. A phone can hold a dead connection after the app was in the
+ * background (say, to post on the website); build 13 could wait 15 to 30 s for one, and then up to 30 s
+ * for its next poll. Now the next poll, 5 s later, tries again.
+ */
+const POLL_TIMEOUT_MS = 8_000;
+/** Wait after the site says it's busy or refuses a poll (or longer, when it says how long). */
+const BUSY_MS = 30_000;
 
 /**
  * Polls for new messages while the chat screen is focused and the app in the foreground, one request at
- * a time (chained timers, low priority). `kick()` resets to the fast pace (after you send).
+ * a time (chained timers, low priority), every 5 s whatever the last reply. `kick()` restarts the wait
+ * (after you send: the reply had what's new).
  */
 export function useChatPoll(enabled: boolean) {
   const focused = useIsFocused();
@@ -62,7 +69,6 @@ export function useChatPoll(enabled: boolean) {
     const sub = AppState.addEventListener('change', (s) => setForeground(s === 'active'));
     return () => sub.remove();
   }, []);
-  const empty = useRef(0);
   const kicked = useRef(false);
   const [epoch, setEpoch] = useState(0);
   const on = enabled && focused && foreground;
@@ -74,22 +80,21 @@ export function useChatPoll(enabled: boolean) {
     const ctl = new AbortController();
     const tick = async () => {
       const room = queryClient.getQueryData<ChatRoom>(KEY);
-      let delay = nextDelay(empty.current, false);
+      let delay = POLL_MS;
       if (room) {
         try {
-          const u = await db.chat.since(room.lastId, { priority: 'low', signal: ctl.signal });
-          empty.current = u.messages.length ? 0 : empty.current + 1;
-          delay = nextDelay(empty.current, u.active);
+          const u = await db.chat.since(room.lastId, { priority: 'low', signal: ctl.signal, timeout: POLL_TIMEOUT_MS });
           patch((r) => mergeUpdate(r, u));
-        } catch {
-          empty.current += 1; // offline or the site is busy: back off like a quiet room
-          delay = nextDelay(empty.current, false);
+        } catch (e) {
+          // A dead connection or offline: try again at the usual pace. The site busy or refusing: back off.
+          if (!isScubaTalkError(e, 'NETWORK') && !isScubaTalkError(e, 'TIMEOUT'))
+            delay = Math.max(BUSY_MS, (isScubaTalkError(e) ? (e.retryAfter ?? 0) : 0) * 1000);
         }
       }
       if (!stop) timer = setTimeout(tick, delay);
     };
-    // Opening the screen catches up at once (the room may be minutes old); after a send, the reply did that.
-    timer = setTimeout(tick, kicked.current ? nextDelay(0, true) : 0);
+    // Opening the screen (or coming back to the app) catches up at once; after a send, the reply did that.
+    timer = setTimeout(tick, kicked.current ? POLL_MS : 0);
     kicked.current = false;
     return () => {
       stop = true;
@@ -100,7 +105,6 @@ export function useChatPoll(enabled: boolean) {
 
   return {
     kick: () => {
-      empty.current = 0;
       kicked.current = true;
       setEpoch((n) => n + 1);
     },

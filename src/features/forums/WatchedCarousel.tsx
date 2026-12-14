@@ -6,7 +6,7 @@ import { useWatchedThreads } from '@/sdk/hooks';
 import { useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles } from '@/theme';
-import { Avatar, Button, SectionHeader, Text } from '@/ui';
+import { Avatar, Button, PostCount, SectionHeader, Text } from '@/ui';
 
 /** "Pick up where you left off": unread watched threads. First card harbour, the rest surface; the next one peeks. */
 export function WatchedCarousel() {
@@ -41,7 +41,14 @@ function Card({ thread, first }: { thread: ThreadSummary; first: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[s.common.unread, thread.forum?.title, thread.title, lp?.user?.name, ago(lp?.date)]
+      accessibilityLabel={[
+        s.common.unread,
+        thread.forum?.title,
+        thread.title,
+        lp?.user?.name,
+        ago(lp?.date),
+        thread.replies !== undefined && s.common.posts(thread.replies + 1),
+      ]
         .filter(Boolean)
         .join(', ')}
       onPress={() => router.push({ pathname: '/thread/[id]', params: { id: thread.id, unread: 1 } })}
@@ -62,6 +69,7 @@ function Card({ thread, first }: { thread: ThreadSummary; first: boolean }) {
         <Text variant="footnote" color={first ? 'onNavyMuted' : 'ink2'} numberOfLines={1} style={st.flex}>
           {[lp?.user?.name, ago(lp?.date)].filter(Boolean).join(' · ')}
         </Text>
+        <PostCount replies={thread.replies} color={first ? 'onNavyMuted' : 'ink3'} />
       </View>
     </Pressable>
   );

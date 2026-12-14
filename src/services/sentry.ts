@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react-native';
+import { DEMO } from '@/features/demo/flag';
 import { storage } from './storage';
 
 /** Crash reports are on unless the member turned them off in Settings (applies from the next launch). */
@@ -10,7 +11,7 @@ const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 const scrubUrl = (u?: string) => u?.replace(/[?#].*$/, '').replace(/\/[^/]*\d[^/]*/g, '/:id');
 
 export function initSentry() {
-  if (!DSN || storage.getBoolean(CRASH_REPORTS) === false) return;
+  if (!DSN || DEMO || storage.getBoolean(CRASH_REPORTS) === false) return;
   Sentry.init({
     dsn: DSN,
     environment: __DEV__ ? 'development' : 'production',

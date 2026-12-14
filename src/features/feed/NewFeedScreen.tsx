@@ -15,7 +15,7 @@ import { errorMessage } from '@/sdk/query';
 import { useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, EmptyState, IconButton, SegmentedTabs, Skeleton, Text, useTabScrollToTop } from '@/ui';
+import { Avatar, EmptyState, IconButton, PostCount, SegmentedTabs, Skeleton, Text, useTabScrollToTop } from '@/ui';
 import { type ThreadFeed, useMediaFeed, useThreadFeed } from './queries';
 import { sf } from './strings';
 
@@ -138,7 +138,13 @@ function ThreadCard({ thread, jump }: { thread: ThreadSummary; jump: boolean }) 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[thread.unread && s.common.unread, thread.forum?.title, thread.title, meta]
+      accessibilityLabel={[
+        thread.unread && s.common.unread,
+        thread.forum?.title,
+        thread.title,
+        meta,
+        thread.replies !== undefined && s.common.posts(thread.replies + 1),
+      ]
         .filter(Boolean)
         .join(', ')}
       onPress={() => router.push({ pathname: '/thread/[id]', params: { id: thread.id, unread: jump ? 1 : 0 } })}
@@ -172,6 +178,7 @@ function ThreadCard({ thread, jump }: { thread: ThreadSummary; jump: boolean }) 
           <Text variant="footnote" color="ink2" style={st.flex}>
             {meta}
           </Text>
+          <PostCount replies={thread.replies} />
         </View>
       )}
     </Pressable>

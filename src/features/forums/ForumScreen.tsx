@@ -7,7 +7,7 @@ import type { ForumFilters, ForumNode, ThreadSummary } from 'scubatalk-client';
 import { ForumFilterBar } from './ForumFilterBar';
 import { type ForumWatch, WatchSheet } from './WatchSheet';
 import { sw } from './strings';
-import { ago, count, idParam } from '@/lib/format';
+import { ago, idParam } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { db } from '@/sdk/client';
 import { useForum, useWatchedForums } from '@/sdk/hooks';
@@ -25,6 +25,7 @@ import {
   FloatingButton,
   Icon,
   IconButton,
+  PostCount,
   PrefixChip,
   ScreenHeader,
   Skeleton,
@@ -306,7 +307,7 @@ function ThreadRow({
   const who = [thread.author?.name, lp?.user && lp.user.name !== thread.author?.name ? lp.user.name : undefined]
     .filter(Boolean)
     .join(' · ');
-  const replies = thread.replies ?? 0;
+  const replies = thread.replies;
   return (
     <Pressable
       accessibilityRole="button"
@@ -316,7 +317,7 @@ function ThreadRow({
         thread.locked && s.forum.locked,
         thread.title,
         who,
-        s.forum.replies(replies),
+        replies !== undefined && s.common.posts(replies + 1),
         ago(lp?.date ?? thread.startDate),
       ]
         .filter(Boolean)
@@ -356,9 +357,7 @@ function ThreadRow({
         </Text>
       </View>
       <View style={st.right}>
-        <Text variant="footnote" weight="700" color={thread.unread ? 'actionText' : 'ink3'} tabular>
-          {count(replies)}
-        </Text>
+        <PostCount replies={replies} color={thread.unread ? 'actionText' : 'ink3'} />
         <Text variant="footnote" color={thread.unread ? 'actionText' : 'ink3'} tabular>
           {ago(lp?.date ?? thread.startDate)}
         </Text>

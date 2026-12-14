@@ -1,0 +1,146 @@
+[
+  {
+    "note": "follow: the real push from build 13 (no closing period)",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "bob-majani is now following you"
+    },
+    "out": {
+      "title": "New follower",
+      "body": "bob-majani is now following you.",
+      "group": "follow"
+    }
+  },
+  {
+    "note": "reply in a watched thread; the prefix arrives with a no-break space",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "David Carron replied to the thread Question\u00a0Sidemount trim. There may be more posts after this."
+    },
+    "out": {
+      "title": "Question Sidemount trim",
+      "body": "David Carron replied.",
+      "group": "Question Sidemount trim"
+    }
+  },
+  {
+    "note": "quote; the thread title ends in a question mark",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "crofrog quoted your post in the thread Gas density limits (5.2 / 6.2 g/L): in or with?."
+    },
+    "out": {
+      "title": "Gas density limits (5.2 / 6.2 g/L): in or with?",
+      "body": "crofrog quoted your post.",
+      "group": "Gas density limits (5.2 / 6.2 g/L): in or with?"
+    }
+  },
+  {
+    "note": "the earliest phrase wins: a thread title can contain another rule's words",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "Bob Diver quoted your post in the thread Who replied to the thread starter?."
+    },
+    "out": {
+      "title": "Who replied to the thread starter?",
+      "body": "Bob Diver quoted your post.",
+      "group": "Who replied to the thread starter?"
+    }
+  },
+  {
+    "note": "mention",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "kelpie mentioned you in a post in the thread Gas density for trimix."
+    },
+    "out": {
+      "title": "Gas density for trimix",
+      "body": "kelpie mentioned you.",
+      "group": "Gas density for trimix"
+    }
+  },
+  {
+    "note": "reaction; the title contains \"with\", the reaction is after the last one",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "Pisa reacted to your post in the thread Diving with sharks with Like."
+    },
+    "out": {
+      "title": "Diving with sharks",
+      "body": "Pisa reacted to your post with Like.",
+      "group": "Diving with sharks"
+    }
+  },
+  {
+    "note": "resource update",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "DrPatrickBless updated the resource CCR Diveplanner."
+    },
+    "out": {
+      "title": "CCR Diveplanner",
+      "body": "DrPatrickBless posted an update.",
+      "group": "CCR Diveplanner"
+    }
+  },
+  {
+    "note": "HTML entities left in a title are decoded",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "jborg replied to the thread Tanks &amp; regs: &quot;steel&quot; or alu?. There may be more posts after this."
+    },
+    "out": {
+      "title": "Tanks & regs: \"steel\" or alu?",
+      "body": "jborg replied.",
+      "group": "Tanks & regs: \"steel\" or alu?"
+    }
+  },
+  {
+    "note": "direct message reply (wording unverified: no decrypted DM push seen yet)",
+    "in": {
+      "title": "New direct message at ScubaBoard",
+      "body": "bob-majani replied to the direct message Cozumel in March."
+    },
+    "out": {
+      "title": "Cozumel in March",
+      "body": "bob-majani replied.",
+      "group": "Cozumel in March"
+    }
+  },
+  {
+    "note": "unknown sentence: XenForo's text under a neutral title, never \"New alert at ScubaBoard\"",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "jborg left a message on your profile."
+    },
+    "out": {
+      "title": "ScubaBoard",
+      "body": "jborg left a message on your profile.",
+      "group": null
+    }
+  },
+  {
+    "note": "unknown DM sentence keeps a useful title without the site name",
+    "in": {
+      "title": "New direct message at ScubaBoard",
+      "body": "bob-majani started a direct message with you."
+    },
+    "out": {
+      "title": "New direct message",
+      "body": "bob-majani started a direct message with you.",
+      "group": null
+    }
+  },
+  {
+    "note": "unknown sentence drops the \"more posts\" boilerplate",
+    "in": {
+      "title": "New alert at ScubaBoard",
+      "body": "kelpie started a thread called Wreck week. There may be more posts after this."
+    },
+    "out": {
+      "title": "ScubaBoard",
+      "body": "kelpie started a thread called Wreck week.",
+      "group": null
+    }
+  }
+]

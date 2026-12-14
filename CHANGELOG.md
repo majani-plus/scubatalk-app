@@ -12,17 +12,28 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - Filters, reports, edit screens and the in-app browser open as sheets that start short and drag up to full screen.
 - Edit profile: photo changes wait for Save, and leaving with unsaved changes asks first.
 - Settings has "Suggest an idea" and "Report a problem", which open the ScubaTalk feedback board. Problem reports come with the app version and phone model filled in.
+- Thread lists, the Feed, search results and a member's posts show how many posts each thread has.
+- A thread's header shows its replies and, when you came from a list, its views.
+- Search highlights your words in the post text too. Searching inside a thread shows each post's text, author and number instead of repeating the thread title.
 
 ### Fixed
 
+- Notifications say what happened: "New follower", or the thread's title with who replied, quoted, mentioned or reacted, instead of "New alert at ScubaBoard". Notifications from the same thread are grouped.
 - The reply box stays above the keyboard, and taps on the reply bar no longer reach the posts behind it.
 - The app opens on Feed with the Feed tab selected.
-- New chat messages appear while the chat is open.
+- New chat messages show up within a few seconds while the chat is open, also right after you switch back from another app.
+- In chat and in conversations, scrolling down pulls the keyboard away with your finger, as in Messages (on Android, scrolling hides it).
 - Tapping an alert marks it read.
 - Guests see the Feed again.
 - The status bar icons are readable in light mode on Android.
 - Votes show downvote, score, upvote, with bigger arrows.
 - New emoji no longer show as empty boxes.
+- "Show earlier" in a thread keeps you where you are: the earlier posts appear above, and you scroll up to read them.
+- The reading progress around the reply bar is a fainter, thinner line that shows while you scroll.
+- The post counter reads "#81/98" and its menu lists "Start of the thread" first, then "Latest post".
+- Jumping to a quoted post is quicker: the thread blinks to it instead of fading out and back.
+- Closing a sheet or the reply box lowers the keyboard at the same time, not after.
+- While you write a reply, the thread above still scrolls, and a tap on it closes the reply box (your draft is kept) instead of pressing a button behind it.
 - The profile picture no longer disappears after adjusting the crop.
 
 ## 1.0.0 (build 12), 2026-12-13
