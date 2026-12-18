@@ -14,6 +14,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - Android: the app connects to ScubaBoard even when ScubaBoard's IPv6 address isn't answering (seen on AT&T mobile data). It now tries IPv4 first and gives up on an address that doesn't answer within a few seconds.
 - Editing a post that quotes someone keeps the quote linked to the original post, with the quoted member's name. Site drafts keep their quotes the same way.
 - An edited post shows its new text as soon as you save, instead of a few seconds later. If the save fails, the old text comes back.
+- Android: the reading-progress outline around the reply bar no longer loses its bottom edge.
 
 ## 1.0.0 (build 15), 2026-12-14
 
