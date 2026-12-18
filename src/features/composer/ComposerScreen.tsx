@@ -30,6 +30,7 @@ import {
   wrap,
 } from './markdown';
 import { MentionSuggestions } from './mentions';
+import { saveEdit } from './saveEdit';
 import { usePhotos, photosHtml } from './photos';
 import { DEFAULT_MAX_ANSWERS, emptyPoll, type PollDraft, pollProblem, restorePoll, toNewPoll } from './poll';
 import { PollFields, ToggleRow } from './PollFields';
@@ -289,10 +290,7 @@ export function Composer({
         newThread = r.threadId;
         void queryClient.invalidateQueries({ queryKey: ['forum', id] });
       } else if (mode === 'edit') {
-        // posts.edit runs the HTML through normalizeMessageHtml.
-        await db.posts.edit(id, html(), { attachmentHash });
-        const thread = idParam(p.thread);
-        void (thread ? invalidateThread(thread) : queryClient.invalidateQueries({ queryKey: ['thread'] }));
+        await saveEdit(id, html(), { attachmentHash, thread: idParam(p.thread) });
       } else if (mode === 'dm') {
         await db.messages.reply(id, html(), { attachmentHash });
         void queryClient.invalidateQueries({ queryKey: ['conversation', id] });
