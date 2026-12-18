@@ -4,6 +4,8 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+## 1.1.0 (build 16), 2026-12-18
+
 ### New
 
 - New posts show up in an open thread while you're on its last page, checked every 20 seconds. A "New posts" button takes you to them when they're below the screen.
