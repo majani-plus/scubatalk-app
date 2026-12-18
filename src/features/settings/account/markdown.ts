@@ -1,17 +1,25 @@
 import { type Block, type Inline, type Mark, markdownToHtml, parseContent, toPlainText } from 'scubatalk-sdk';
 
 /**
- * Editor HTML (signature, "About you") → Markdown that the SDK's `markdownToHtml` turns back into the same content,
- * so editing a field in the app keeps its links and formatting. `lossy` is true when something has no Markdown
- * form here (colour, underline, tables, named quotes, alignment); saving would drop that formatting.
+ * Editor HTML (signature, "About you", a post or draft to edit) → Markdown that the SDK's `markdownToHtml` turns back
+ * into the same content, so editing in the app keeps its links and formatting. `lossy` is true when something has no
+ * Markdown form here (colour, underline, tables, named quotes, alignment); saving would drop that formatting.
+ *
+ * `siteQuotes` (posts and drafts): named quotes become `[QUOTE="name, post: 1, member: 2"]…[/QUOTE]`, the form
+ * "Quote part" types, so the quote keeps its author and its link to the post. It's the converter that reads that
+ * back (the composer's `messageHtml`), used for the round-trip check. A quote inside one stays a plain `>` quote.
  */
-export function htmlToMarkdown(html: string): { md: string; lossy: boolean } {
+export function htmlToMarkdown(
+  html: string,
+  opts: { siteQuotes?: (md: string) => string } = {},
+): { md: string; lossy: boolean } {
   // Inline styles (font size, face) and non-web links (mailto:) never reach the block tree, so check the HTML itself.
-  const ctx = { lossy: /\sstyle=|<font\b|\shref="(?!https?:)/i.test(html) };
+  const ctx: Ctx = { lossy: /\sstyle=|<font\b|\shref="(?!https?:)/i.test(html), siteQuotes: !!opts.siteQuotes };
   const tree = parseContent(html);
   const md = blocks(tree, ctx).trim();
   // Safety net for anything the serializer gets wrong: the Markdown must give back the same text and links.
-  if (fingerprint(parseContent(markdownToHtml(md))) !== fingerprint(tree)) ctx.lossy = true;
+  const back = (opts.siteQuotes ?? markdownToHtml)(md);
+  if (fingerprint(parseContent(back)) !== fingerprint(tree)) ctx.lossy = true;
   return { md, lossy: ctx.lossy };
 }
 
@@ -20,7 +28,7 @@ const fingerprint = (tree: Block[]) =>
 
 const web = (url: string) => /^https?:\/\//i.test(url);
 
-type Ctx = { lossy: boolean };
+type Ctx = { lossy: boolean; siteQuotes?: boolean };
 
 const blocks = (list: Block[], ctx: Ctx): string =>
   list
@@ -39,9 +47,20 @@ function block(b: Block, ctx: Ctx): string {
       const text = inlines(b.children, ctx);
       return text.trim() ? `${'#'.repeat(b.level - 1)} ${text}` : '';
     }
-    case 'quote':
+    case 'quote': {
+      // A name with `"` or `]` would end the BBCode early: that quote stays plain.
+      if (b.author && ctx.siteQuotes && !/["\]]/.test(b.author)) {
+        const who = [b.author, b.postId && `post: ${b.postId}`, b.userId && `member: ${b.userId}`]
+          .filter(Boolean)
+          .join(', ');
+        const inner = { ...ctx, siteQuotes: false };
+        const body = blocks(b.children, inner);
+        ctx.lossy ||= inner.lossy;
+        return `[QUOTE="${who}"]\n${body}\n[/QUOTE]`;
+      }
       if (b.author) ctx.lossy = true;
       return prefix(blocks(b.children, ctx), '> ');
+    }
     case 'spoiler':
       if (b.title) ctx.lossy = true;
       return prefix(blocks(b.children, ctx), '|| ');

@@ -39,7 +39,7 @@ export const cs = {
   editLoadFailed: "Couldn't load the post for editing.",
   retry: 'Try again',
   lossy:
-    "Some formatting in this post (colours, tables, named quotes…) can't be edited in the app and will be simplified when you save.",
+    "Some formatting in this post (colours, tables, quotes inside quotes…) can't be edited in the app and will be simplified when you save.",
   // New thread
   prefix: 'Thread prefix',
   tags: 'Tags',
