@@ -7,6 +7,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 ### New
 
 - New posts show up in an open thread while you're on its last page, checked every 20 seconds. A "New posts" button takes you to them when they're below the screen.
+- The end of a thread lists similar threads, like the website does.
 
 ### Fixed
 

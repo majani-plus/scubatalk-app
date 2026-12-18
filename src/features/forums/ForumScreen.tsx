@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import type { ForumFilters, ForumNode, ThreadSummary } from 'scubatalk-sdk';
 import { ForumFilterBar } from './ForumFilterBar';
+import { ThreadRow } from './ThreadRow';
 import { type ForumWatch, WatchSheet } from './WatchSheet';
 import { sw } from './strings';
-import { ago, idParam } from '@/lib/format';
+import { idParam } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { db } from '@/sdk/client';
 import { useForum, useWatchedForums } from '@/sdk/hooks';
@@ -17,7 +18,6 @@ import { ss } from '@/features/search/strings';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import {
-  Avatar,
   Banner,
   BottomSheet,
   Button,
@@ -25,12 +25,9 @@ import {
   FloatingButton,
   Icon,
   IconButton,
-  PostCount,
-  PrefixChip,
   ScreenHeader,
   Skeleton,
   Text,
-  UnreadDot,
   useTabBarSpace,
 } from '@/ui';
 
@@ -289,83 +286,6 @@ function useForumActions(id: number, title: string) {
   };
 }
 
-function ThreadRow({
-  thread,
-  first,
-  last,
-  onOpen,
-}: {
-  thread: ThreadSummary;
-  first: boolean;
-  last: boolean;
-  /** Instead of opening the thread straight away (rows in a sheet open it after the sheet closes). */
-  onOpen?: () => void;
-}) {
-  const t = useTheme();
-  const st = useStyles();
-  const lp = thread.lastPost;
-  const who = [thread.author?.name, lp?.user && lp.user.name !== thread.author?.name ? lp.user.name : undefined]
-    .filter(Boolean)
-    .join(' · ');
-  const replies = thread.replies;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[
-        thread.unread && s.common.unread,
-        thread.prefix,
-        thread.locked && s.forum.locked,
-        thread.title,
-        who,
-        replies !== undefined && s.common.posts(replies + 1),
-        ago(lp?.date ?? thread.startDate),
-      ]
-        .filter(Boolean)
-        .join(', ')}
-      onPress={
-        onOpen ??
-        (() => router.push({ pathname: '/thread/[id]', params: { id: thread.id, unread: thread.unread ? 1 : 0 } }))
-      }
-      style={({ pressed }) => [
-        st.row,
-        first && st.top,
-        last && st.bottom,
-        !last && { borderBottomWidth: 0.5, borderBottomColor: t.colors.line },
-        pressed && { backgroundColor: t.colors.fill },
-      ]}
-    >
-      <View>
-        <Avatar name={thread.author?.name ?? '?'} url={thread.author?.avatarUrl} />
-        {thread.unread && (
-          <View style={st.dot}>
-            <UnreadDot size={10} />
-          </View>
-        )}
-      </View>
-      <View style={st.body}>
-        {(thread.prefix || thread.locked) && (
-          <View style={st.chips}>
-            {!!thread.prefix && <PrefixChip label={thread.prefix} />}
-            {thread.locked && <Icon name="lock" size={14} color="ink3" />}
-          </View>
-        )}
-        <Text variant="headline" weight={thread.unread ? '700' : '500'}>
-          {thread.title}
-        </Text>
-        <Text variant="footnote" color="ink2" numberOfLines={1}>
-          {who}
-        </Text>
-      </View>
-      <View style={st.right}>
-        <PostCount replies={replies} color={thread.unread ? 'actionText' : 'ink3'} />
-        <Text variant="footnote" color={thread.unread ? 'actionText' : 'ink3'} tabular>
-          {ago(lp?.date ?? thread.startDate)}
-        </Text>
-      </View>
-    </Pressable>
-  );
-}
-
 function RowsSkeleton() {
   const st = useStyles();
   return (
@@ -396,13 +316,6 @@ const useStyles = makeStyles((t) => ({
     marginTop: t.space.s,
     minHeight: t.size.touchMin,
   },
-  row: { flexDirection: 'row', gap: t.space.m, padding: t.space.l, backgroundColor: t.colors.surface },
-  top: { borderTopLeftRadius: t.radius.rowGroup, borderTopRightRadius: t.radius.rowGroup },
-  bottom: { borderBottomLeftRadius: t.radius.rowGroup, borderBottomRightRadius: t.radius.rowGroup },
-  dot: { position: 'absolute', top: -2, left: -2 },
-  body: { flex: 1, gap: 4 },
-  chips: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
-  right: { alignItems: 'flex-end', gap: 4 },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: t.space.l },
   fab: { position: 'absolute', right: t.space.l, bottom: 110 },
   // Above the New thread button.

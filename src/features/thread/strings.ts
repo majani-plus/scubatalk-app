@@ -9,6 +9,8 @@ export const sThread = {
   // Opening
   jumpNew: (n: number) => `Jump to new (${n})`,
   jumpNewLabel: (n: number) => `Jump to ${n} new ${n === 1 ? 'post' : 'posts'}`,
+  // After the last post
+  similarThreads: 'Similar threads',
   // Posts that arrived while the thread was open
   livePosts: (n: number) => (n === 1 ? 'New post' : `New posts (${n})`),
   livePostsLabel: (n: number) => (n === 1 ? 'Show the new post' : `Show ${n} new posts`),

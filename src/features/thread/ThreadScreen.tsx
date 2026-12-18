@@ -67,6 +67,7 @@ import {
 import { toggleBookmark } from '@/features/bookmarks/queries';
 import { Composer } from '@/features/composer/ComposerScreen';
 import type { SheetApi } from '@/features/composer/ComposerSheet';
+import { useContentFilters } from '@/features/safety/filters';
 import { PostActions } from '@/features/safety/PostActions';
 import { storage } from '@/services/storage';
 import {
@@ -83,6 +84,7 @@ import {
 } from './layout';
 import { useLivePosts } from './live';
 import { PollCard } from './PollCard';
+import { ThreadRow } from '@/features/forums/ThreadRow';
 import { PostCard } from './PostCard';
 import { hasDraft, replyDraftKey } from './quote';
 import { QuoteSheet } from './QuoteSheet';
@@ -112,6 +114,7 @@ export function ThreadScreen() {
   );
   const startKey = `${start.unread}:${start.page}:${start.post}`;
   const q = useThread(id, start);
+  const content = useContentFilters();
   const list = useRef<FlatList<Row>>(null);
   // Until this time, pin to the end while "latest" pages arrive and rows measure; any drag releases it.
   const wantEnd = useRef(0);
@@ -301,6 +304,11 @@ export function ThreadScreen() {
   const atEnd = !!last && last.page >= last.totalPages && lastRow?.kind === 'post' && view.lastId === lastRow.post.id;
   const here = atEnd && total?.exact ? total.n : (view.top ?? 1);
   const multiPage = !!last && last.totalPages > 1;
+  // The site's "Similar threads", after the thread's last post (not this one, and only what the filters allow).
+  const similar =
+    last && last.page >= last.totalPages
+      ? last.similar?.filter((x) => x.id !== threadId && !content.hides(x.author?.id, x.title))
+      : undefined;
 
   // Reaching the end reads the thread: clear its New badge in the lists behind (the site already has).
   useEffect(() => {
@@ -825,7 +833,26 @@ export function ThreadScreen() {
                     onEndReachedThreshold={0.6}
                     renderItem={renderItem}
                     ListFooterComponent={
-                      q.isFetchingNextPage ? <Skeleton height={120} radius={t.radius.post} /> : undefined
+                      q.isFetchingNextPage ? (
+                        <Skeleton height={120} radius={t.radius.post} />
+                      ) : similar?.length ? (
+                        <View style={sty.similar}>
+                          <Text variant="headline" weight="700" accessibilityRole="header">
+                            {sThread.similarThreads}
+                          </Text>
+                          <View>
+                            {similar.map((x, i) => (
+                              <ThreadRow
+                                key={x.id}
+                                thread={x}
+                                first={i === 0}
+                                last={i === similar.length - 1}
+                                showForum
+                              />
+                            ))}
+                          </View>
+                        </View>
+                      ) : undefined
                     }
                   />
                 </Animated.View>
@@ -1079,6 +1106,7 @@ const useStyles = makeStyles((t) => ({
     flexWrap: 'wrap',
   },
   newPill: { position: 'absolute', alignSelf: 'center' },
+  similar: { gap: t.space.s, marginTop: t.space.l },
   newPillInner: {
     flexDirection: 'row',
     alignItems: 'center',
