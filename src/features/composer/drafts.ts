@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { markdownToHtml, type ReplyForm } from 'scubatalk-sdk';
+import type { ReplyForm } from 'scubatalk-sdk';
 import { htmlToMarkdown } from '@/features/settings/account/markdown';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
+import { messageHtml } from './markdown';
 
 const SAVE_AFTER_MS = 5000;
 
@@ -38,7 +39,10 @@ export function useSiteDraft({
   // `siteText`: what came from the site ('' for none), undefined until the form is in.
   const [siteText, setSiteText] = useState<string>();
   if (on && siteText === undefined && form) {
-    const text = localEmpty && !body && form.messageHtml ? htmlToMarkdown(form.messageHtml).md.trim() : '';
+    const text =
+      localEmpty && !body && form.messageHtml
+        ? htmlToMarkdown(form.messageHtml, { siteQuotes: messageHtml }).md.trim()
+        : '';
     setSiteText(text);
     if (text) setBody(text);
   }
@@ -86,7 +90,7 @@ export function useSiteDraft({
 }
 
 function push(threadId: number, body: string) {
-  const html = body.trim() ? markdownToHtml(body) : '';
+  const html = body.trim() ? messageHtml(body) : '';
   void (
     html
       ? db.threads.saveDraft(threadId, html, { priority: 'low' })

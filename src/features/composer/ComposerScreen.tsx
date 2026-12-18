@@ -153,7 +153,7 @@ export function Composer({
   // Edit: the post as Markdown. `lossy`: some formatting has no Markdown form and is lost on save.
   const [original, setOriginal] = useState<{ md: string; lossy: boolean }>();
   if (mode === 'edit' && !original && form.isFetchedAfterMount && form.data?.messageHtml !== undefined) {
-    const o = htmlToMarkdown(form.data.messageHtml);
+    const o = htmlToMarkdown(form.data.messageHtml, { siteQuotes: messageHtml });
     setOriginal(o);
     if (!saved.body) {
       setBody(o.md);
