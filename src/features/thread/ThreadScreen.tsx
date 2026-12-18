@@ -324,10 +324,12 @@ export function ThreadScreen() {
   const newBelow = divider >= 0 && view.lastIndex !== undefined && divider > view.lastIndex && !composing;
   // Posts that arrived while the thread was open (on its last page): a pill offers them while they're below.
   const live = useLivePosts(threadKey(id, start), !!last && last.page >= last.totalPages);
+  // The first of them still in the list (a reload can replace them all; then there's nothing to offer).
   const liveIndex = live.arrived.length
-    ? rows.findIndex((r) => r.kind === 'post' && r.post.id === live.arrived[0])
+    ? rows.findIndex((r) => r.kind === 'post' && live.arrived.includes(r.post.id))
     : -1;
-  const liveSeen = liveIndex >= 0 && view.lastIndex !== undefined && view.lastIndex >= liveIndex;
+  const liveSeen =
+    live.arrived.length > 0 && (liveIndex < 0 || (view.lastIndex !== undefined && view.lastIndex >= liveIndex));
   const liveBelow = liveIndex >= 0 && !liveSeen && !composing;
   const liveSeenNow = live.seen;
   useEffect(() => {
