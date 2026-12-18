@@ -224,6 +224,16 @@ export function patchPost(postId: number, patch: Partial<Post>) {
   });
 }
 
+/** A post as a loaded thread page holds it, if any does. */
+export function cachedPost(postId: number): Post | undefined {
+  for (const [, data] of queryClient.getQueriesData<ThreadData>({ queryKey: ['thread'] }))
+    for (const pg of data?.pages ?? []) {
+      const found = pg.items.find((x) => x.id === postId);
+      if (found) return found;
+    }
+  return undefined;
+}
+
 /** Reload one thread wherever it's cached: now if it's on screen, else when it next shows. */
 export const invalidateThread = (threadId: number) =>
   queryClient.invalidateQueries({
