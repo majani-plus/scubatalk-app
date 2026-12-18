@@ -286,6 +286,8 @@ export function ThreadScreen() {
     const top = posts.find((r) => !r.collapsed) ?? posts[0];
     const ids = posts.map((r) => r.post.id);
     setBack((b) => (!b ? b : ids.includes(b.target) ? (b.seen ? b : { ...b, seen: true }) : b.seen ? undefined : b));
+    // Only the header or footer (similar threads) on screen: the reader is still where the posts left off.
+    if (!posts.length) return;
     topIdRef.current = top?.post.id;
     const next = {
       top: top?.post.position,
@@ -1034,6 +1036,8 @@ const VEIL = { out: 70, in: 120 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const RING = 1;
+/** Room around the outline's canvas, so pixel rounding never trims the ring. */
+const RING_ROOM = 2;
 /** The outline's opacity: while scrolling, at rest (it fades there after a scroll), and always under Reduce Motion. */
 const OUTLINE = { on: 0.35, rest: 0.12, still: 0.2 };
 
@@ -1046,6 +1050,7 @@ const OUTLINE = { on: 0.35, rest: 0.12, still: 0.2 };
  */
 function ReadingOutline({ progress, strength }: { progress: SharedValue<number>; strength: SharedValue<number> }) {
   const t = useTheme();
+  const sty = useStyles();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const { d, length } = pillPath(size.w, size.h, RING);
   const dash = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - progress.get()) }));
@@ -1059,7 +1064,14 @@ function ReadingOutline({ progress, strength }: { progress: SharedValue<number>;
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {length > 0 && (
-        <Svg width={size.w} height={size.h}>
+        // The canvas reaches RING_ROOM past the bar on every side: a canvas exactly the bar's size lost its
+        // bottom pixel row to rounding on Android, which cut off the ring's bottom edge (feedback #95).
+        <Svg
+          width={size.w + 2 * RING_ROOM}
+          height={size.h + 2 * RING_ROOM}
+          viewBox={`${-RING_ROOM} ${-RING_ROOM} ${size.w + 2 * RING_ROOM} ${size.h + 2 * RING_ROOM}`}
+          style={sty.ringCanvas}
+        >
           <AnimatedPath
             d={d}
             stroke={t.colors.ink3}
@@ -1106,6 +1118,7 @@ const useStyles = makeStyles((t) => ({
     flexWrap: 'wrap',
   },
   newPill: { position: 'absolute', alignSelf: 'center' },
+  ringCanvas: { position: 'absolute', left: -RING_ROOM, top: -RING_ROOM },
   similar: { gap: t.space.s, marginTop: t.space.l },
   newPillInner: {
     flexDirection: 'row',
