@@ -75,6 +75,7 @@ linker = "hoisted"
   - `credentials` defaults to `include`;
   - `Headers` has no `getSetCookie`, so the SDK picks `cookieMode: 'platform'` (correct).
   - RN's old whatwg fetch ignores `redirect`. Don't set `EXPO_PUBLIC_USE_RN_FETCH`.
+- **IPv4 vs IPv6 on Android:** `expo/fetch`, expo-image and RN networking all build their OkHttp client through RN's `OkHttpClientProvider`. RN 0.88 ships OkHttp 4.9.2: no Happy Eyeballs, addresses tried one by one, and no connect timeout. A dead AAAA (ScubaBoard's, Dec 2026) made requests outlast the SDK's 15 s attempt. `modules/network` sets the provider's factory at app start: IPv4 first, 7 s connect timeout per address, RN's cookie jar container and one shared 10 MB HTTP cache. iOS (URLSession) races IPv6 and IPv4 itself.
 - **Cookies:**
   - iOS uses `HTTPCookieStorage.shared`, shared with WKWebView when `sharedCookiesEnabled`.
   - Android: fetch and WebView share `android.webkit.CookieManager`.

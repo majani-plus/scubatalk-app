@@ -4,6 +4,10 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+### Fixed
+
+- Android: the app connects to ScubaBoard even when ScubaBoard's IPv6 address isn't answering (seen on AT&T mobile data). It now tries IPv4 first and gives up on an address that doesn't answer within a few seconds.
+
 ## 1.0.0 (build 15), 2026-12-14
 
 First release on the App Store, Google Play and as an APK on GitHub.
