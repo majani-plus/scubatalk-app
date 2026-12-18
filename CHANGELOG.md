@@ -4,6 +4,10 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+### New
+
+- New posts show up in an open thread while you're on its last page, checked every 20 seconds. A "New posts" button takes you to them when they're below the screen.
+
 ### Fixed
 
 - Android: the app connects to ScubaBoard even when ScubaBoard's IPv6 address isn't answering (seen on AT&T mobile data). It now tries IPv4 first and gives up on an address that doesn't answer within a few seconds.

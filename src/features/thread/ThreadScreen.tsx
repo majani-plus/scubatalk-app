@@ -81,6 +81,7 @@ import {
   threadTotal,
   wantsPageBefore,
 } from './layout';
+import { useLivePosts } from './live';
 import { PollCard } from './PollCard';
 import { PostCard } from './PostCard';
 import { hasDraft, replyDraftKey } from './quote';
@@ -311,6 +312,17 @@ export function ThreadScreen() {
   const divider = rows.findIndex((r) => r.kind === 'divider');
   const newCount = divider < 0 ? 0 : rows.filter((r) => r.kind === 'post' && !r.collapsed && r.post.unread).length;
   const newBelow = divider >= 0 && view.lastIndex !== undefined && divider > view.lastIndex && !composing;
+  // Posts that arrived while the thread was open (on its last page): a pill offers them while they're below.
+  const live = useLivePosts(threadKey(id, start), !!last && last.page >= last.totalPages);
+  const liveIndex = live.arrived.length
+    ? rows.findIndex((r) => r.kind === 'post' && r.post.id === live.arrived[0])
+    : -1;
+  const liveSeen = liveIndex >= 0 && view.lastIndex !== undefined && view.lastIndex >= liveIndex;
+  const liveBelow = liveIndex >= 0 && !liveSeen && !composing;
+  const liveSeenNow = live.seen;
+  useEffect(() => {
+    if (liveSeen) liveSeenNow();
+  }, [liveSeen, liveSeenNow]);
   const scrollTo = (index: number) => {
     setKept(undefined);
     pinTop.current = false;
@@ -853,6 +865,26 @@ export function ThreadScreen() {
                       <Icon name="down" size={16} color="onNavy" />
                       <Text variant="subhead" weight="700" color="onNavy">
                         {sThread.jumpNew(newCount)}
+                      </Text>
+                    </Pressable>
+                  </Animated.View>
+                )}
+                {liveBelow && !back && !newBelow && (
+                  <Animated.View
+                    entering={popIn(reduce)}
+                    exiting={fadeOut}
+                    style={[sty.newPill, { bottom: insets.bottom + 84 }]}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={sThread.livePostsLabel(live.arrived.length)}
+                      onPress={() => scrollTo(liveIndex)}
+                      hitSlop={8}
+                      style={({ pressed }) => [sty.newPillInner, pressed && sty.jumpPressed]}
+                    >
+                      <Icon name="down" size={16} color="onNavy" />
+                      <Text variant="subhead" weight="700" color="onNavy">
+                        {sThread.livePosts(live.arrived.length)}
                       </Text>
                     </Pressable>
                   </Animated.View>
