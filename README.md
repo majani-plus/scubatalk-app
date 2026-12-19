@@ -14,7 +14,7 @@ Website: [scubatalk.app](https://scubatalk.app)
 
 ## Status
 
-Version 1.0 is in beta testing (TestFlight and Google Play closed testing). Reading, posting, reactions, direct messages, alerts, search, media, resources, settings and push notifications are built. The public store release is being prepared.
+Version 1.1.0 is out on Android: [Google Play](https://play.google.com/store/apps/details?id=app.scubatalk), or the signed APK from [GitHub releases](https://github.com/majani-plus/scubatalk-app/releases/latest) (also linked from [scubatalk.app/download](https://scubatalk.app/download)). The iPhone version is coming to the App Store. What changed in each build is in [CHANGELOG.md](CHANGELOG.md).
 
 ## How it fits together
 
