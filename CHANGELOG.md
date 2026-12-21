@@ -4,6 +4,13 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+### Fixed
+
+- Pictures attached to a post (the website's "Attachments" list) show under the post text. Tap one to open it full size.
+- YouTube and other embedded videos that were missing from some posts show again.
+- Settings: "Blocked members" opens the list of members you blocked, where you can unblock them, also when you're not logged in.
+- Settings: words in the keyword filter are saved as you type, so they apply even if you leave Settings straight from the field.
+
 ## 1.1.0 (build 16), 2026-12-18
 
 ### New
