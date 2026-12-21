@@ -16,6 +16,8 @@ export const sr = {
   ratings: (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`,
   downloads: (n: number, shown: string) => `${shown} ${n === 1 ? 'download' : 'downloads'}`,
   updated: (when: string) => `Updated ${when}`,
+  awaiting: 'Awaiting approval',
+  awaitingText: 'Awaiting approval. Only you and the moderators can see it until a moderator approves it.',
   by: (name: string) => `By ${name}`,
   download: 'Download',
   loadResourceError: "Couldn't load this resource",

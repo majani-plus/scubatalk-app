@@ -130,7 +130,9 @@ function ResourceCard({ r }: { r: ResourceSummary }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[r.title, r.version, r.tagLine, stats.label].filter(Boolean).join(', ')}
+      accessibilityLabel={[r.title, r.version, r.moderated && sr.awaiting, r.tagLine, stats.label]
+        .filter(Boolean)
+        .join(', ')}
       onPress={() => router.push({ pathname: '/resource/[id]', params: { id: r.id } })}
       style={({ pressed }) => [st.card, pressed && st.pressed]}
     >
@@ -144,6 +146,7 @@ function ResourceCard({ r }: { r: ResourceSummary }) {
             </Text>
           )}
         </Text>
+        {r.moderated && <AwaitingApproval />}
         {!!r.tagLine && (
           <Text variant="subhead" color="ink2">
             {r.tagLine}
@@ -152,6 +155,19 @@ function ResourceCard({ r }: { r: ResourceSummary }) {
         <ResourceStats rating={r.rating} downloads={r.downloads} updated={r.updated} />
       </View>
     </Pressable>
+  );
+}
+
+/** Amber "Awaiting approval" tag: only the author and moderators see the resource until it's approved. */
+function AwaitingApproval() {
+  const st = useStyles();
+  return (
+    <View style={st.awaiting}>
+      <Icon name="time" size={13} color="onWarningContainer" />
+      <Text variant="caption" color="onWarningContainer">
+        {sr.awaiting}
+      </Text>
+    </View>
   );
 }
 
@@ -264,6 +280,16 @@ const useStyles = makeStyles((t) => ({
     ...t.elevation.card,
   },
   pressed: { backgroundColor: t.colors.fill },
+  awaiting: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: t.space.xs,
+    paddingHorizontal: t.space.s,
+    paddingVertical: t.space.xxs,
+    borderRadius: t.radius.chip,
+    backgroundColor: t.colors.warningContainer,
+  },
   body: { flex: 1, gap: t.space.xs },
   stats: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: t.space.m, rowGap: t.space.xxs },
   rating: { flexDirection: 'row', alignItems: 'center', gap: t.space.xs },

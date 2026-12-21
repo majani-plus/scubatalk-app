@@ -9,7 +9,7 @@ import { errorMessage } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { ActionSheet, Button, Chip, EmptyState, IconButton, ScreenHeader, Skeleton, Text } from '@/ui';
+import { ActionSheet, Banner, Button, Chip, EmptyState, IconButton, ScreenHeader, Skeleton, Text } from '@/ui';
 import { cachedResourceWatched, useDownloadResource, useResource, useWatchResource } from './queries';
 import { ResourceReviews } from './Reviews';
 import { ResourceStats, ResourceTile, resourceStats } from './ResourcesScreen';
@@ -86,6 +86,7 @@ export function ResourceScreen() {
                 )}
               </View>
             </View>
+            {r.moderated && <Banner tone="warning" icon="time" text={sr.awaitingText} />}
             {!!r.tagLine && (
               <Text variant="body" color="ink2">
                 {r.tagLine}

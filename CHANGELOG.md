@@ -4,6 +4,17 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+## 1.1.4 (build 21), 2026-12-21
+
+### New
+
+- Resources: ones you've shared that are still waiting for a moderator show "Awaiting approval", in the list and on the resource page.
+
+### Fixed
+
+- Composer: the link button selects the "https://" placeholder, so pasting an address replaces it (before, the cursor landed after the closing bracket).
+- What's New lists the changes since 1.1.0.
+
 ## 1.1.3 (build 20), 2026-12-21
 
 ### New
@@ -15,12 +26,14 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - Android: the back button goes back a screen, and only leaves the app from the home screen. Some phones closed the app instead (Android's predictive back is off now).
 - Feed: last posters' avatars show in All new and the other thread lists, instead of letters.
 - Avatars and list thumbnails stay in memory while you scroll, so they don't flicker back in.
+
 ## 1.1.2 (build 19), 2026-12-21
 
 ### Fixed
 
 - Alerts and Messages: unread rows stand out again. In light mode they were greyer than read ones, so they looked dimmed. Unread rows are now the brightest, and read alerts' text is muted.
 - The reading-progress line around the reply bar sits evenly on its edge (no gap at the sides on Android, no thinner line at the bottom), and it's a soft blue that's a little easier to see.
+
 ## 1.1.1 (build 17), 2026-12-21
 
 ### Fixed
