@@ -4,6 +4,8 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+## 1.1.1 (build 17), 2026-12-21
+
 ### Fixed
 
 - Pictures attached to a post (the website's "Attachments" list) show under the post text. Tap one to open it full size.
