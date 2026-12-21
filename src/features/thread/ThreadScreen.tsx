@@ -1038,6 +1038,9 @@ const VEIL = { out: 70, in: 120 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const RING = 1;
+/** How far inside the island's edge the ring runs, so white shows on both sides of it and the drop shadow
+ * under the island never makes its bottom look thinner (feedback #95). */
+const RING_INSET = 1;
 /** Room around the outline's canvas, so pixel rounding never trims the ring. */
 const RING_ROOM = 2;
 /** The outline's opacity: while scrolling, at rest (it fades there after a scroll), and always under Reduce Motion. */
@@ -1054,7 +1057,7 @@ function ReadingOutline({ progress, strength }: { progress: SharedValue<number>;
   const t = useTheme();
   const sty = useStyles();
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const { d, length } = pillPath(size.w, size.h, RING);
+  const { d, length } = pillPath(size.w - 2 * RING_INSET, size.h - 2 * RING_INSET, RING);
   const dash = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - progress.get()) }));
   const fade = useAnimatedStyle(() => ({ opacity: strength.get() }));
   return (
@@ -1072,7 +1075,7 @@ function ReadingOutline({ progress, strength }: { progress: SharedValue<number>;
         // ring to fit, leaving gaps at the sides of the island. The path is moved over instead, 1:1.
         <Svg width={size.w + 2 * RING_ROOM} height={size.h + 2 * RING_ROOM} style={sty.ringCanvas}>
           <AnimatedPath
-            transform={`translate(${RING_ROOM} ${RING_ROOM})`}
+            transform={`translate(${RING_ROOM + RING_INSET} ${RING_ROOM + RING_INSET})`}
             d={d}
             stroke={t.colors.link}
             strokeWidth={RING}
