@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Component, type ReactNode, useState } from 'react';
 import { Platform, Pressable, Image as RNImage, ScrollView, type TextStyle, View } from 'react-native';
-import type { Block, Inline, Mark } from 'scubatalk-sdk';
+import type { Attachment, Block, Inline, Mark } from 'scubatalk-sdk';
 import { absUrl } from 'scubatalk-sdk';
 import { makeStyles, type Theme, useTheme } from '@/theme';
 import { Icon, SiteImage, Text } from '@/ui';
@@ -272,6 +272,42 @@ function PostImage({ src, alt, width, height }: { src: string; alt?: string; wid
   );
 }
 
+/**
+ * A post's Attachments list (files attached but not placed in the text): pictures at full size, like inline ones,
+ * and other files as rows that open them.
+ */
+export function PostAttachments({ items }: { items: readonly Attachment[] }) {
+  const st = useStyles();
+  if (!items.length) return null;
+  return (
+    <View style={st.blocks}>
+      {items.map((a) =>
+        a.type === 'image' ? (
+          <PostImage key={a.id} src={a.url} alt={a.name} />
+        ) : (
+          <Pressable
+            key={a.id}
+            accessibilityRole="link"
+            accessibilityLabel={a.name || 'Attachment'}
+            onPress={() => openUrl(a.url)}
+            style={st.file}
+          >
+            {a.thumbnailUrl ? (
+              <SiteImage uri={a.thumbnailUrl} style={st.fileThumb} contentFit="cover" />
+            ) : (
+              <Icon name="link" color="ink2" />
+            )}
+            <Text variant="subhead" weight="600" numberOfLines={1} style={st.flex}>
+              {a.name || 'Attachment'}
+            </Text>
+            <Icon name="external" size={16} color="ink3" />
+          </Pressable>
+        ),
+      )}
+    </View>
+  );
+}
+
 function Spoiler({ title, children }: { title?: string; children: ReactNode }) {
   const st = useStyles();
   const [open, setOpen] = useState(false);
@@ -331,6 +367,16 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.navy,
     justifyContent: 'flex-end',
   },
+  file: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space.m,
+    padding: t.space.m,
+    minHeight: t.size.touchMin,
+    borderRadius: t.radius.input,
+    backgroundColor: t.colors.fill,
+  },
+  fileThumb: { width: 40, height: 40, borderRadius: t.radius.input },
   embedImg: { ...({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const) },
   play: {
     flexDirection: 'row',

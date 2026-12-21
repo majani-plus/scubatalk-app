@@ -131,16 +131,20 @@ export function SettingsScreen() {
             title={ss.blocked}
             icon="block"
             trailing={<Value text={String(blocked.ids.length)} />}
-            chevron={loggedIn}
-            onPress={loggedIn ? () => router.push('/account/blocked' as Href) : undefined}
+            chevron
+            // Guests block too (kept on the phone), so the list opens for everyone.
+            onPress={() => router.push('/account/blocked' as Href)}
           />
           <View style={st.field}>
             <TextField
               label={ss.keywords}
               placeholder={ss.keywordsPlaceholder}
               value={keywords}
-              onChangeText={setKeywordText}
-              onEndEditing={() => setKeywords(parseKeywords(keywords))}
+              onChangeText={(text) => {
+                setKeywordText(text);
+                // Saved as you type: leaving Settings straight from the field never fired onEndEditing.
+                setKeywords(parseKeywords(text));
+              }}
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="done"

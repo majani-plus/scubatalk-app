@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Keyframe, ReduceMotion } from 'react-native-reanimated';
 import { parseContent, type Post } from 'scubatalk-sdk';
 import { toPlainText } from 'scubatalk-sdk';
-import { PostContent, PostErrorBoundary } from '@/features/content/PostContent';
+import { PostAttachments, PostContent, PostErrorBoundary } from '@/features/content/PostContent';
 import { useContentFilters } from '@/features/safety/filters';
 import { ago } from '@/lib/format';
 import { guardWrite, useSession } from '@/sdk/session';
@@ -194,6 +194,7 @@ export const PostCard = memo(function PostCard({
           }
         >
           <PostContent blocks={blocks} onQuotePress={onQuotePress} />
+          <PostAttachments items={post.attachments ?? []} />
         </PostErrorBoundary>
       )}
       {!short && (
