@@ -158,6 +158,7 @@ export function SettingsScreen() {
         <Label text={ss.about} />
         <ListGroup>
           <Row title={ss.version} trailing={<Value text={versionLabel()} />} />
+          <Row title={ss.whatsNew} icon="list" chevron onPress={() => router.push('/whats-new' as Href)} />
           <Row
             title={ss.suggestIdea}
             subtitle={ss.feedbackBoard}

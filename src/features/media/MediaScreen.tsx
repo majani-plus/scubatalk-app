@@ -144,6 +144,7 @@ function Tile({ item, size, col }: { item: MediaSummary; size: number; col: numb
           source={item.thumbnailUrl}
           style={StyleSheet.absoluteFill}
           recyclingKey={item.thumbnailUrl}
+          cachePolicy="memory-disk"
           transition={120}
         />
       )}

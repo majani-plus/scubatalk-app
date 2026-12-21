@@ -196,7 +196,13 @@ function MediaCard({ item }: { item: MediaSummary }) {
       style={({ pressed }) => [st.card, st.mediaCard, pressed && st.pressed]}
     >
       {item.thumbnailUrl ? (
-        <Image source={item.thumbnailUrl} style={st.thumb} recyclingKey={item.thumbnailUrl} accessible={false} />
+        <Image
+          source={item.thumbnailUrl}
+          style={st.thumb}
+          recyclingKey={item.thumbnailUrl}
+          cachePolicy="memory-disk"
+          accessible={false}
+        />
       ) : (
         <View style={st.thumb} />
       )}

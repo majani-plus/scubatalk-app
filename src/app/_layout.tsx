@@ -1,7 +1,7 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
-import { router, Stack } from 'expo-router';
+import { type Href, router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -10,6 +10,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ONBOARDED } from '@/features/account/OnboardingScreen';
 import { DEMO } from '@/features/demo/flag';
+import { checkWhatsNew } from '@/features/whatsnew/whatsNew';
 import { pushAvailable, pushUrl, syncPushToken } from '@/features/push/push';
 import { KillSwitchGate } from '@/features/states/KillSwitchGate';
 import { OfflineBanner } from '@/features/states/OfflineBanner';
@@ -34,6 +35,7 @@ const SHEET_ROUTES = [
   'resource-review',
   'resource-update',
   'web',
+  'whats-new',
 ];
 /** The sheet slides itself in and out; the route only fades (its own `router.back()` pops). */
 const sheetRoute = {
@@ -49,8 +51,13 @@ export default function RootLayout() {
   usePushRouting();
   useEffect(() => {
     // First launch shows onboarding once; returning members (or a remembered session) skip it.
-    if (!storage.getBoolean(ONBOARDED) && !storage.getString('session.lastUser') && !hasDevRun() && !DEMO)
+    if (DEMO || hasDevRun()) return;
+    // What's New after an update; also records a fresh install's version, so it never shows there.
+    const whatsNew = checkWhatsNew();
+    if (!storage.getBoolean(ONBOARDED) && !storage.getString('session.lastUser'))
       setTimeout(() => router.push('/onboarding'), 0);
+    // A moment after launch, once the first screen is up, so it doesn't race the tabs or a push tap.
+    else if (whatsNew) setTimeout(() => router.push('/whats-new' as Href), 800);
   }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
