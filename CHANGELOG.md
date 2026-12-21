@@ -4,7 +4,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
-## 1.1.2 (build 18), 2026-12-21
+## 1.1.2 (build 19), 2026-12-21
 
 ### Fixed
 
