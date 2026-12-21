@@ -4,6 +4,17 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+## 1.1.3 (build 20), 2026-12-21
+
+### New
+
+- What's New: after an update, a short sheet lists what changed, with links to the feedback posts behind each change. It never shows on a fresh install, and Settings > About > What's new opens it again.
+
+### Fixed
+
+- Android: the back button goes back a screen, and only leaves the app from the home screen. Some phones closed the app instead (Android's predictive back is off now).
+- Feed: last posters' avatars show in All new and the other thread lists, instead of letters.
+- Avatars and list thumbnails stay in memory while you scroll, so they don't flicker back in.
 ## 1.1.2 (build 19), 2026-12-21
 
 ### Fixed

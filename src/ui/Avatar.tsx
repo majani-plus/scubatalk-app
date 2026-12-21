@@ -20,7 +20,13 @@ export function Avatar({ name, url, size, online }: Props) {
   return (
     <View style={{ width: d, height: d }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {url ? (
-        <Image source={url} style={{ width: d, height: d, borderRadius: d / 2 }} recyclingKey={url} transition={120} />
+        <Image
+          source={url}
+          style={{ width: d, height: d, borderRadius: d / 2 }}
+          recyclingKey={url}
+          transition={120}
+          cachePolicy="memory-disk"
+        />
       ) : (
         <View style={[styles.letter, { width: d, height: d, borderRadius: d / 2, backgroundColor: bg }]}>
           <Text

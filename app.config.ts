@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // Build numbers live on EAS (appVersionSource: remote) and increase on every store build.
-const version = '1.1.2';
+const version = '1.1.3';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -70,7 +70,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundImage: './assets/icon/android-adaptive-background.png',
       monochromeImage: './assets/icon/android-monochrome.png',
     },
-    predictiveBackGestureEnabled: true,
+    // Off (Expo's default): with Android's predictive back on, some phones' system builds took the back button
+    // themselves and left the app instead of going back a screen (feedback #107).
+    predictiveBackGestureEnabled: false,
     userInterfaceStyle: 'automatic',
   },
   plugins: [

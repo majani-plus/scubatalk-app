@@ -163,7 +163,7 @@ export function ResourceTile({ title, iconUrl, size = 52 }: { title: string; ico
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {iconUrl ? (
-        <Image source={iconUrl} style={box} recyclingKey={iconUrl} transition={120} />
+        <Image source={iconUrl} style={box} recyclingKey={iconUrl} transition={120} cachePolicy="memory-disk" />
       ) : (
         <View style={[box, { backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }]}>
           <Text

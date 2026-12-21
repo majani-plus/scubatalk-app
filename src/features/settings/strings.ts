@@ -94,6 +94,7 @@ export const ss = {
   keywordsPlaceholder: 'spoiler, politics',
   keywordsHelp: 'Separate words with commas. Posts containing them are hidden.',
   about: 'About',
+  whatsNew: 'What’s new',
   version: 'Version',
   suggestIdea: 'Suggest an idea',
   reportProblem: 'Report a problem',
