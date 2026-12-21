@@ -4,6 +4,12 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+## 1.1.2 (build 18), 2026-12-21
+
+### Fixed
+
+- Alerts and Messages: unread rows stand out again. In light mode they were greyer than read ones, so they looked dimmed. Unread rows are now the brightest, and read alerts' text is muted.
+- The reading-progress line around the reply bar sits evenly on its edge (no gap at the sides on Android, no thinner line at the bottom), and it's a soft blue that's a little easier to see.
 ## 1.1.1 (build 17), 2026-12-21
 
 ### Fixed

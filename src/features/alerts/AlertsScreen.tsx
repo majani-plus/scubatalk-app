@@ -195,6 +195,7 @@ function AlertRow({ alert, first, last }: { alert: Alert; first: boolean; last: 
   const st = useStyles();
   const toggle = useToggleAlertRead();
   const toggleLabel = alert.unread ? s.markRead : s.markUnread;
+  const tone = alert.unread ? 'ink' : 'ink2';
   const kind = alertKind(alert.text);
   const parts = alertParts(alert.text, alert.user?.name);
   const badge = badges[kind];
@@ -233,15 +234,16 @@ function AlertRow({ alert, first, last }: { alert: Alert; first: boolean; last: 
         </View>
       </View>
       <View style={st.body}>
-        <Text variant="subhead">
+        {/* Read alerts' text steps back, so unread ones stand out (feedback #102). */}
+        <Text variant="subhead" color={tone}>
           {!!parts.actor && (
-            <Text variant="subhead" weight="700">
+            <Text variant="subhead" weight="700" color={tone}>
               {parts.actor}
             </Text>
           )}
           {parts.middle}
           {!!parts.target && (
-            <Text variant="subhead" weight="700">
+            <Text variant="subhead" weight="700" color={tone}>
               {parts.target}
             </Text>
           )}

@@ -37,7 +37,8 @@ export const palette = {
     onActionTint: '#8E2F28',
     badge: '#C2453C',
     onBadge: '#FFFFFF',
-    unreadRow: '#EDF1F7',
+    // Unread rows are the brightest on the page; read rows' text is muted (feedback #102).
+    unreadRow: '#FFFFFF',
     success: '#1FA463',
     successContainer: '#DDF5EC',
     onSuccessContainer: '#0B5E46',

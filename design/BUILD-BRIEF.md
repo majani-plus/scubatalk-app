@@ -146,7 +146,7 @@ The file names refer to `screens/png/`. Content in the mockups (usernames, threa
 9. **`09-alerts`**
    - "Mark all read", then the Messages card, then alerts grouped by day.
    - Each alert shows the actor's avatar with a small type badge (quote, mention, reaction, reply, follow), the sentence with the target in bold, and the time.
-   - Unread rows have a `unreadRow` background and a red dot.
+   - Unread rows have a `unreadRow` background (the brightest on the page) and a red dot; read rows' text is muted (`ink2`).
 10. **`10-profile`**
    - Navy banner, a large avatar and "Edit profile".
    - Name, user title, location and join date, then three stat tiles.

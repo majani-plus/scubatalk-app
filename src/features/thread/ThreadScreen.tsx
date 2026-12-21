@@ -1041,10 +1041,10 @@ const RING = 1;
 /** Room around the outline's canvas, so pixel rounding never trims the ring. */
 const RING_ROOM = 2;
 /** The outline's opacity: while scrolling, at rest (it fades there after a scroll), and always under Reduce Motion. */
-const OUTLINE = { on: 0.35, rest: 0.12, still: 0.2 };
+const OUTLINE = { on: 0.7, rest: 0.4, still: 0.5 };
 
 /**
- * Reading progress traced around the reply island's outline: a muted hairline (a hint, not an outline) that starts at the top centre
+ * Reading progress traced around the reply island's outline: a soft blue hairline (a hint, not an outline) that starts at the top centre
  * and runs clockwise as you read (no track: the island's edge is the track). It's clear while you
  * scroll and fades to faint when you stop (`strength`), so near the end of a long thread it doesn't
  * read as a heavy ring. The dash offset is an animated prop on the UI thread, continuous with the scroll
@@ -1068,15 +1068,13 @@ function ReadingOutline({ progress, strength }: { progress: SharedValue<number>;
       {length > 0 && (
         // The canvas reaches RING_ROOM past the bar on every side: a canvas exactly the bar's size lost its
         // bottom pixel row to rounding on Android, which cut off the ring's bottom edge (feedback #95).
-        <Svg
-          width={size.w + 2 * RING_ROOM}
-          height={size.h + 2 * RING_ROOM}
-          viewBox={`${-RING_ROOM} ${-RING_ROOM} ${size.w + 2 * RING_ROOM} ${size.h + 2 * RING_ROOM}`}
-          style={sty.ringCanvas}
-        >
+        // No viewBox: with one, Android rounds width and height differently and "meet" scaling shrinks the
+        // ring to fit, leaving gaps at the sides of the island. The path is moved over instead, 1:1.
+        <Svg width={size.w + 2 * RING_ROOM} height={size.h + 2 * RING_ROOM} style={sty.ringCanvas}>
           <AnimatedPath
+            transform={`translate(${RING_ROOM} ${RING_ROOM})`}
             d={d}
-            stroke={t.colors.ink3}
+            stroke={t.colors.link}
             strokeWidth={RING}
             fill="none"
             strokeDasharray={[length, length]}
