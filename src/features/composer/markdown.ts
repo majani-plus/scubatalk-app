@@ -25,13 +25,16 @@ export function prefixLines(text: string, sel: Sel, prefix: string): Edit {
   return { text: out, selection: { start: end, end } };
 }
 
-/** Markdown link around the selection: [text](url). */
+/**
+ * Markdown link around the selection: [text](url), with the `url` placeholder selected so a pasted address
+ * replaces it (a cursor after "https://" would make pasting "https://…" read "https://https://…").
+ */
 export function link(text: string, sel: Sel, url: string): Edit {
   const label = text.slice(sel.start, sel.end) || url;
   const md = `[${label}](${url})`;
   const out = text.slice(0, sel.start) + md + text.slice(sel.end);
-  const end = sel.start + md.length;
-  return { text: out, selection: { start: end, end } };
+  const start = sel.start + label.length + 3;
+  return { text: out, selection: { start, end: start + url.length } };
 }
 
 /** Insert at the cursor (mentions). */

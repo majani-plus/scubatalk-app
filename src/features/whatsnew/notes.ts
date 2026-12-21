@@ -12,20 +12,8 @@ export const feedbackPostUrl = (id: number) => `${FEEDBACK_URL}/p/${id}`;
  * telling replaces this; one with nothing to tell leaves it, and then updates to it show no sheet.
  */
 export const WHATS_NEW: { version: string; items: WhatsNewItem[] } = {
-  version: '1.1.3',
+  version: '1.1.4',
   items: [
-    {
-      icon: 'new',
-      title: 'New replies appear by themselves',
-      text: "On a thread's last page, new posts show up without refreshing.",
-      posts: [92],
-    },
-    {
-      icon: 'forums',
-      title: 'Similar threads',
-      text: 'The end of a thread suggests related discussions.',
-      posts: [98],
-    },
     {
       icon: 'photo',
       title: 'Pictures and videos',
@@ -51,10 +39,20 @@ export const WHATS_NEW: { version: string; items: WhatsNewItem[] } = {
       posts: [103],
     },
     {
+      icon: 'link',
+      title: 'Easier links',
+      text: 'The link button selects the web address, so you can paste yours straight in.',
+    },
+    {
+      icon: 'time',
+      title: 'Resources awaiting approval',
+      text: 'Resources you’ve shared show “Awaiting approval” until a moderator approves them.',
+    },
+    {
       icon: 'check',
       title: 'Smaller fixes',
-      text: 'Edits show right away and keep their quotes, and fewer timeouts on Android.',
-      posts: [93, 94, 100],
+      text: 'The reading line around the reply bar is even all the way round.',
+      posts: [95],
     },
   ],
 };

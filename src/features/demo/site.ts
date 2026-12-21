@@ -420,6 +420,64 @@ const field = (body: unknown, name: string): string => {
   return String((typeof f?.get === 'function' ? f.get(name) : f?._parts?.find(([k]) => k === name)?.[1]) ?? '');
 };
 
+// ---------------------------------------------------------------- resources
+
+/** Two made-up resources: one of yours still awaiting a moderator, and an approved one. */
+const RESOURCES = [
+  {
+    id: 601,
+    title: 'Monterey shore dive log template',
+    version: '2.0',
+    who: 'me' as Who,
+    tag: 'A printable log page with tides, swell and kelp notes.',
+    moderated: true,
+    ago: 25,
+  },
+  {
+    id: 602,
+    title: 'Nitrox MOD and END cheat sheet',
+    version: '1.3',
+    who: 'nell' as Who,
+    tag: 'One page of MOD and END numbers for common mixes.',
+    moderated: false,
+    ago: 60 * 24 * 9,
+  },
+];
+const resourceUrl = (r: (typeof RESOURCES)[number]) => `${BASE}/resources/${slug(r.title)}.${r.id}/`;
+const resourceList = () =>
+  page({
+    title: 'Resources',
+    body: RESOURCES.map(
+      (
+        r,
+      ) => `<div class="structItem structItem--resource ${r.moderated ? ' is-moderated' : ''} js-resourceListItem-${r.id}">
+<div class="structItem-cell structItem-cell--main"><div class="structItem-title"><a href="${resourceUrl(r)}" data-tp-primary="on">${esc(r.title)}</a> <span class="u-muted">${r.version}</span></div>
+<div class="structItem-minor"><ul class="structItem-parts"><li>${user(r.who)}</li><li class="structItem-startDate">${time(r.ago)}</li></ul></div>
+<div class="structItem-resourceTagLine">${esc(r.tag)}</div></div>
+<div class="structItem-cell structItem-cell--resourceMeta">${
+        r.moderated
+          ? '<ul class="structItem-statuses"><li><i class="structItem-status structItem-status--moderated" aria-hidden="true" title="Awaiting approval"></i></li></ul>'
+          : ''
+      }${pairs('Downloads', r.moderated ? '0' : '214')}${pairs('Updated', time(r.ago))}</div></div>`,
+    ).join(''),
+  });
+function resourcePage(id: number) {
+  const r = RESOURCES.find((x) => x.id === id);
+  if (!r) return reply.notFound('resource');
+  return html(
+    page({
+      canonical: resourceUrl(r),
+      head: `<h1 class="p-title-value">${esc(r.title)} <span class="u-muted">${r.version}</span></h1><div class="p-description"><span class="resourceTagLine">${esc(r.tag)}</span></div>`,
+      body: `${
+        r.moderated
+          ? '<dl class="blockStatus"><dt>Status</dt><dd class="blockStatus-message blockStatus-message--moderated">Awaiting approval before being displayed publicly.</dd></dl>'
+          : ''
+      }<div class="p-body-sidebar">${pairs('Author', user(r.who))}${pairs('Downloads', r.moderated ? '0' : '214')}${pairs('First release', time(r.ago))}${pairs('Last update', time(r.ago))}</div>
+<article class="resourceBody-main"><div class="bbWrapper">${esc(r.tag)}</div></article>`,
+    }),
+  );
+}
+
 /**
  * The demo site. `art`: where the app can load the trip report's drawing and the reaction icons from. `onMiss` hears requests
  * with no route (they get an empty page or `{status: ok}`, so a screen shows empty, not an error).
@@ -481,6 +539,12 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
       'GET',
       /^\/search\/member\?user_id=(\d+)/,
       (r) => html(searchResults('', n(new URL(r.url).searchParams.get('user_id') ?? '0'))),
+    ],
+    ['GET', /^\/resources\/(\?.*)?$/, () => html(resourceList())],
+    [
+      'GET',
+      /^\/resources\/(?:[^/]*\.)?(\d+)\/$/,
+      (r) => resourcePage(n(r.url.match(/\/resources\/(?:[^/]*\.)?(\d+)\//)![1])),
     ],
     ['GET', /^\/members\/(\d+)\/about/, (r) => about(n(r.url.match(/\/members\/(\d+)\//)![1]))],
     ['GET', /^\/members\/(\d+)\/$/, (r) => memberPage(n(r.url.match(/\/members\/(\d+)\//)![1]))],
