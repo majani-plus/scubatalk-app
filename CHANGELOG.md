@@ -4,6 +4,8 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+## 1.2.0 (build 22), 2026-12-22
+
 ### New
 
 - Feed: "Mark all read" on the Unread tab marks every forum and thread read on ScubaBoard, after you confirm.
@@ -25,7 +27,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - ScubaBoard pages opened in the app, and on iPhone every connection, now try IPv4 first too, for networks where ScubaBoard's IPv6 address hangs (some mobile carriers). Settings › Advanced can turn this off.
 - Resources: a file hosted on ScubaBoard downloads in the app and opens in the share sheet, instead of a browser that might not connect.
 - Media: "Open on ScubaBoard" opens the page in the app.
-- Search: searching by member alone works from the Search button and from "Show results" in the filters, and an unknown username says so.
+- Search: searching by member alone works from the Search button and from "Show results" in the filters, and an unknown username says so. Errors name the member instead of showing empty quotes.
 - Showing a post you hid now unhides it for good, and hiding a blocked member's post you'd shown collapses it again (feedback #108).
 - Rows and cards no longer flash their pressed look while you scroll a list.
 - The Feed and Settings tabs slide their highlight to the tab you pick.
