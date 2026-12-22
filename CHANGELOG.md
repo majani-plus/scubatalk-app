@@ -16,6 +16,13 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - Rows and cards no longer flash their pressed look while you scroll a list.
 - The Feed and Settings tabs slide their highlight to the tab you pick.
 
+### Changed
+
+- Me: tap your name to open your profile. New sections: Your activity (posts, bookmarks, followers, following, your media and resources), Browse, Account, Settings, Help (suggest an idea, report a problem, contact us, rate ScubaTalk) and About.
+- Account settings and sign out moved to Me > Account; version, What's New and the legal pages moved to Me > About.
+- Settings: new Advanced section with "Prefer IPv4 for ScubaBoard", a connection test and crash reports.
+- Profile: no Settings button on your own profile (Settings is on the Me tab).
+
 ## 1.1.4 (build 21), 2026-12-21
 
 ### New

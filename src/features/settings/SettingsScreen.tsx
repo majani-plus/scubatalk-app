@@ -1,56 +1,23 @@
-import * as Application from 'expo-application';
-import Constants from 'expo-constants';
-import * as Device from 'expo-device';
 import { type Href, router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Alert, Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { PushRow } from '@/features/push/PushRow';
 import { useMMKVBoolean, useMMKVString } from 'react-native-mmkv';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { openTerms, signOut } from '@/features/account/auth';
 import { useBlockedMembers } from '@/features/profile/queries';
 import { setKeywords } from '@/features/safety/filters';
+import { useLinkHandling } from '@/lib/links';
+import { usePreferIpv4 } from '@/lib/network';
 import { useSession } from '@/sdk/session';
+import { CRASH_REPORTS } from '@/services/sentry';
 import { keys, storage } from '@/services/storage';
-import { s } from '@/strings';
 import { type AppearancePref, makeStyles, setAppearance, useTheme } from '@/theme';
-import { Button, type IconName, ListGroup, Row, ScreenHeader, SegmentedTabs, Text, TextField } from '@/ui';
+import { ListGroup, Row, ScreenHeader, SegmentedTabs, Text, TextField } from '@/ui';
 import { formatKeywords, KEYWORDS_KEY, parseKeywords } from './keywords';
-import { Label, SwitchRow } from './account/AccountForm';
+import { Label, SwitchRow, Value } from './account/AccountForm';
 import { ss } from './strings';
 
-const CRASH_REPORTS = 'settings.crashReports';
 const TEXT_SCALES = [0.9, 1, 1.15, 1.3] as const;
-const PRIVACY_URL = 'https://scubatalk.app/privacy';
-const FEEDBACK_URL = 'https://feedback.scubatalk.app';
-
-const accountPages: { title: string; icon: IconName; href: Href }[] = [
-  { title: ss.profile, icon: 'me', href: '/account/profile' as Href },
-  { title: ss.signature, icon: 'edit', href: '/account/signature' as Href },
-  { title: ss.privacy, icon: 'lock', href: '/account/privacy' as Href },
-  { title: ss.preferences, icon: 'settings', href: '/account/preferences' as Href },
-  { title: ss.security, icon: 'lock', href: '/account/security' as Href },
-  { title: ss.twoStep, icon: 'key', href: '/account/two-step' as Href },
-];
-
-/** "1.0.0 (9)": the store version and the build number (same on iOS and Android). */
-const versionLabel = () => {
-  const v = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '';
-  return Application.nativeBuildVersion ? `${v} (${Application.nativeBuildVersion})` : v;
-};
-
-/** Pre-fills the bug form's device field (editable there, seen only by the team). */
-const bugReportUrl = () => {
-  const device = [
-    `ScubaTalk ${versionLabel()}`,
-    `${Device.osName ?? ''} ${Device.osVersion ?? ''}`.trim(),
-    Device.modelName,
-  ]
-    .filter(Boolean)
-    .join(', ');
-  return `${FEEDBACK_URL}/new?type=issue&device=${encodeURIComponent(device)}`;
-};
 
 export function SettingsScreen() {
   const t = useTheme();
@@ -61,21 +28,8 @@ export function SettingsScreen() {
   const [crash, setCrash] = useMMKVBoolean(CRASH_REPORTS, storage);
   const blocked = useBlockedMembers(loggedIn);
   const [keywords, setKeywordText] = useState(() => formatKeywords(storage.getString(KEYWORDS_KEY)));
-  const [signingOut, setSigningOut] = useState(false);
-
-  const confirmSignOut = () =>
-    Alert.alert(ss.signOutConfirm, ss.signOutText, [
-      { text: ss.cancel, style: 'cancel' },
-      {
-        text: ss.signOut,
-        style: 'destructive',
-        onPress: async () => {
-          setSigningOut(true);
-          await signOut();
-          router.back();
-        },
-      },
-    ]);
+  const links = useLinkHandling();
+  const [ipv4, setIpv4] = usePreferIpv4();
 
   return (
     <View style={st.screen}>
@@ -87,17 +41,6 @@ export function SettingsScreen() {
         <Text variant="largeTitle" accessibilityRole="header">
           {ss.title}
         </Text>
-
-        {loggedIn && (
-          <>
-            <Label text={ss.account} />
-            <ListGroup>
-              {accountPages.map((p) => (
-                <Row key={p.title} title={p.title} icon={p.icon} chevron onPress={() => router.push(p.href)} />
-              ))}
-            </ListGroup>
-          </>
-        )}
 
         <Label text={ss.app} />
         <ListGroup>
@@ -121,8 +64,16 @@ export function SettingsScreen() {
               onChange={(v) => storage.set(keys.textScale, Number(v))}
             />
           </View>
-          <SwitchRow title={ss.crashReports} subtitle={ss.crashReportsNote} value={crash ?? true} onChange={setCrash} />
           <PushRow />
+          {links.supported && (
+            <SwitchRow
+              title={ss.openLinks}
+              subtitle={ss.openLinksNote}
+              value={links.enabled ?? false}
+              // Android decides: the switch opens its "Open by default" screen.
+              onChange={links.openSettings}
+            />
+          )}
         </ListGroup>
 
         <Label text={ss.content} />
@@ -155,58 +106,17 @@ export function SettingsScreen() {
           </View>
         </ListGroup>
 
-        <Label text={ss.about} />
+        <Label text={ss.advanced} />
         <ListGroup>
-          <Row title={ss.version} trailing={<Value text={versionLabel()} />} />
-          <Row title={ss.whatsNew} icon="list" chevron onPress={() => router.push('/whats-new' as Href)} />
-          <Row
-            title={ss.suggestIdea}
-            subtitle={ss.feedbackBoard}
-            icon="new"
-            chevron
-            onPress={() => WebBrowser.openBrowserAsync(`${FEEDBACK_URL}/new?type=idea`)}
-          />
-          <Row
-            title={ss.reportProblem}
-            icon="error"
-            chevron
-            onPress={() => WebBrowser.openBrowserAsync(bugReportUrl())}
-          />
-          <Row
-            title={ss.contact}
-            subtitle={ss.email}
-            icon="messages"
-            chevron
-            onPress={() => Linking.openURL(`mailto:${ss.email}`).catch(() => {})}
-          />
-          <Row title={ss.privacyPolicy} icon="lock" chevron onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} />
-          <Row title={ss.terms} icon="report" chevron onPress={() => openTerms()} />
-          <Row title={ss.openSource} subtitle={ss.licence} icon="star" />
+          <SwitchRow title={ss.crashReports} subtitle={ss.crashReportsNote} value={crash ?? true} onChange={setCrash} />
+          <SwitchRow title={ss.preferIpv4} value={ipv4} onChange={setIpv4} />
+          <Row title={ss.connectionTest} chevron onPress={() => router.push('/connection-test' as Href)} />
         </ListGroup>
         <Text variant="footnote" color="ink2" style={st.note}>
-          {s.unofficial}
+          {ss.preferIpv4Note}
         </Text>
-
-        {loggedIn && (
-          <Button
-            variant="tonal"
-            icon="signOut"
-            title={ss.signOut}
-            loading={signingOut}
-            onPress={confirmSignOut}
-            style={{ marginTop: t.space.l }}
-          />
-        )}
       </ScrollView>
     </View>
-  );
-}
-
-function Value({ text }: { text: string }) {
-  return (
-    <Text variant="subhead" color="ink2">
-      {text}
-    </Text>
   );
 }
 
