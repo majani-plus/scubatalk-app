@@ -2,24 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { FloatingTabBar } from '../FloatingTabBar';
 
-// Minimal Reanimated stand-in: its own mock boots the native module, which Jest doesn't have.
-jest.mock('react-native-reanimated', () => {
-  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const chain: object = new Proxy({}, { get: () => () => chain });
-  return {
-    __esModule: true,
-    default: { View, createAnimatedComponent: (c: unknown) => c },
-    Easing: { bezier: () => () => 0 },
-    FadeIn: chain,
-    FadeOut: chain,
-    ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
-    useReducedMotion: () => false,
-    useSharedValue: (v: unknown) => ({ get: () => v, set: () => {} }),
-    useAnimatedStyle: (f: () => object) => f(),
-    withTiming: (v: unknown) => v,
-    withSequence: (...v: unknown[]) => v.at(-1),
-  };
-});
+jest.mock('react-native-reanimated', () => jest.requireActual('../../../test/reanimated-mock'));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
