@@ -1,4 +1,5 @@
 import { useMMKVBoolean } from 'react-native-mmkv';
+import { ScubaTalkNetwork } from '../../modules/network';
 import { storage } from '@/services/storage';
 
 /**
@@ -6,6 +7,11 @@ import { storage } from '@/services/storage';
  * data) never fall back to IPv4. While on, every connection to scubaboard.com tries IPv4 first: the SDK's
  * requests, images, and the in-app web view. Set this to false once ScubaBoard's IPv6 works again; the
  * Advanced setting below overrides it per device.
+ *
+ * Native side: modules/network. Android: OkHttp tries IPv4 first, and the web view goes through a local
+ * proxy that does. iOS 17+: everything to scubaboard.com goes through that proxy. Off: the system's order.
+ * To drop the workaround for good, set this to false, then later delete modules/network and this file's
+ * native calls (docs/internal/research/stack.md, "IPv4 first").
  */
 export const PREFER_IPV4_DEFAULT = true;
 export const PREFER_IPV4 = 'network.preferIpv4';
@@ -26,16 +32,19 @@ export function usePreferIpv4(): [boolean, (on: boolean) => void] {
 
 /** Hands the stored preference to the native network layer. Called at app start and on every change. */
 export function applyNetworkPrefs() {
-  // Native side: modules/network (filled in for 1.2.0).
+  ScubaTalkNetwork?.setPreferIpv4(preferIpv4());
 }
 
 /** One address family's attempt in the connection test. */
 export type ConnectionAttempt = {
   family: 'IPv4' | 'IPv6';
   address: string;
-  /** TCP connected, then TLS handshake completed. */
+  /** TCP connected, then TLS handshake completed (on a separate connection, with SNI scubaboard.com). */
   tcp: boolean;
   tls: boolean;
+  /** Time to the TCP connection. */
+  tcpMs?: number;
+  /** The attempt's total time: to the end of the TLS handshake, or to the failure. */
   ms: number;
   error?: string;
 };
@@ -43,5 +52,24 @@ export type ConnectionReport = { host: string; preferIpv4: boolean; attempts: Co
 
 /** Settings › Advanced › Connection test: tries each of ScubaBoard's addresses separately. */
 export async function runConnectionTest(): Promise<ConnectionReport> {
-  return { host: 'scubaboard.com', preferIpv4: preferIpv4(), attempts: [], at: new Date().toISOString() };
+  const host = 'scubaboard.com';
+  const attempts = (await ScubaTalkNetwork?.connectionTest(host)) ?? [];
+  return { host, preferIpv4: preferIpv4(), attempts, at: new Date().toISOString() };
+}
+
+const step = (ok: boolean, ms?: number) => `${ok ? 'ok' : 'failed'}${ms === undefined ? '' : ` ${ms} ms`}`;
+
+/** The report as plain text, for "Copy result". */
+export function formatConnectionReport(r: ConnectionReport, about = ''): string {
+  return [
+    `ScubaTalk connection test, ${r.at}${about ? ` (${about})` : ''}`,
+    `${r.host}, Prefer IPv4 ${r.preferIpv4 ? 'on' : 'off'}`,
+    ...(r.attempts.length ? r.attempts : [undefined]).map((a) =>
+      a
+        ? `${a.family} ${a.address}: TCP ${step(a.tcp, a.tcp ? a.tcpMs : a.ms)}` +
+          (a.tcp ? `, TLS ${step(a.tls, a.ms)}` : '') +
+          (a.error ? ` (${a.error})` : '')
+        : 'No addresses found',
+    ),
+  ].join('\n');
 }
