@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useMMKVBoolean } from 'react-native-mmkv';
 import { ScubaTalkNetwork } from '../../modules/network';
 import { storage } from '@/services/storage';
@@ -72,4 +73,21 @@ export function formatConnectionReport(r: ConnectionReport, about = ''): string 
         : 'No addresses found',
     ),
   ].join('\n');
+}
+
+let webViewReady: Promise<void> | undefined;
+
+/**
+ * True once web views go through the IPv4-first proxy (Android sets it up the first time a web view opens,
+ * so launch doesn't pay for loading the WebView provider). Render the WebView only after this.
+ */
+export function useWebViewReady() {
+  const prepare = ScubaTalkNetwork?.prepareWebView;
+  const [ready, setReady] = useState(!prepare);
+  useEffect(() => {
+    if (ready || !prepare) return;
+    webViewReady ??= prepare().catch(() => {});
+    void webViewReady.then(() => setReady(true));
+  }, [ready, prepare]);
+  return ready;
 }

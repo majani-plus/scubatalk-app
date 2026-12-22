@@ -2,12 +2,6 @@ package app.scubatalk.network
 
 import android.app.Application
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
-import androidx.webkit.ProxyConfig
-import androidx.webkit.ProxyController
-import androidx.webkit.WebViewFeature
 import com.facebook.react.modules.network.OkHttpClientProvider
 import expo.modules.core.interfaces.ApplicationLifecycleListener
 import expo.modules.core.interfaces.Package
@@ -29,6 +23,8 @@ import okhttp3.Dns
  *   cache, shared by all clients instead of opened once per client.
  * - The web view (the `/web` sheet): Chromium does its own DNS, so it goes through [ConnectProxy] on
  *   127.0.0.1, for scubaboard.com and its subdomains only (reverse bypass), when the WebView supports it.
+ *   Set up by [WebProxy] when the sheet first opens, not at launch: it loads the WebView provider on the
+ *   main thread.
  *
  * Custom Tabs (the system browser) can't be covered; the app opens ScubaBoard pages in the web view instead.
  * To remove the workaround: delete modules/network (and the calls in src/lib/network.ts).
@@ -46,29 +42,10 @@ class NetworkPackage : Package {
               .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
               .build()
           }
-          val port = runCatching { ConnectProxy.start() }.getOrNull() ?: return
-          // After onCreate (loading the WebView provider is slow) but before any web view exists.
-          Handler(Looper.getMainLooper()).post { proxyWebView(port) }
+          WebProxy.port = runCatching { ConnectProxy.start() }.getOrNull()
         }
       },
     )
-
-  private fun proxyWebView(port: Int) {
-    if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE) ||
-      !WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE_REVERSE_BYPASS)
-    ) {
-      return
-    }
-    val config = ProxyConfig.Builder()
-      .addProxyRule("127.0.0.1:$port")
-      .addBypassRule("scubaboard.com")
-      .addBypassRule("*.scubaboard.com")
-      .setReverseBypassEnabled(true) // the "bypass" list is the only hosts that use the proxy
-      .build()
-    ProxyController.getInstance().setProxyOverride(config, { it.run() }) {
-      Log.i("ScubaTalkNetwork", "web view proxy on 127.0.0.1:$port")
-    }
-  }
 
   private object Ipv4FirstDns : Dns {
     override fun lookup(hostname: String) = ordered(Dns.SYSTEM.lookup(hostname))

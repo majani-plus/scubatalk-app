@@ -14,4 +14,6 @@ type RawAttempt = {
 export const ScubaTalkNetwork = requireOptionalNativeModule<{
   setPreferIpv4(on: boolean): void;
   connectionTest(host: string): Promise<RawAttempt[]>;
+  /** Android: routes web views through the proxy; resolves once it's in effect. */
+  prepareWebView?(): Promise<void>;
 }>('ScubaTalkNetwork');
