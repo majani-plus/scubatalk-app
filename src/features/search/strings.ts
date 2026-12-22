@@ -9,6 +9,8 @@ export const ss = {
   byMember: 'By member',
   postedBy: 'Posted by',
   postedByPlaceholder: 'Username',
+  /** The on-screen Search button. */
+  search: 'Search',
   within: (title: string) => (title ? `In: ${title}` : 'In this forum'),
   filters: 'Filters',
   filtersOn: (n: number) => `Filters · ${n}`,
@@ -22,7 +24,7 @@ export const ss = {
   results: (n: number, more: boolean) => `${n}${more ? '+' : ''} ${n === 1 && !more ? 'result' : 'results'}`,
   moreResults: 'More results',
   start: 'Search the forums',
-  startText: 'Type keywords and press Search.',
+  startText: 'Type keywords, or choose By member and enter a username, then tap Search.',
   none: 'No results',
   noneText: 'Try different or fewer keywords.',
   noneInScope: 'No results of this kind on the pages loaded so far.',
