@@ -11,7 +11,18 @@ import { sr } from '@/features/resources/strings';
 import { ss } from '@/features/settings/strings';
 import { s, sa } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, Button, Card, EmptyState, ListGroup, Row, Text, useTabBarSpace, useTabScrollToTop } from '@/ui';
+import {
+  Avatar,
+  Button,
+  Card,
+  EmptyState,
+  ListGroup,
+  Row,
+  TabTitle,
+  Text,
+  useTabBarSpace,
+  useTabScrollToTop,
+} from '@/ui';
 
 export function MeScreen() {
   const t = useTheme();
@@ -33,9 +44,9 @@ export function MeScreen() {
         gap: t.space.l,
       }}
     >
-      <Text variant="largeTitle" accessibilityRole="header">
-        {s.tabs.me}
-      </Text>
+      <View style={st.titleRow}>
+        <TabTitle title={s.tabs.me} />
+      </View>
       <AccountStatusBanner />
       {loggedIn && user ? (
         <>
@@ -76,5 +87,6 @@ export function MeScreen() {
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.bg },
   flex: { flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center' },
   user: { flexDirection: 'row', alignItems: 'center', gap: t.space.l },
 }));

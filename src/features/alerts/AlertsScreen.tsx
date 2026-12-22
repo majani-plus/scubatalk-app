@@ -22,6 +22,7 @@ import {
   Icon,
   type IconName,
   Skeleton,
+  TabTitle,
   Text,
   UnreadDot,
   useTabScrollToTop,
@@ -105,9 +106,7 @@ export function AlertsScreen() {
           return (
             <View style={st.head}>
               <View style={st.titleRow}>
-                <Text variant="largeTitle" accessibilityRole="header" style={st.flex}>
-                  {s.title}
-                </Text>
+                <TabTitle title={s.title} />
                 {loggedIn && (
                   <Button
                     small

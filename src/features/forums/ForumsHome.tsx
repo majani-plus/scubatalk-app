@@ -10,7 +10,7 @@ import { errorMessage } from '@/sdk/query';
 import { useForumList } from '@/sdk/hooks';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { EmptyState, Icon, Skeleton, Text, UnreadDot, useTabScrollToTop } from '@/ui';
+import { EmptyState, Icon, Skeleton, TabTitle, Text, UnreadDot, useTabScrollToTop } from '@/ui';
 import { ChatEntry } from '@/features/chat/ChatEntry';
 import { WatchedCarousel } from './WatchedCarousel';
 
@@ -18,8 +18,6 @@ type Item =
   | { kind: 'header' }
   | { kind: 'category'; cat: Category; open: boolean }
   | { kind: 'forum'; forum: ForumNode; first: boolean; last: boolean };
-
-const symbol = require('@/../assets/splash/symbol.png');
 
 export function ForumsHome() {
   const t = useTheme();
@@ -74,10 +72,7 @@ export function ForumsHome() {
           return (
             <View>
               <View style={st.titleRow}>
-                <Image source={symbol} style={st.symbol} accessibilityIgnoresInvertColors />
-                <Text variant="largeTitle" accessibilityRole="header" style={st.flex}>
-                  {s.forums.title}
-                </Text>
+                <TabTitle title={s.forums.title} />
               </View>
               <WatchedCarousel />
               <ChatEntry />
@@ -180,7 +175,6 @@ function ListSkeleton() {
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s, marginBottom: t.space.l },
-  symbol: { width: 28, height: 28, resizeMode: 'contain' },
   category: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -15,7 +15,17 @@ import { errorMessage } from '@/sdk/query';
 import { useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, EmptyState, IconButton, PostCount, SegmentedTabs, Skeleton, Text, useTabScrollToTop } from '@/ui';
+import {
+  Avatar,
+  EmptyState,
+  IconButton,
+  PostCount,
+  SegmentedTabs,
+  Skeleton,
+  TabTitle,
+  Text,
+  useTabScrollToTop,
+} from '@/ui';
 import { type ThreadFeed, useMediaFeed, useThreadFeed } from './queries';
 import { sf } from './strings';
 
@@ -80,9 +90,7 @@ export function NewFeedScreen() {
       ListHeaderComponent={
         <View style={st.head}>
           <View style={st.titleRow}>
-            <Text variant="largeTitle" accessibilityRole="header" style={st.flex}>
-              {sf.title}
-            </Text>
+            <TabTitle title={sf.title} />
             <IconButton
               icon="messages"
               label={s.forums.messages}

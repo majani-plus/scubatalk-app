@@ -20,6 +20,7 @@ import {
   PostCount,
   ScreenHeader,
   Skeleton,
+  TabTitle,
   Text,
   TextField,
   type TextVariant,
@@ -156,9 +157,9 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
       ListHeaderComponent={
         <View style={st.head}>
           {!scoped && (
-            <Text variant="largeTitle" accessibilityRole="header">
-              {ss.title}
-            </Text>
+            <View style={st.titleRow}>
+              <TabTitle title={ss.title} />
+            </View>
           )}
           {field}
           {scoped && (
@@ -450,6 +451,7 @@ function ResultsSkeleton() {
 const useStyles = makeStyles((t) => ({
   scoped: { flex: 1, backgroundColor: t.colors.bg },
   flex: { flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center' },
   head: { gap: t.space.m, paddingBottom: t.space.l },
   bleed: { marginHorizontal: -t.space.l },
   chips: { paddingHorizontal: t.space.l, paddingVertical: t.space.xs, gap: t.space.s },
