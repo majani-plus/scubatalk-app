@@ -34,13 +34,15 @@ appId: app.scubatalk
 - tapOn: ".*Bookmarks.*"
 - takeScreenshot: 15-bookmarks
 - tapOn: "Back"
-- tapOn: ".*Media gallery.*"
+- scrollUntilVisible: { element: "Media gallery" }
+- tapOn: "Media gallery"
 - extendedWaitUntil: { visible: "Media", timeout: 30000 }
 - takeScreenshot: 16-media
 - tapOn: "Back"
-- tapOn: ".*Resources.*"
+- tapOn: "Resources"
 - takeScreenshot: 17-resources
 - tapOn: "Back"
+- scrollUntilVisible: { element: "Settings, .*" }
 - tapOn: "Settings, .*"
 - takeScreenshot: 18-settings
 - tapOn: "Back"

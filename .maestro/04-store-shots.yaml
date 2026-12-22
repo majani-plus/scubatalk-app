@@ -108,6 +108,7 @@ appId: app.scubatalk
 - tapOn: { text: "Back", retryTapIfNoChange: true }
 
 - waitForAnimationToEnd: { timeout: 5000 }
+- scrollUntilVisible: { element: "Settings, .*" }
 - tapOn: { text: "Settings, .*", retryTapIfNoChange: true }
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Dark", retryTapIfNoChange: true }
