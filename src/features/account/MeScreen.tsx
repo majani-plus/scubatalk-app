@@ -10,7 +10,7 @@ import { sb } from '@/features/bookmarks/strings';
 import { sm } from '@/features/media/strings';
 import { sp } from '@/features/profile/strings';
 import { sr } from '@/features/resources/strings';
-import { openStoreReviewPage } from '@/features/review/review';
+import { noteProblemReported, openStoreReviewPage } from '@/features/review/review';
 import { Label } from '@/features/settings/account/AccountForm';
 import { bugReportUrl, IDEA_URL } from '@/features/settings/appInfo';
 import { ss } from '@/features/settings/strings';
@@ -118,8 +118,8 @@ export function MeScreen() {
         <Row title={sm.entry} icon="photo" chevron onPress={() => router.push('/media')} />
         <Row title={sr.title} icon="list" chevron onPress={() => router.push('/resources')} />
       </Section>
-      {me && (
-        <Section label={ss.account}>
+      <ListGroup>
+        {me && (
           <Row
             title={ss.account}
             subtitle={ss.accountNote}
@@ -127,9 +127,7 @@ export function MeScreen() {
             chevron
             onPress={() => router.push('/account' as Href)}
           />
-        </Section>
-      )}
-      <Section label={ss.title}>
+        )}
         <Row
           title={ss.title}
           subtitle={ss.settingsNote}
@@ -137,7 +135,7 @@ export function MeScreen() {
           chevron
           onPress={() => router.push('/settings')}
         />
-      </Section>
+      </ListGroup>
       <Section label={ss.help}>
         <Row
           title={ss.suggestIdea}
@@ -150,7 +148,10 @@ export function MeScreen() {
           title={ss.reportProblem}
           icon="error"
           chevron
-          onPress={() => WebBrowser.openBrowserAsync(bugReportUrl())}
+          onPress={() => {
+            noteProblemReported();
+            void WebBrowser.openBrowserAsync(bugReportUrl());
+          }}
         />
         <Row
           title={ss.contact}
