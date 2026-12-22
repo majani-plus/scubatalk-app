@@ -4,6 +4,16 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+### Fixed
+
+- ScubaBoard pages opened in the app, and on iPhone every connection, now try IPv4 first too, for networks where ScubaBoard's IPv6 address hangs (some mobile carriers). Settings › Advanced can turn this off.
+- Resources: a file hosted on ScubaBoard downloads in the app and opens in the share sheet, instead of a browser that might not connect.
+- Media: "Open on ScubaBoard" opens the page in the app.
+
+### New
+
+- Settings › Advanced › Connection test: checks each of ScubaBoard's addresses from your phone, with a result you can copy and send us.
+
 ## 1.1.4 (build 21), 2026-12-21
 
 ### New

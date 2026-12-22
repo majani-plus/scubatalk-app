@@ -188,3 +188,23 @@ export const ss = {
   cropCancel: 'Cancel',
   photoLoadFailed: "Couldn't show this photo.",
 } as const;
+
+/** Settings › Advanced › Connection test. */
+export const ct = {
+  title: 'Connection test',
+  intro:
+    'Tries each of ScubaBoard’s addresses on its own, the way this phone connects. If ScubaBoard doesn’t load, copy the result and send it to us.',
+  preferIpv4: 'Prefer IPv4',
+  on: 'On',
+  off: 'Off',
+  run: 'Run test',
+  runAgain: 'Run again',
+  results: 'Results',
+  noAddresses: 'No addresses found. Is the phone online?',
+  tcp: 'TCP',
+  tls: 'TLS',
+  ok: 'OK',
+  failed: 'Failed',
+  copy: 'Copy result',
+  copied: 'Copied',
+} as const;
