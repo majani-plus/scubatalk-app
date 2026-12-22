@@ -1,3 +1,10 @@
 {
-  "platforms": ["android"]
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ScubaTalkNetworkModule"],
+    "appDelegateSubscribers": ["ScubaTalkNetworkAppDelegate"]
+  },
+  "android": {
+    "modules": ["app.scubatalk.network.NetworkModule"]
+  }
 }

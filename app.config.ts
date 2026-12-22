@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // Build numbers live on EAS (appVersionSource: remote) and increase on every store build.
-const version = '1.1.4';
+const version = '1.2.0';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -74,6 +74,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // themselves and left the app instead of going back a screen (feedback #107).
     predictiveBackGestureEnabled: false,
     userInterfaceStyle: 'automatic',
+    // Open ScubaBoard links in the app. Not auto-verified (we can't host assetlinks.json on their domain), so
+    // Android 12+ needs the user to select the domains in Open by default (src/lib/links.ts).
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: false,
+        category: ['BROWSABLE', 'DEFAULT'],
+        data: ['scubaboard.com', 'www.scubaboard.com'].map((host) => ({
+          scheme: 'https',
+          host,
+          pathPrefix: '/community',
+        })),
+      },
+    ],
   },
   plugins: [
     'expo-router',

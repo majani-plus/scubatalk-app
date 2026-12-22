@@ -10,6 +10,7 @@ import { errorMessage } from '@/sdk/query';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { Button, Chip, EmptyState, PostCount, ScreenHeader, Skeleton, Text } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { useMember, useMemberContent } from './queries';
 import { sp } from './strings';
 
@@ -92,6 +93,7 @@ function ContentRow({ r, first, last }: { r: SearchResult; first: boolean; last:
   };
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[
         r.kind,

@@ -101,14 +101,15 @@ appId: app.scubatalk
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Me", retryTapIfNoChange: true }
 - waitForAnimationToEnd: { timeout: 5000 }
-- tapOn: { text: ".*View profile.*", retryTapIfNoChange: true }
+- tapOn: { text: ".*view your profile.*", retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: ".*Advanced diver.*", timeout: 30000 }
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: s8-profile
 - tapOn: { text: "Back", retryTapIfNoChange: true }
 
 - waitForAnimationToEnd: { timeout: 5000 }
-- tapOn: { text: "Settings", retryTapIfNoChange: true }
+- scrollUntilVisible: { element: "Settings, .*" }
+- tapOn: { text: "Settings, .*", retryTapIfNoChange: true }
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Dark", retryTapIfNoChange: true }
 - tapOn: { text: "Back", retryTapIfNoChange: true }

@@ -22,10 +22,12 @@ import {
   Icon,
   type IconName,
   Skeleton,
+  TabTitle,
   Text,
   UnreadDot,
   useTabScrollToTop,
 } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { type AlertKind, alertKind, alertParts, dayLabel, groupByDay } from './format';
 import { useAlerts, useMarkAllAlertsRead, useToggleAlertRead } from './queries';
 import { sAlerts as s } from './strings';
@@ -105,9 +107,7 @@ export function AlertsScreen() {
           return (
             <View style={st.head}>
               <View style={st.titleRow}>
-                <Text variant="largeTitle" accessibilityRole="header" style={st.flex}>
-                  {s.title}
-                </Text>
+                <TabTitle title={s.title} />
                 {loggedIn && (
                   <Button
                     small
@@ -169,6 +169,7 @@ function MessagesCard({ count }: { count: number }) {
   const st = useStyles();
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={`${s.messages}, ${s.unreadConversations(count)}`}
       onPress={() => router.push('/messages')}
@@ -202,6 +203,7 @@ function AlertRow({ alert, first, last }: { alert: Alert; first: boolean; last: 
   const url = alert.url;
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole={url ? 'button' : undefined}
       accessibilityLabel={[alert.unread && app.common.unread, s.kind[kind], alert.text, ago(alert.date)]
         .filter(Boolean)

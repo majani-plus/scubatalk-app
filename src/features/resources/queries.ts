@@ -2,8 +2,10 @@ import { type InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tan
 import { useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import type { Paged, ResourceSummary, UploadedAttachment } from 'scubatalk-sdk';
+import { isSite } from '@/lib/sitePage';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
+import { openSiteFile } from './download';
 
 export type ResourceSource = { kind: 'all' } | { kind: 'author' | 'category'; id: number };
 
@@ -72,14 +74,15 @@ export function useReviewResource(id: number) {
 }
 
 /**
- * Runs only on tap: the site counts a download, then the target opens in the browser
- * (an external website, or the hosted file).
+ * Runs only on tap: the site counts a download, then an external website opens in the browser, and a
+ * file hosted on ScubaBoard downloads through the app and opens in the share sheet.
  */
 export function useDownloadResource(id: number) {
   return useMutation({
     mutationFn: async () => {
       const r = await db.resources.download(id);
-      await WebBrowser.openBrowserAsync(r.url);
+      if (r.external || !isSite(r.url)) await WebBrowser.openBrowserAsync(r.url);
+      else await openSiteFile(r.url);
       return r;
     },
   });

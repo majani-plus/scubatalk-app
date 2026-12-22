@@ -16,5 +16,6 @@ android {
 
 dependencies {
   implementation 'com.facebook.react:react-android'
+  implementation 'androidx.webkit:webkit:1.14.0' // same as react-native-webview 14
   testImplementation 'junit:junit:4.13.2'
 }

@@ -54,11 +54,7 @@ export function ProfileScreen() {
         <View style={st.bubbleSmall} />
         <ScreenHeader
           actions={
-            own ? (
-              <IconButton icon="settings" label={sp.settings} onPress={() => router.push('/settings')} />
-            ) : (
-              loggedIn && !!m && <IconButton icon="more" label={sp.memberMenu} onPress={() => setMenu(true)} />
-            )
+            !own && loggedIn && !!m && <IconButton icon="more" label={sp.memberMenu} onPress={() => setMenu(true)} />
           }
         />
       </View>

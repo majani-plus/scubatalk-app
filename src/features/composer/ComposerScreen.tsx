@@ -35,6 +35,7 @@ import { usePhotos, photosHtml } from './photos';
 import { DEFAULT_MAX_ANSWERS, emptyPoll, type PollDraft, pollProblem, restorePoll, toNewPoll } from './poll';
 import { PollFields, ToggleRow } from './PollFields';
 import { RecipientsField } from './RecipientsField';
+import { noteEngagement } from '@/features/review/review';
 import { cs } from './strings';
 import { deriveTitle } from './title';
 
@@ -312,6 +313,7 @@ export function Composer({
       if (photos.length) queryClient.removeQueries({ queryKey: formKey });
       siteDraft.sent();
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (mode === 'reply' || mode === 'thread') noteEngagement('post');
       onDone();
       if (newThread) router.push({ pathname: '/thread/[id]', params: { id: newThread } });
       if (started) router.push({ pathname: '/conversation/[id]', params: started });

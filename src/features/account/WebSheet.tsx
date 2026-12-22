@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { WebView } from 'react-native-webview';
+import { useWebViewReady } from '@/lib/network';
 import { isSite } from '@/lib/sitePage';
 import { db, USER_AGENT } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
@@ -33,6 +34,7 @@ export function WebSheet() {
   // A caller-supplied URL is only honoured on the site itself.
   const url = p.url && isSite(p.url) ? p.url : start;
   const [loading, setLoading] = useState(true);
+  const webReady = useWebViewReady();
   const [host, setHost] = useState(hostOf(url));
   const finished = useRef(false);
 
@@ -76,32 +78,34 @@ export function WebSheet() {
           {copy[purpose]}
         </Text>
       )}
-      <WebView
-        source={{ uri: url }}
-        userAgent={USER_AGENT}
-        sharedCookiesEnabled
-        thirdPartyCookiesEnabled={false}
-        originWhitelist={['https://*']}
-        setSupportMultipleWindows={false}
-        onShouldStartLoadWithRequest={(r) => {
-          // Browsing: a link off ScubaBoard opens in the system browser instead.
-          if (purpose === 'browse' && r.isTopFrame !== false && !isSite(r.url) && /^https?:/.test(r.url)) {
-            void WebBrowser.openBrowserAsync(r.url);
-            return false;
-          }
-          return (
-            // Top-level pages: scubaboard.com only, minus sign-up in store builds (account-deletion rules). Cloudflare's check may load only inside a frame.
-            (isSite(r.url) && (signUpLinkEnabled || !/\/register(\/|$|\?)/.test(new URL(r.url).pathname))) ||
-            (r.isTopFrame === false && hostOf(r.url) === 'challenges.cloudflare.com')
-          );
-        }}
-        onLoadEnd={() => setLoading(false)}
-        onNavigationStateChange={(s) => {
-          setHost(hostOf(s.url));
-          void finish(s.url);
-        }}
-        style={sty.flex}
-      />
+      {webReady && (
+        <WebView
+          source={{ uri: url }}
+          userAgent={USER_AGENT}
+          sharedCookiesEnabled
+          thirdPartyCookiesEnabled={false}
+          originWhitelist={['https://*']}
+          setSupportMultipleWindows={false}
+          onShouldStartLoadWithRequest={(r) => {
+            // Browsing: a link off ScubaBoard opens in the system browser instead.
+            if (purpose === 'browse' && r.isTopFrame !== false && !isSite(r.url) && /^https?:/.test(r.url)) {
+              void WebBrowser.openBrowserAsync(r.url);
+              return false;
+            }
+            return (
+              // Top-level pages: scubaboard.com only, minus sign-up in store builds (account-deletion rules). Cloudflare's check may load only inside a frame.
+              (isSite(r.url) && (signUpLinkEnabled || !/\/register(\/|$|\?)/.test(new URL(r.url).pathname))) ||
+              (r.isTopFrame === false && hostOf(r.url) === 'challenges.cloudflare.com')
+            );
+          }}
+          onLoadEnd={() => setLoading(false)}
+          onNavigationStateChange={(s) => {
+            setHost(hostOf(s.url));
+            void finish(s.url);
+          }}
+          style={sty.flex}
+        />
+      )}
       {loading && <ActivityIndicator style={sty.spinner} color={t.colors.ink3} />}
     </View>
   );

@@ -88,6 +88,7 @@ import { ThreadRow } from '@/features/forums/ThreadRow';
 import { PostCard } from './PostCard';
 import { hasDraft, replyDraftKey } from './quote';
 import { QuoteSheet } from './QuoteSheet';
+import { maybeRequestReview, noteEngagement } from '@/features/review/review';
 import { sThread } from './strings';
 import { cachedWatchEmail } from './watch';
 import { WhoReacted } from './WhoReacted';
@@ -106,6 +107,8 @@ export function ThreadScreen() {
   const reduce = useReducedMotion();
   const { loggedIn } = useSession();
   const write = useCanWrite();
+  // Back from a thread to a list is a natural pause: the moment the store's review prompt may show.
+  useEffect(() => maybeRequestReview, []);
   const p = useLocalSearchParams<{ id: string; unread?: string; page?: string; post?: string }>();
   const id = idParam(p.id);
   const start = useMemo(
@@ -315,6 +318,7 @@ export function ThreadScreen() {
   // Reaching the end reads the thread: clear its New badge in the lists behind (the site already has).
   useEffect(() => {
     if (atEnd) markReadInCache(threadId, ['forum', 'feed', 'watched']);
+    if (atEnd) noteEngagement('threadFinished', threadId);
   }, [atEnd, threadId]);
 
   const firstUnread = rows.findIndex((r) => r.kind === 'post' && !r.collapsed && r.post.unread);

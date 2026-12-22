@@ -19,6 +19,7 @@ import { guardWrite, useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { Chip, EmptyState, FloatingButton, ScreenHeader, Skeleton, Text, useTabBarSpace } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { type MediaSource, useMediaList } from './queries';
 import { sm } from './strings';
 
@@ -125,6 +126,7 @@ function Tile({ item, size, col }: { item: MediaSummary; size: number; col: numb
   const badge = album ? sm.album : item.type === 'video' ? sm.video : undefined;
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole={album ? 'link' : 'button'}
       accessibilityLabel={[item.title, badge, item.author?.name, ago(item.date)].filter(Boolean).join(', ')}
       // Albums have their own id space and open as a grid of their own.

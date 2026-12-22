@@ -145,6 +145,15 @@ export function Label({ text }: { text: string }) {
   );
 }
 
+/** A row's value on the right ("1.2.0 (17)", "3"). */
+export function Value({ text }: { text: string }) {
+  return (
+    <Text variant="subhead" color="ink2">
+      {text}
+    </Text>
+  );
+}
+
 /** The whole row is the switch, so screen readers announce one control with its state. */
 export function SwitchRow({
   title,

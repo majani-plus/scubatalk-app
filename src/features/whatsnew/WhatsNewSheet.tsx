@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { makeStyles } from '@/theme';
 import { Button, Icon, Text, useSheetClose } from '@/ui';
 import { feedbackPostUrl, WHATS_NEW, type WhatsNewItem } from './notes';
@@ -27,9 +27,11 @@ export function WhatsNewSheet() {
             ScubaTalk {WHATS_NEW.version}. Most of this came from your feedback: thank you!
           </Text>
         </View>
-        {WHATS_NEW.items.map((item) => (
-          <Item key={item.title} item={item} />
-        ))}
+        {WHATS_NEW.items
+          .filter((item) => !item.android || Platform.OS === 'android')
+          .map((item) => (
+            <Item key={item.title} item={item} />
+          ))}
       </ScrollView>
       {/* Pinned under the list, so it's always one tap away however long the list or large the text. */}
       <View style={st.footer}>

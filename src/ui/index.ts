@@ -8,6 +8,7 @@ export * from './useTabScrollToTop';
 export * from './Icon';
 export * from './Inputs';
 export * from './List';
+export * from './TabTitle';
 export * from './Text';
 export * from './ScreenHeader';
 export * from './CodeInput';

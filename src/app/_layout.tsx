@@ -9,11 +9,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ONBOARDED } from '@/features/account/OnboardingScreen';
+import { startReviewTracking } from '@/features/review/review';
 import { DEMO } from '@/features/demo/flag';
 import { checkWhatsNew } from '@/features/whatsnew/whatsNew';
 import { pushAvailable, pushUrl, syncPushToken } from '@/features/push/push';
 import { KillSwitchGate } from '@/features/states/KillSwitchGate';
 import { OfflineBanner } from '@/features/states/OfflineBanner';
+import { applyNetworkPrefs } from '@/lib/network';
 import { appPathFor } from '@/lib/siteLinks';
 import { storage } from '@/services/storage';
 import { db } from '@/sdk/client';
@@ -22,7 +24,9 @@ import { initSentry } from '@/services/sentry';
 import { restoreAppearance, useTheme } from '@/theme';
 
 restoreAppearance();
+applyNetworkPrefs();
 initSentry();
+startReviewTracking();
 
 export const unstable_settings = { anchor: '(tabs)' };
 

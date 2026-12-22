@@ -1,7 +1,7 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Category, ForumNode } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
@@ -10,7 +10,8 @@ import { errorMessage } from '@/sdk/query';
 import { useForumList } from '@/sdk/hooks';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { EmptyState, Icon, Skeleton, Text, UnreadDot, useTabScrollToTop } from '@/ui';
+import { EmptyState, Icon, Skeleton, TabTitle, Text, UnreadDot, useTabScrollToTop } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { ChatEntry } from '@/features/chat/ChatEntry';
 import { WatchedCarousel } from './WatchedCarousel';
 
@@ -18,8 +19,6 @@ type Item =
   | { kind: 'header' }
   | { kind: 'category'; cat: Category; open: boolean }
   | { kind: 'forum'; forum: ForumNode; first: boolean; last: boolean };
-
-const symbol = require('@/../assets/splash/symbol.png');
 
 export function ForumsHome() {
   const t = useTheme();
@@ -74,10 +73,7 @@ export function ForumsHome() {
           return (
             <View>
               <View style={st.titleRow}>
-                <Image source={symbol} style={st.symbol} accessibilityIgnoresInvertColors />
-                <Text variant="largeTitle" accessibilityRole="header" style={st.flex}>
-                  {s.forums.title}
-                </Text>
+                <TabTitle title={s.forums.title} />
               </View>
               <WatchedCarousel />
               <ChatEntry />
@@ -97,6 +93,7 @@ export function ForumsHome() {
           const n = item.cat.forums.filter((f) => f.type === 'forum').length;
           return (
             <Pressable
+              unstable_pressDelay={ROW_PRESS_DELAY}
               accessibilityRole="button"
               accessibilityState={{ expanded: item.open }}
               accessibilityLabel={`${item.cat.title}, ${s.forums.forumsCount(n)}`}
@@ -130,6 +127,7 @@ function ForumRow({ forum, first, last }: { forum: ForumNode; first: boolean; la
   const line = [lp?.threadTitle, lp?.user?.name, ago(lp?.date)].filter(Boolean).join(' · ');
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[forum.unread && s.common.unread, forum.title, line].filter(Boolean).join(', ')}
       onPress={() => router.push({ pathname: '/forum/[id]', params: { id: forum.id, title: forum.title } })}
@@ -180,7 +178,6 @@ function ListSkeleton() {
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s, marginBottom: t.space.l },
-  symbol: { width: 28, height: 28, resizeMode: 'contain' },
   category: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,8 @@
 export const ss = {
   title: 'Settings',
   account: 'Account',
+  accountNote: 'Profile, privacy, password and sign out',
+  settingsNote: 'Appearance, notifications and filters',
   profile: 'Profile and dive details',
   editProfile: 'Edit profile',
   signature: 'Signature',
@@ -88,6 +90,12 @@ export const ss = {
   imagesOnCellular: 'Load images on cellular',
   crashReports: 'Send crash reports',
   crashReportsNote: 'Takes effect after restart',
+  openLinks: 'Open ScubaBoard links in ScubaTalk',
+  openLinksNote: 'Opens Android’s settings',
+  advanced: 'Advanced',
+  preferIpv4: 'Prefer IPv4 for ScubaBoard',
+  preferIpv4Note: 'Works around ScubaBoard’s IPv6 address not answering on some mobile networks.',
+  connectionTest: 'Connection test',
   content: 'Content',
   blocked: 'Blocked members',
   keywords: 'Keyword filter',
@@ -99,7 +107,9 @@ export const ss = {
   suggestIdea: 'Suggest an idea',
   reportProblem: 'Report a problem',
   feedbackBoard: "Vote on ideas and see what's planned",
-  contact: 'Contact',
+  help: 'Help',
+  rate: 'Rate ScubaTalk',
+  contact: 'Contact us',
   email: 'hello@scubatalk.app',
   privacyPolicy: 'Privacy policy',
   terms: 'Terms of use',
@@ -187,4 +197,24 @@ export const ss = {
   saveCrop: 'Done',
   cropCancel: 'Cancel',
   photoLoadFailed: "Couldn't show this photo.",
+} as const;
+
+/** Settings › Advanced › Connection test. */
+export const ct = {
+  title: 'Connection test',
+  intro:
+    'Tries each of ScubaBoard’s addresses on its own, the way this phone connects. If ScubaBoard doesn’t load, copy the result and send it to us.',
+  preferIpv4: 'Prefer IPv4',
+  on: 'On',
+  off: 'Off',
+  run: 'Run test',
+  runAgain: 'Run again',
+  results: 'Results',
+  noAddresses: 'No addresses found. Is the phone online?',
+  tcp: 'TCP',
+  tls: 'TLS',
+  ok: 'OK',
+  failed: 'Failed',
+  copy: 'Copy result',
+  copied: 'Copied',
 } as const;

@@ -75,6 +75,16 @@ test('the demo site serves every screen the store shots use', async () => {
     ['Post #2', undefined],
     ['Thread', 17],
   ]);
+  const byNell = await db.search.query('', { users: ['nudibranchnell'] });
+  expect(byNell.items.length).toBeGreaterThan(0);
+  expect(byNell.items.every((r) => r.author?.name === 'NudibranchNell')).toBe(true);
+  await expect(db.search.query('', { users: ['nobody'] })).rejects.toMatchObject({
+    code: 'NOT_FOUND',
+    message: expect.stringContaining('the following members could not be found: nobody'),
+    details: ['The following members could not be found: nobody.'],
+  });
+  expect((await db.members.find('nu')).map((m) => [m.id, m.name])).toEqual([[5002, 'NudibranchNell']]);
+  await db.forums.markAllRead({ before: new Date() });
 
   const me = await db.members.get(5001);
   expect(me.name).toBe('TidepoolTess');

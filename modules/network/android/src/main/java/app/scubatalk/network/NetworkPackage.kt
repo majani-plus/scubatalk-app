@@ -11,18 +11,23 @@ import okhttp3.Cache
 import okhttp3.Dns
 
 /**
- * Android only. React Native 0.88 ships OkHttp 4.9.2, which tries a host's addresses one at a time with
- * no "Happy Eyeballs" race, and React Native sets no connect timeout. When ScubaBoard's IPv6 address
- * stops answering (as it did in December 2026), requests sit on it until Android's TCP timeout, longer
- * than the SDK's 15 s attempt, so they fail even though IPv4 works. iOS races the two on its own.
+ * ScubaBoard's IPv6 address stopped answering in December 2026, and on some networks (AT&T mobile data) the
+ * IPv6 handshake completes and then stalls. While "Prefer IPv4" is on ([Prefs], set from src/lib/network.ts),
+ * every connection the app makes to scubaboard.com tries IPv4 first; off, the system's order.
  *
- * This sets React Native's OkHttp client factory, which expo/fetch (all SDK requests), expo-image and
- * React Native's own networking build their clients from:
- *   - IPv4 addresses are tried first (IPv6 stays as a fallback);
- *   - a connect attempt gives up after [CONNECT_TIMEOUT_S] per address, so the fallback fits in one
- *     SDK attempt.
- * Everything else matches React Native's default client: its cookie jar container (expo/fetch casts to
- * it) and the 10 MB HTTP cache, shared by all clients instead of opened once per client.
+ * - React Native's OkHttp client factory, which expo/fetch (all SDK requests), expo-image and React Native's
+ *   own networking build their clients from: an IPv4-first [Dns] (it reads the flag on every lookup) and a
+ *   connect timeout of [CONNECT_TIMEOUT_S] per address, so the fallback fits in one SDK attempt (React Native
+ *   0.88's OkHttp 4.9.2 tries addresses one at a time and sets no connect timeout). Everything else matches
+ *   React Native's default client: its cookie jar container (expo/fetch casts to it) and the 10 MB HTTP
+ *   cache, shared by all clients instead of opened once per client.
+ * - The web view (the `/web` sheet): Chromium does its own DNS, so it goes through [ConnectProxy] on
+ *   127.0.0.1, for scubaboard.com and its subdomains only (reverse bypass), when the WebView supports it.
+ *   Set up by [WebProxy] when the sheet first opens, not at launch: it loads the WebView provider on the
+ *   main thread.
+ *
+ * Custom Tabs (the system browser) can't be covered; the app opens ScubaBoard pages in the web view instead.
+ * To remove the workaround: delete modules/network (and the calls in src/lib/network.ts).
  */
 class NetworkPackage : Package {
   override fun createApplicationLifecycleListeners(context: Context): List<ApplicationLifecycleListener> =
@@ -37,12 +42,13 @@ class NetworkPackage : Package {
               .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
               .build()
           }
+          WebProxy.port = runCatching { ConnectProxy.start() }.getOrNull()
         }
       },
     )
 
   private object Ipv4FirstDns : Dns {
-    override fun lookup(hostname: String) = preferIpv4(Dns.SYSTEM.lookup(hostname))
+    override fun lookup(hostname: String) = ordered(Dns.SYSTEM.lookup(hostname))
   }
 
   private companion object {
