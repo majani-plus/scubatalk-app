@@ -20,6 +20,18 @@ export const sr = {
   awaitingText: 'Awaiting approval. Only you and the moderators can see it until a moderator approves it.',
   by: (name: string) => `By ${name}`,
   download: 'Download',
+  dl: {
+    confirmTitle: (name: string) => `Download “${name}”?`,
+    confirmText: (size?: string) =>
+      `${size ? `${size}. ` : ''}Keep this screen open until it finishes. Then choose where to send or save it.`,
+    download: 'Download',
+    cancel: 'Cancel',
+    saving: (name: string) => `Downloading ${name}`,
+    progress: (sofar: string, total: string) => `${sofar} of ${total}`,
+    received: (sofar: string) => `${sofar} so far`,
+    stay: 'Keep this screen open until it finishes.',
+    failed: "Couldn't download the file.",
+  },
   loadResourceError: "Couldn't load this resource",
   byTitle: (name: string) => (name ? `Resources by ${name}` : 'Resources'),
   watch: 'Watch',

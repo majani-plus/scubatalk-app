@@ -33,6 +33,11 @@ export const WHATS_NEW: { version: string; items: WhatsNewItem[] } = {
       text: 'A Search button, and name suggestions under “Posted by”.',
     },
     {
+      icon: 'down',
+      title: 'Clearer downloads',
+      text: 'Resource downloads show the file’s name and size first, then a progress bar you can cancel.',
+    },
+    {
       icon: 'offline',
       title: 'Connects on more networks',
       text: 'ScubaTalk reaches ScubaBoard on mobile networks where its IPv6 address hangs. Having trouble? Me › Settings › Connection test.',

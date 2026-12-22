@@ -4,7 +4,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
-## 1.2.0 (build 22), 2026-12-22
+## 1.2.0 (build 23), 2026-12-22
 
 ### New
 
@@ -21,6 +21,7 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - Settings: new Advanced section with "Prefer IPv4 for ScubaBoard", the connection test and crash reports.
 - Profile: no Settings button on your own profile.
 - Every tab's title shows the ScubaTalk symbol.
+- Resources: Download shows the file's name and size and asks first, then a progress bar with Cancel and a reminder to keep the screen open. Leaving the screen stops the download. Files come over the same IPv4-first connection as the rest of the app.
 
 ### Fixed
 
