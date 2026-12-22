@@ -13,6 +13,7 @@
     },
     "internal": {
       "distribution": "store",
+      "environment": "production",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
@@ -20,6 +21,7 @@
     },
     "production": {
       "distribution": "store",
+      "environment": "production",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"

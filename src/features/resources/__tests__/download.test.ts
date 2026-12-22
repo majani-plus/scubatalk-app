@@ -1,4 +1,4 @@
-import { downloadName } from '../download';
+import { downloadName, formatSize } from '../download';
 
 const url = 'https://scubaboard.com/resources/dive-log.123/download';
 
@@ -15,4 +15,12 @@ test('downloadName falls back to the URL', () => {
 test('downloadName never escapes the folder', () => {
   expect(downloadName('attachment; filename="../../etc/passwd"', url)).toBe('_.._etc_passwd');
   expect(downloadName('attachment; filename=".."', url)).toBe('download');
+});
+
+test('formatSize', () => {
+  expect(formatSize(1)).toBe('1 byte');
+  expect(formatSize(900)).toBe('900 bytes');
+  expect(formatSize(340 * 1024)).toBe('340 KB');
+  expect(formatSize(2036241)).toBe('1.9 MB');
+  expect(formatSize(25 * 1024 * 1024)).toBe('25 MB');
 });

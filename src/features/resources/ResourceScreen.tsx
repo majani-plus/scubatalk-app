@@ -10,7 +10,8 @@ import { guardWrite, useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { ActionSheet, Banner, Button, Chip, EmptyState, IconButton, ScreenHeader, Skeleton, Text } from '@/ui';
-import { cachedResourceWatched, useDownloadResource, useResource, useWatchResource } from './queries';
+import { DownloadControl } from './DownloadControl';
+import { cachedResourceWatched, useResource, useWatchResource } from './queries';
 import { ResourceReviews } from './Reviews';
 import { ResourceStats, ResourceTile, resourceStats } from './ResourcesScreen';
 import { sr } from './strings';
@@ -30,7 +31,6 @@ export function ResourceScreen() {
   const scrolled = useRef(false);
   const { loggedIn, checking, user } = useSession();
   const q = useResource(id, loggedIn);
-  const download = useDownloadResource(id);
   const watch = useWatchResource(id);
   // Known only from a cached library list; after a toggle, what we set.
   const [watched, setWatched] = useState(() => cachedResourceWatched(id));
@@ -103,18 +103,7 @@ export function ResourceScreen() {
             >
               <ResourceStats rating={r.rating} downloads={r.downloads} updated={r.lastUpdate} />
             </View>
-            <Button
-              title={sr.download}
-              icon="down"
-              block
-              loading={download.isPending}
-              onPress={() => download.mutate()}
-            />
-            {!!download.error && (
-              <Text variant="footnote" color="actionText" accessibilityLiveRegion="polite">
-                {errorMessage(download.error)}
-              </Text>
-            )}
+            <DownloadControl id={id} />
             <View style={st.row}>
               <Button
                 variant="tonal"
