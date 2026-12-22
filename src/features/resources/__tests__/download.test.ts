@@ -20,7 +20,7 @@ test('downloadName never escapes the folder', () => {
 test('formatSize', () => {
   expect(formatSize(1)).toBe('1 byte');
   expect(formatSize(900)).toBe('900 bytes');
-  expect(formatSize(340 * 1024)).toBe('340 KB');
-  expect(formatSize(2036241)).toBe('1.9 MB');
-  expect(formatSize(25 * 1024 * 1024)).toBe('25 MB');
+  expect(formatSize(340_000)).toBe('340 KB');
+  expect(formatSize(2036241)).toBe('2.0 MB');
+  expect(formatSize(25_000_000)).toBe('25 MB');
 });

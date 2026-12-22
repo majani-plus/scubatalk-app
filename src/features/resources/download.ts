@@ -73,11 +73,11 @@ export async function startSiteDownload(url: string): Promise<DownloadStart> {
   };
 }
 
-/** "2.0 MB", "340 KB", "12 bytes". */
+/** "2.0 MB", "340 KB", "12 bytes". Decimal units, as the iOS and Android share sheets show them. */
 export function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} ${bytes === 1 ? 'byte' : 'bytes'}`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  const mb = bytes / (1024 * 1024);
+  if (bytes < 1000) return `${bytes} ${bytes === 1 ? 'byte' : 'bytes'}`;
+  if (bytes < 1e6) return `${Math.round(bytes / 1000)} KB`;
+  const mb = bytes / 1e6;
   return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
 }
 

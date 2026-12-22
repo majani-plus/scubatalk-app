@@ -23,7 +23,7 @@ export const sr = {
   dl: {
     confirmTitle: (name: string) => `Download “${name}”?`,
     confirmText: (size?: string) =>
-      `${size ? `${size}. ` : ''}Keep this screen open until it finishes. When it's done, you can open the file or save it.`,
+      `${size ? `${size}. ` : ''}Keep this screen open until it finishes. Then choose where to send or save it.`,
     download: 'Download',
     cancel: 'Cancel',
     saving: (name: string) => `Downloading ${name}`,

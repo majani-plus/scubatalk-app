@@ -1,3 +1,4 @@
+import { useKeepAwake } from 'expo-keep-awake';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
@@ -18,7 +19,7 @@ type State =
  * Download, the way the stores expect in-app downloads to work: nothing big starts without the member
  * seeing the file's name and size; while it runs there's a progress bar, the size so far, a Cancel button
  * and a reminder to stay on the screen; leaving the screen or cancelling stops it and removes the partial
- * file. When it's done, the share sheet opens the file or saves it.
+ * file. When it's done, the share sheet sends or saves it.
  *
  * The site counts a download as soon as the link opens, before the app can know the name or size.
  */
@@ -115,11 +116,14 @@ export function DownloadControl({ id }: { id: number }) {
   };
 
   if (state.step === 'saving') {
-    const { name, size, received } = state;
+    const { name, received } = state;
+    // A compressed reply can run past its Content-Length: then the size is unknown.
+    const size = state.size && received <= state.size ? state.size : undefined;
     const pct = size ? Math.min(100, Math.round((received / size) * 100)) : undefined;
     const sofar = size ? sr.dl.progress(formatSize(received), formatSize(size)) : sr.dl.received(formatSize(received));
     return (
       <View style={st.box}>
+        <KeepAwake />
         <View style={st.row}>
           <Text variant="bodyUI" numberOfLines={1} style={st.flex}>
             {sr.dl.saving(name)}
@@ -162,6 +166,12 @@ export function DownloadControl({ id }: { id: number }) {
       )}
     </>
   );
+}
+
+/** Auto-lock would suspend the app and stall the download. */
+function KeepAwake() {
+  useKeepAwake('download');
+  return null;
 }
 
 const useStyles = makeStyles((t) => ({

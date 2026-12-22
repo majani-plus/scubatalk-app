@@ -22,7 +22,6 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - Profile: no Settings button on your own profile.
 - Every tab's title shows the ScubaTalk symbol.
 - Resources: Download shows the file's name and size and asks first, then a progress bar with Cancel and a reminder to keep the screen open. Leaving the screen stops the download. Files come over the same IPv4-first connection as the rest of the app.
-- Crash reports from store builds now reach us (the builds were missing the reporting address).
 
 ### Fixed
 
