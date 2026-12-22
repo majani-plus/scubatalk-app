@@ -7,9 +7,7 @@ import { Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/sdk/session';
 import { sb } from '@/features/bookmarks/strings';
-import { sm } from '@/features/media/strings';
 import { sp } from '@/features/profile/strings';
-import { sr } from '@/features/resources/strings';
 import { noteProblemReported, openStoreReviewPage } from '@/features/review/review';
 import { Label } from '@/features/settings/account/AccountForm';
 import { bugReportUrl, IDEA_URL } from '@/features/settings/appInfo';
@@ -114,11 +112,7 @@ export function MeScreen() {
           />
         </Section>
       )}
-      <Section label={sa.me.browse}>
-        <Row title={sm.entry} icon="photo" chevron onPress={() => router.push('/media')} />
-        <Row title={sr.title} icon="list" chevron onPress={() => router.push('/resources')} />
-      </Section>
-      <ListGroup>
+      <Section label={ss.section}>
         {me && (
           <Row
             title={ss.account}
@@ -135,7 +129,7 @@ export function MeScreen() {
           chevron
           onPress={() => router.push('/settings')}
         />
-      </ListGroup>
+      </Section>
       <Section label={ss.help}>
         <Row
           title={ss.suggestIdea}

@@ -1,5 +1,7 @@
 export const ss = {
-  title: 'Settings',
+  title: 'App settings',
+  /** The Me tab's section holding Account and App settings. */
+  section: 'Settings',
   account: 'Account',
   accountNote: 'Profile, privacy, password and sign out',
   settingsNote: 'Appearance, notifications and filters',
