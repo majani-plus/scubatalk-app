@@ -2,13 +2,13 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type MediaComment, type MediaItem, parseContent } from 'scubatalk-sdk';
 import { PostContent } from '@/features/content/PostContent';
 import { ago, count, idParam } from '@/lib/format';
+import { openSitePage } from '@/lib/sitePage';
 import { errorMessage } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
 import { s } from '@/strings';
@@ -74,7 +74,7 @@ export function MediaViewerScreen() {
                 variant="tonal"
                 icon="external"
                 title={sm.viewer.openInBrowser}
-                onPress={() => void WebBrowser.openBrowserAsync(m.url)}
+                onPress={() => openSitePage(m.url)}
               />
             </View>
           ) : q.isPending ? (

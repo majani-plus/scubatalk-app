@@ -8,20 +8,27 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 - Feed: "Mark all read" on the Unread tab marks every forum and thread read on ScubaBoard, after you confirm.
 - Search: a Search button under the filters, and member suggestions as you type under "Posted by".
+- Android: ScubaBoard links from email, messages and the browser can open in ScubaTalk (switch in onboarding and Settings, which opens Android's "Open by default" page).
+- Settings › Advanced › Connection test: checks each of ScubaBoard's addresses from your phone, with a result you can copy and send us.
+- ScubaTalk may ask for a rating now and then (the stores' own prompt, at most a few times a year); Me › Help › Rate ScubaTalk any time.
+
+### Changed
+
+- Me: tap your name to open your profile. New sections: Your activity (posts and threads, bookmarks, followers, following, your media and resources), Browse, Account, Settings, Help (suggest an idea, report a problem, contact us, rate ScubaTalk) and About.
+- Account settings and sign out moved to Me › Account; version, What's New and the legal pages moved to Me › About.
+- Settings: new Advanced section with "Prefer IPv4 for ScubaBoard", the connection test and crash reports.
+- Profile: no Settings button on your own profile.
+- Every tab's title shows the ScubaTalk symbol.
 
 ### Fixed
 
+- ScubaBoard pages opened in the app, and on iPhone every connection, now try IPv4 first too, for networks where ScubaBoard's IPv6 address hangs (some mobile carriers). Settings › Advanced can turn this off.
+- Resources: a file hosted on ScubaBoard downloads in the app and opens in the share sheet, instead of a browser that might not connect.
+- Media: "Open on ScubaBoard" opens the page in the app.
 - Search: searching by member alone works from the Search button and from "Show results" in the filters, and an unknown username says so.
 - Showing a post you hid now unhides it for good, and hiding a blocked member's post you'd shown collapses it again (feedback #108).
 - Rows and cards no longer flash their pressed look while you scroll a list.
 - The Feed and Settings tabs slide their highlight to the tab you pick.
-
-### Changed
-
-- Me: tap your name to open your profile. New sections: Your activity (posts, bookmarks, followers, following, your media and resources), Browse, Account, Settings, Help (suggest an idea, report a problem, contact us, rate ScubaTalk) and About.
-- Account settings and sign out moved to Me > Account; version, What's New and the legal pages moved to Me > About.
-- Settings: new Advanced section with "Prefer IPv4 for ScubaBoard", a connection test and crash reports.
-- Profile: no Settings button on your own profile (Settings is on the Me tab).
 
 ## 1.1.4 (build 21), 2026-12-21
 
