@@ -52,7 +52,9 @@ object ConnectProxy {
   /** Tries each address in [ordered] order, [CONNECT_TIMEOUT_MS] each. */
   private fun open(host: String): Socket? {
     val started = System.currentTimeMillis()
-    for (address in ordered(InetAddress.getAllByName(host).toList())) {
+    val addresses = ordered(InetAddress.getAllByName(host).toList())
+    Log.i(TAG, "CONNECT $host, prefer IPv4 ${Prefs.preferIpv4}: ${addresses.map { it.hostAddress }}")
+    for (address in addresses) {
       val s = Socket()
       try {
         s.connect(InetSocketAddress(address, 443), CONNECT_TIMEOUT_MS)
