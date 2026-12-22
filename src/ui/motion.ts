@@ -23,6 +23,13 @@ export const ease = {
 
 export const ms = { press: 100, release: 160, exit: 150, enter: 220, sheetOpen: 300, sheetClose: 200 } as const;
 
+/**
+ * `unstable_pressDelay` for rows and cards in scroll views: the pressed look waits this long, so flinging a
+ * list doesn't flash the row under the finger (UIScrollView's delaysContentTouches). A quick tap still
+ * shows it. Not for buttons, chips or tab bars.
+ */
+export const ROW_PRESS_DELAY = 130;
+
 /** Opacity only, so it stays under Reduce Motion (nothing moves). */
 export const fadeIn = FadeIn.duration(ms.enter).easing(ease.out).reduceMotion(ReduceMotion.Never);
 export const fadeOut = FadeOut.duration(ms.exit).easing(ease.out).reduceMotion(ReduceMotion.Never);

@@ -13,6 +13,7 @@ import { guardWrite, useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { ActionSheet, Avatar, Chip, EmptyState, ScreenHeader, Skeleton, Text } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { BookmarkEditSheet } from './BookmarkEditSheet';
 import { mergeLabels, showSnippet } from './labels';
 import { removeBookmark, useBookmarkLabels, useBookmarks } from './queries';
@@ -154,6 +155,7 @@ function BookmarkCard({ b, onLongPress }: { b: Bookmark; onLongPress?: () => voi
   const meta = [b.author?.name, ago(b.date)].filter(Boolean).join(' · ');
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[b.labels.join(', '), b.title, showSnippet(b) && b.snippet, b.note, meta]
         .filter(Boolean)

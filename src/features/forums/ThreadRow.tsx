@@ -5,6 +5,7 @@ import { ago } from '@/lib/format';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { Avatar, Icon, PostCount, PrefixChip, Text, UnreadDot } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 
 /** One thread in a list: author avatar, prefix, title, who posted, post count and when. Opens the thread. */
 export function ThreadRow({
@@ -35,6 +36,7 @@ export function ThreadRow({
   const replies = thread.replies;
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[
         thread.unread && s.common.unread,

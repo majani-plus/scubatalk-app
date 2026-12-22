@@ -12,6 +12,7 @@ import { useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { avatarColors, Button, Chip, EmptyState, Icon, ScreenHeader, Skeleton, Text } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { monogram } from './monogram';
 import { type ResourceSource, useResourceList } from './queries';
 import { sr } from './strings';
@@ -129,6 +130,7 @@ function ResourceCard({ r }: { r: ResourceSummary }) {
   const stats = resourceStats(r.rating, r.downloads, r.updated);
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[r.title, r.version, r.moderated && sr.awaiting, r.tagLine, stats.label]
         .filter(Boolean)

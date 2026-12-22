@@ -1,6 +1,7 @@
 import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, type PressableProps, StyleSheet, View, type ViewProps } from 'react-native';
 import { useTheme } from '@/theme';
+import { ROW_PRESS_DELAY } from './motion';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
@@ -66,6 +67,7 @@ export function Row({ title, subtitle, icon, unread, trailing, chevron, a11yExtr
   const label = [unread && 'Unread', title, subtitle, a11yExtra].filter(Boolean).join(', ');
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={label}
       onPress={onPress}

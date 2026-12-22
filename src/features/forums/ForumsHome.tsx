@@ -11,6 +11,7 @@ import { useForumList } from '@/sdk/hooks';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { EmptyState, Icon, Skeleton, TabTitle, Text, UnreadDot, useTabScrollToTop } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { ChatEntry } from '@/features/chat/ChatEntry';
 import { WatchedCarousel } from './WatchedCarousel';
 
@@ -92,6 +93,7 @@ export function ForumsHome() {
           const n = item.cat.forums.filter((f) => f.type === 'forum').length;
           return (
             <Pressable
+              unstable_pressDelay={ROW_PRESS_DELAY}
               accessibilityRole="button"
               accessibilityState={{ expanded: item.open }}
               accessibilityLabel={`${item.cat.title}, ${s.forums.forumsCount(n)}`}
@@ -125,6 +127,7 @@ function ForumRow({ forum, first, last }: { forum: ForumNode; first: boolean; la
   const line = [lp?.threadTitle, lp?.user?.name, ago(lp?.date)].filter(Boolean).join(' · ');
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[forum.unread && s.common.unread, forum.title, line].filter(Boolean).join(', ')}
       onPress={() => router.push({ pathname: '/forum/[id]', params: { id: forum.id, title: forum.title } })}

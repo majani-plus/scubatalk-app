@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SegmentedTabs } from '../Inputs';
 
+jest.mock('react-native-reanimated', () => jest.requireActual('../../../test/reanimated-mock'));
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn() }));
 
 const options = [

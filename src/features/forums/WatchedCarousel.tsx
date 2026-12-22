@@ -7,6 +7,7 @@ import { useSession } from '@/sdk/session';
 import { s } from '@/strings';
 import { makeStyles } from '@/theme';
 import { Avatar, Button, PostCount, SectionHeader, Text } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 
 /** "Pick up where you left off": unread watched threads. First card harbour, the rest surface; the next one peeks. */
 export function WatchedCarousel() {
@@ -40,6 +41,7 @@ function Card({ thread, first }: { thread: ThreadSummary; first: boolean }) {
   const lp = thread.lastPost;
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[
         s.common.unread,

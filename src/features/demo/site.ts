@@ -345,10 +345,10 @@ function searchResults(q: string, member?: number) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = THREADS.flatMap((t) => t.posts.map((x, i) => ({ t, x, i })))
     // As on the site: the title is searched with the first post only (that result is the "Thread").
-    .filter(({ t, x, i }) =>
-      member
-        ? MEMBERS[x.by].id === member
-        : words.every((w) => `${i ? '' : t.title} ${x.html}`.toLowerCase().includes(w)),
+    .filter(
+      ({ t, x, i }) =>
+        (!member || MEMBERS[x.by].id === member) &&
+        words.every((w) => `${i ? '' : t.title} ${x.html}`.toLowerCase().includes(w)),
     )
     .sort((a, b) => a.x.ago - b.x.ago)
     .slice(0, 12);
@@ -490,6 +490,8 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
     ['GET', '/forums/', () => html(forumList())],
     ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]))],
     ['GET', '/watched/forums', () => html(watchedForums())],
+    // "Mark all read" (the Unread feed). Nothing to change: the demo's unread list stays as it was.
+    ['POST', '/forums/-/mark-read', () => json()],
     [
       'GET',
       /^\/watched\/threads/,
@@ -532,9 +534,34 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
     [
       'POST',
       '/search/search',
-      () => json({ redirect: `${ORIGIN}${BASE}/search/77/?q=${encodeURIComponent(field(lastBody, 'keywords'))}` }),
+      () => {
+        // "Posted by": one username, as the site answers an unknown one.
+        const name = field(lastBody, 'c[users]').trim();
+        const by = name && Object.values(MEMBERS).find((m) => m.name.toLowerCase() === name.toLowerCase());
+        if (name && !by) return reply.xfError(`The following members could not be found: ${name}.`);
+        const q = encodeURIComponent(field(lastBody, 'keywords'));
+        return json({ redirect: `${ORIGIN}${BASE}/search/77/?q=${q}${by ? `&u=${by.id}` : ''}` });
+      },
     ],
-    ['GET', /^\/search\/77\//, (r) => html(searchResults(new URL(r.url).searchParams.get('q') ?? ''))],
+    [
+      'GET',
+      /^\/search\/77\//,
+      (r) => {
+        const p = new URL(r.url).searchParams;
+        return html(searchResults(p.get('q') ?? '', n(p.get('u') ?? '0') || undefined));
+      },
+    ],
+    [
+      'GET',
+      /^\/members\/find/,
+      (r) => {
+        const q = (new URL(r.url).searchParams.get('q') ?? '').toLowerCase();
+        const hits = Object.values(MEMBERS).filter((m) => m.name.toLowerCase().startsWith(q));
+        return json({
+          results: hits.map((m) => ({ id: m.name, text: m.name, iconHtml: `<span data-user-id="${m.id}"></span>` })),
+        });
+      },
+    ],
     [
       'GET',
       /^\/search\/member\?user_id=(\d+)/,

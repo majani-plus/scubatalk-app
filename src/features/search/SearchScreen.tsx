@@ -3,10 +3,10 @@ import { openResult } from '@/features/content/links';
 import { useContentFilters } from '@/features/safety/filters';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { SearchResult } from 'scubatalk-sdk';
+import { isScubaTalkError, type SearchResult } from 'scubatalk-sdk';
 import { ago, idParam } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { s } from '@/strings';
@@ -26,6 +26,7 @@ import {
   type TextVariant,
   useTabScrollToTop,
 } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { splitHighlights } from './highlight';
 import { clearFilter, filterChips, NO_FILTERS, type SearchFilters } from './filters';
 import { FiltersSheet } from './FiltersSheet';
@@ -33,6 +34,10 @@ import { type SearchOptions, searchQueryOptions, useMemberSearch, useSearch } fr
 import { ss } from './strings';
 
 type Scope = keyof typeof ss.scopes;
+
+/** The site's own sentence for bad input ("The following members could not be found: x."), else the usual message. */
+const siteMessage = (e: unknown) =>
+  (isScubaTalkError(e, ['NOT_FOUND', 'VALIDATION']) && e.details[0]) || errorMessage(e);
 const SCOPES = Object.keys(ss.scopes) as Scope[];
 
 // Threads and posts are one content type on the site ("post"), so Threads/Posts filter the loaded pages.
@@ -86,14 +91,19 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
   // Search on submit only: the SDK paces requests and the site rate-limits searches.
   const qc = useQueryClient();
   const q = useSearch(scope === 'members' ? '' : submitted, scope === 'members' ? { order } : opts);
-  const submit = () => {
-    const k = text.trim();
-    const m = byOpen ? byText.trim() : '';
-    // Same search again: search afresh from page 1 (the results never go stale on their own).
-    if (k === submitted && m === member) void qc.resetQueries({ queryKey: ['search', k, searchQueryOptions(opts)] });
+  const k = text.trim();
+  const m = scope !== 'members' && byOpen ? byText.trim() : '';
+  // Keywords, or just a member ("Posted by"): the site searches either.
+  const canSearch = !!k || !!m;
+  /** `again`: the same search runs afresh from page 1 (results never go stale on their own). */
+  const run = (again: boolean) => {
+    if (!canSearch) return;
+    if (again && k === submitted && m === member)
+      void qc.resetQueries({ queryKey: ['search', k, searchQueryOptions(opts)] });
     setSubmitted(k);
     setMember(m);
   };
+  const submit = () => run(true);
   const searched = !!submitted || !!member;
   const all = q.data?.pages.flatMap((p) => p.items) ?? [];
   const content = useContentFilters();
@@ -232,17 +242,29 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
             </ScrollView>
           )}
           {showFilters && scope !== 'members' && byOpen && (
-            <TextField
-              label={ss.postedBy}
-              placeholder={ss.postedByPlaceholder}
-              value={byText}
-              onChangeText={setByText}
-              onSubmitEditing={submit}
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
+            <View style={st.by}>
+              <TextField
+                label={ss.postedBy}
+                placeholder={ss.postedByPlaceholder}
+                value={byText}
+                onChangeText={setByText}
+                onSubmitEditing={submit}
+                returnKeyType="search"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <MemberSuggestions text={byText} onPick={setByText} />
+            </View>
           )}
+          <Button
+            testID="search-submit"
+            icon="search"
+            title={ss.search}
+            block
+            disabled={!canSearch}
+            loading={scope !== 'members' && searched && q.isFetching && !q.isFetchingNextPage}
+            onPress={submit}
+          />
           {scope !== 'members' && searched && (
             <View style={st.filters}>
               <Chip
@@ -275,7 +297,7 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
             <EmptyState
               icon="error"
               title={ss.error}
-              text={errorMessage(q.error)}
+              text={siteMessage(q.error)}
               action={s.common.retry}
               onAction={() => void q.refetch()}
             />
@@ -316,6 +338,8 @@ export function SearchScreen({ scoped }: { scoped?: boolean }) {
       onApply={(f) => {
         setFilters(f);
         setSheetOpen(false);
+        // "Show results" searches too, unless there's nothing to search for yet (the start text says so).
+        run(false);
       }}
       onClose={() => setSheetOpen(false)}
     />
@@ -372,6 +396,7 @@ function ResultRow({
     );
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={(inThread
         ? [meta, result.snippet]
@@ -467,6 +492,9 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   searchInput: { flex: 1, color: t.colors.ink, paddingVertical: t.space.m },
+  by: { gap: t.space.s },
+  hits: { borderRadius: t.radius.tile, backgroundColor: t.colors.surface, overflow: 'hidden' },
+  hit: { flexDirection: 'row', alignItems: 'center', gap: t.space.m, padding: t.space.m, minHeight: t.size.touchMin },
   hint: { marginTop: t.space.xxl },
   row: { gap: t.space.xs, padding: t.space.l, backgroundColor: t.colors.surface },
   top: { borderTopLeftRadius: t.radius.rowGroup, borderTopRightRadius: t.radius.rowGroup },
@@ -497,6 +525,7 @@ function MemberResults({ prefix }: { prefix: string }) {
     <View style={{ gap: t.space.s }}>
       {q.data.map((m) => (
         <Pressable
+          unstable_pressDelay={ROW_PRESS_DELAY}
           key={m.id}
           accessibilityRole="button"
           accessibilityLabel={m.name}
@@ -512,6 +541,43 @@ function MemberResults({ prefix }: { prefix: string }) {
         >
           <Avatar name={m.name} url={m.avatarUrl} />
           <Text variant="headline">{m.name}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Members whose names start with the "Posted by" text (2+ characters, debounced); a tap fills the field. */
+function MemberSuggestions({ text, onPick }: { text: string; onPick: (name: string) => void }) {
+  const t = useTheme();
+  const st = useStyles();
+  const typed = text.trim();
+  const [prefix, setPrefix] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setPrefix(typed), 300);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  const q = useMemberSearch(prefix);
+  // Gone once a name is picked (or typed in full).
+  const hits =
+    typed.length >= 2 && !q.data?.some((m) => m.name.toLowerCase() === typed.toLowerCase())
+      ? (q.data ?? []).slice(0, 5)
+      : [];
+  if (!hits.length) return null;
+  return (
+    <View style={st.hits}>
+      {hits.map((m) => (
+        <Pressable
+          key={m.id}
+          accessibilityRole="button"
+          accessibilityLabel={m.name}
+          onPress={() => onPick(m.name)}
+          style={({ pressed }) => [st.hit, pressed && { backgroundColor: t.colors.fill }]}
+        >
+          <Avatar name={m.name} url={m.avatarUrl} size={t.size.avatarSm} />
+          <Text variant="bodyUI" numberOfLines={1} style={st.flex}>
+            {m.name}
+          </Text>
         </Pressable>
       ))}
     </View>

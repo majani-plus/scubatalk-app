@@ -2,10 +2,11 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { AccountStatusBanner } from '@/features/account/AccountStatusBanner';
 import { SessionChecking } from '@/features/account/SessionChecking';
 import { useContentFilters } from '@/features/safety/filters';
+import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MediaSummary, ThreadSummary } from 'scubatalk-sdk';
@@ -17,6 +18,7 @@ import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import {
   Avatar,
+  Button,
   EmptyState,
   IconButton,
   PostCount,
@@ -26,7 +28,8 @@ import {
   Text,
   useTabScrollToTop,
 } from '@/ui';
-import { type ThreadFeed, useMediaFeed, useThreadFeed } from './queries';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
+import { type ThreadFeed, useMarkAllRead, useMediaFeed, useThreadFeed } from './queries';
 import { sf } from './strings';
 
 type Tab = ThreadFeed | 'media';
@@ -56,6 +59,21 @@ export function NewFeedScreen() {
   const q = tab === 'media' ? media : threads;
   const pull = usePullRefresh(q.refetch, ['feed', tab]);
   const pages: { items: Item[] }[] = q.data?.pages ?? [];
+  const markAll = useMarkAllRead();
+  const confirmMarkAll = () => {
+    // Up to when the list was loaded: posts that came in since stay unread.
+    const before = new Date(threads.data?.pages[0]?.at ?? threads.dataUpdatedAt);
+    Alert.alert(sf.markAll.title, sf.markAll.text, [
+      { text: sf.markAll.cancel, style: 'cancel' },
+      {
+        text: sf.markAll.action,
+        onPress: () =>
+          markAll.mutate(before, {
+            onSuccess: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+          }),
+      },
+    ]);
+  };
   const filters = useContentFilters();
   const items = (guest ? [] : pages.flatMap((p) => p.items)).filter(
     (x) =>
@@ -100,6 +118,26 @@ export function NewFeedScreen() {
           </View>
           <AccountStatusBanner />
           <SegmentedTabs options={TABS} value={tab} onChange={setTab} />
+          {tab === 'unread' && !guest && items.length > 0 && (
+            <View style={st.titleRow}>
+              <Text variant="subhead" color="ink3" tabular style={st.flex}>
+                {sf.unreadCount(items.length, !!q.hasNextPage)}
+              </Text>
+              <Button
+                small
+                variant="tonal"
+                icon="markRead"
+                title={sf.markAll.action}
+                loading={markAll.isPending}
+                onPress={confirmMarkAll}
+              />
+            </View>
+          )}
+          {tab === 'unread' && markAll.isError && (
+            <Text variant="footnote" color="actionText" accessibilityLiveRegion="polite">
+              {errorMessage(markAll.error)}
+            </Text>
+          )}
           {/* The list remounts per tab: states shown at once stay put, ones arriving after a load fade in. */}
           <LayoutAnimationConfig skipEntering>
             {guest && checking ? (
@@ -145,6 +183,7 @@ function ThreadCard({ thread, jump }: { thread: ThreadSummary; jump: boolean }) 
   const meta = [who?.name, ago(lp?.date ?? thread.startDate)].filter(Boolean).join(' · ');
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[
         thread.unread && s.common.unread,
@@ -198,6 +237,7 @@ function MediaCard({ item }: { item: MediaSummary }) {
   const meta = [item.author?.name, ago(item.date)].filter(Boolean).join(' · ');
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="link"
       accessibilityLabel={[sf.media, item.title, meta].filter(Boolean).join(', ')}
       onPress={() => router.push({ pathname: '/media/[id]', params: { id: item.id } })}
