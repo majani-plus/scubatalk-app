@@ -9,9 +9,10 @@ import { USER_AGENT } from '@/sdk/client';
  */
 export async function openSiteFile(url: string) {
   const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-  if (!res.ok) throw new Error(`ScubaBoard answered ${res.status}`);
   const type = res.headers.get('content-type') ?? '';
+  // The site's own page explains a login wall or a missing permission better than an error can.
   if (type.includes('text/html')) return openSitePage(url);
+  if (!res.ok) throw new Error(`ScubaBoard answered ${res.status}`);
   const file = new File(Paths.cache, downloadName(res.headers.get('content-disposition'), res.url || url));
   if (file.exists) file.delete();
   file.create();
