@@ -56,7 +56,7 @@ private func timedConnect(_ address: String, host: String, tls: Bool, queue: Dis
     switch state {
     case .ready: done.signal()
     case .failed(let e), .waiting(let e):
-      error = "\(e)"
+      if case .posix(let code) = e { error = String(cString: strerror(code.rawValue)) } else { error = "\(e)" }
       done.signal()
     default: break
     }

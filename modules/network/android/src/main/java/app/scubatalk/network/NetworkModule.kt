@@ -7,6 +7,7 @@ import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 import kotlin.concurrent.thread
@@ -48,7 +49,8 @@ class NetworkModule : Module() {
       tls.use { it.startHandshake() }
       r["tls"] = true
     } catch (e: Exception) {
-      r["error"] = e.toString()
+      // Not e.toString(): it names this phone's own address, which doesn't belong in a copied report.
+      r["error"] = if (e is SocketTimeoutException) "timed out" else e.message?.substringAfterLast(": ") ?: e.javaClass.simpleName
     } finally {
       r["ms"] = ms()
       runCatching { socket.close() }
