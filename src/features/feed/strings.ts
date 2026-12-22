@@ -18,4 +18,12 @@ export const sf = {
   emptyText: 'Pull down to check again.',
   loadError: "Couldn't load this feed",
   media: 'Media',
+  /** `more`: further pages exist, so the count is a lower bound. */
+  unreadCount: (n: number, more: boolean) => `${n}${more ? '+' : ''} unread ${n === 1 && !more ? 'thread' : 'threads'}`,
+  markAll: {
+    action: 'Mark all read',
+    title: 'Mark everything read?',
+    text: 'Every forum and thread on ScubaBoard will be marked read, not just the ones listed here.',
+    cancel: 'Cancel',
+  },
 } as const;

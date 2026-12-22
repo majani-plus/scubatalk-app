@@ -4,6 +4,18 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+### New
+
+- Feed: "Mark all read" on the Unread tab marks every forum and thread read on ScubaBoard, after you confirm.
+- Search: a Search button under the filters, and member suggestions as you type under "Posted by".
+
+### Fixed
+
+- Search: searching by member alone works from the Search button and from "Show results" in the filters, and an unknown username says so.
+- Showing a post you hid now unhides it for good, and hiding a blocked member's post you'd shown collapses it again (feedback #108).
+- Rows and cards no longer flash their pressed look while you scroll a list.
+- The Feed and Settings tabs slide their highlight to the tab you pick.
+
 ## 1.1.4 (build 21), 2026-12-21
 
 ### New
