@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Image, ScrollView, View } from 'react-native';
+import { Image, Pressable, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLinkHandling } from '@/lib/links';
 import { storage } from '@/services/storage';
 import { s } from '@/strings';
 import { makeStyles, type ThemeColors, useTheme } from '@/theme';
@@ -57,6 +58,7 @@ export function OnboardingScreen() {
             </Text>
           </View>
         ))}
+        <OpenLinksRow />
         <View style={sty.notice}>
           <Text variant="footnote" color="ink2">
             {s.unofficial}
@@ -75,6 +77,51 @@ export function OnboardingScreen() {
     </ScrollView>
   );
 }
+
+/** Android 12+: ScubaBoard links open in the app only after the user selects the domain in Android's settings. */
+function OpenLinksRow() {
+  const t = useTheme();
+  const sty = useStyles();
+  const links = useLinkHandling();
+  if (!links.supported) return null;
+  const on = !!links.enabled;
+  return (
+    <Pressable
+      onPress={links.openSettings}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={`${OPEN_LINKS.title}. ${OPEN_LINKS.note}`}
+      accessibilityHint={OPEN_LINKS.hint}
+      style={sty.benefit}
+    >
+      <View style={[sty.tile, { backgroundColor: t.colors.container }]}>
+        <Icon name="link" color="navy" size={18} />
+      </View>
+      <View style={sty.flex}>
+        <Text variant="bodyUI" weight="700">
+          {OPEN_LINKS.title}
+        </Text>
+        <Text variant="footnote" color="ink2">
+          {OPEN_LINKS.note}
+        </Text>
+      </View>
+      {/* Android decides: the switch only mirrors its setting and opens the screen that changes it. */}
+      <Switch
+        value={on}
+        onValueChange={links.openSettings}
+        trackColor={{ true: t.colors.harbour, false: t.colors.fillStrong }}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
+    </Pressable>
+  );
+}
+
+const OPEN_LINKS = {
+  title: 'Open ScubaBoard links in ScubaTalk',
+  note: 'Links from email, messages and the browser open here.',
+  hint: "Opens Android's Open by default settings",
+};
 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.navy },

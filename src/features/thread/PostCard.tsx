@@ -18,6 +18,7 @@ import { ReactionIcon } from './ReactionIcon';
 import { ReactionPicker, reactionChoices } from './ReactionPicker';
 import { reactionSummary } from './reactions';
 import { VoteBar } from './VoteBar';
+import { noteEngagement } from '@/features/review/review';
 import * as Haptics from 'expo-haptics';
 
 type Props = {
@@ -69,6 +70,7 @@ export const PostCard = memo(function PostCard({
     try {
       const r = await db.posts.react(post.id, id);
       patchPost(post.id, { myReactionId: r.reactionId ?? undefined });
+      if (r.reactionId) noteEngagement('reaction');
     } catch (e) {
       patchPost(post.id, { myReactionId: mine });
       setReactError(errorMessage(e));
