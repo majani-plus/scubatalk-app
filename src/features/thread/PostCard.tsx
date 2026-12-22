@@ -5,7 +5,7 @@ import Animated, { Keyframe, ReduceMotion } from 'react-native-reanimated';
 import { parseContent, type Post } from 'scubatalk-sdk';
 import { toPlainText } from 'scubatalk-sdk';
 import { PostAttachments, PostContent, PostErrorBoundary } from '@/features/content/PostContent';
-import { useContentFilters } from '@/features/safety/filters';
+import { unhidePost, useContentFilters } from '@/features/safety/filters';
 import { ago } from '@/lib/format';
 import { guardWrite, useSession } from '@/sdk/session';
 import { st as s } from '@/strings';
@@ -79,9 +79,16 @@ export const PostCard = memo(function PostCard({
   const summary = reactionSummary(post);
   const short = collapsed && !open;
 
+  const hidden = filters.isHidden(post.id);
+  // Hiding a post you'd shown (a blocked member's, say) collapses it again.
+  const [wasHidden, setWasHidden] = useState(hidden);
+  if (hidden !== wasHidden) {
+    setWasHidden(hidden);
+    if (hidden) setReveal(false);
+  }
   const reason = filters.isBlocked(post.author.id)
     ? s.thread.blocked
-    : filters.isHidden(post.id)
+    : hidden
       ? s.thread.hidden
       : filters.matchesKeyword(plain)
         ? s.thread.filtered
@@ -92,7 +99,16 @@ export const PostCard = memo(function PostCard({
         <Text variant="footnote" color="ink2" style={st.flex}>
           {reason}
         </Text>
-        <Button small variant="plain" title={s.thread.show} onPress={() => setReveal(true)} />
+        <Button
+          small
+          variant="plain"
+          title={s.thread.show}
+          onPress={() => {
+            // Your own hide is undone for good; a block, a filtered word or a hide for everyone still apply.
+            if (filters.hiddenByYou(post.id)) unhidePost(post.id);
+            setReveal(true);
+          }}
+        />
       </View>
     );
 

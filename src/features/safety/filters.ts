@@ -26,7 +26,8 @@ export function useContentFilters() {
   const keywords = parse<string[]>(keywordsRaw, [])
     .map((k) => k.toLowerCase())
     .filter(Boolean);
-  const hidden = new Set([...parse<number[]>(hiddenRaw, []), ...(remote?.hiddenPosts ?? [])]);
+  const mine = new Set(parse<number[]>(hiddenRaw, []));
+  const hidden = new Set([...mine, ...(remote?.hiddenPosts ?? [])]);
   const matches = (text: string) => {
     if (!keywords.length) return false;
     const lower = text.toLowerCase();
@@ -37,6 +38,8 @@ export function useContentFilters() {
     hides: (userId: number | undefined, text: string) => (userId !== undefined && blocked.has(userId)) || matches(text),
     isBlocked: (userId?: number) => userId !== undefined && blocked.has(userId),
     isHidden: (postId: number) => hidden.has(postId),
+    /** Hidden by this member ("Hide this post"), which they can undo; not one hidden for everyone. */
+    hiddenByYou: (postId: number) => mine.has(postId),
     matchesKeyword: (text: string) => {
       if (!keywords.length) return false;
       const lower = text.toLowerCase();
@@ -118,4 +121,5 @@ export function reconcileStored(userId: number, site: number[]): number[] {
   return r.push;
 }
 export const hidePost = (postId: number) => toggle(HIDDEN, postId, true);
+export const unhidePost = (postId: number) => toggle(HIDDEN, postId, false);
 export const setKeywords = (words: string[]) => storage.set(KEYWORDS, JSON.stringify(words));
