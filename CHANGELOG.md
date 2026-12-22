@@ -4,34 +4,35 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
-## 1.2.0 (build 23), 2026-12-22
+## 1.2.0 (build 24), 2026-12-22
 
 ### New
 
 - Feed: "Mark all read" on the Unread tab marks every forum and thread read on ScubaBoard, after you confirm.
 - Search: a Search button under the filters, and member suggestions as you type under "Posted by".
-- Android: ScubaBoard links from email, messages and the browser can open in ScubaTalk (switch in onboarding and Settings, which opens Android's "Open by default" page).
-- Settings › Advanced › Connection test: checks each of ScubaBoard's addresses from your phone, with a result you can copy and send us.
+- Android: ScubaBoard links from email, messages and the browser can open in ScubaTalk (switch in onboarding and App settings, which opens Android's "Open by default" page).
+- App settings › Advanced › Connection test: checks each of ScubaBoard's addresses from your phone, with a result you can copy and send us.
 - ScubaTalk may ask for a rating now and then (the stores' own prompt, at most a few times a year); Me › Help › Rate ScubaTalk any time.
 
 ### Changed
 
-- Me: tap your name to open your profile. New sections: Your activity (posts and threads, bookmarks, followers, following, your media and resources), Browse, Account, Settings, Help (suggest an idea, report a problem, contact us, rate ScubaTalk) and About.
+- Me: tap your name to open your profile. New sections: Your activity (posts and threads, bookmarks, followers, following, your media and resources), Settings (Account, App settings), Help (suggest an idea, report a problem, contact us, rate ScubaTalk) and About.
+- Forums: the media gallery and the resource library open from the top of the Forums tab.
 - Account settings and sign out moved to Me › Account; version, What's New and the legal pages moved to Me › About.
-- Settings: new Advanced section with "Prefer IPv4 for ScubaBoard", the connection test and crash reports.
+- App settings (was Settings): new Advanced section with "Prefer IPv4 for ScubaBoard", the connection test and crash reports.
 - Profile: no Settings button on your own profile.
 - Every tab's title shows the ScubaTalk symbol.
 - Resources: Download shows the file's name and size and asks first, then a progress bar with Cancel and a reminder to keep the screen open. Leaving the screen stops the download. Files come over the same IPv4-first connection as the rest of the app.
 
 ### Fixed
 
-- ScubaBoard pages opened in the app, and on iPhone every connection, now try IPv4 first too, for networks where ScubaBoard's IPv6 address hangs (some mobile carriers). Settings › Advanced can turn this off.
+- ScubaBoard pages opened in the app, and on iPhone every connection, now try IPv4 first too, for networks where ScubaBoard's IPv6 address hangs (some mobile carriers). App settings › Advanced can turn this off.
 - Resources: a file hosted on ScubaBoard downloads in the app and opens in the share sheet, instead of a browser that might not connect.
 - Media: "Open on ScubaBoard" opens the page in the app.
 - Search: searching by member alone works from the Search button and from "Show results" in the filters, and an unknown username says so. Errors name the member instead of showing empty quotes.
 - Showing a post you hid now unhides it for good, and hiding a blocked member's post you'd shown collapses it again (feedback #108).
 - Rows and cards no longer flash their pressed look while you scroll a list.
-- The Feed and Settings tabs slide their highlight to the tab you pick.
+- The Feed and App settings tabs slide their highlight to the tab you pick.
 
 ## 1.1.4 (build 21), 2026-12-21
 

@@ -10,9 +10,11 @@ import { errorMessage } from '@/sdk/query';
 import { useForumList } from '@/sdk/hooks';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { EmptyState, Icon, Skeleton, TabTitle, Text, UnreadDot, useTabScrollToTop } from '@/ui';
+import { EmptyState, Icon, ListGroup, Row, Skeleton, TabTitle, Text, UnreadDot, useTabScrollToTop } from '@/ui';
 import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { ChatEntry } from '@/features/chat/ChatEntry';
+import { sm } from '@/features/media/strings';
+import { sr } from '@/features/resources/strings';
 import { WatchedCarousel } from './WatchedCarousel';
 
 type Item =
@@ -77,6 +79,10 @@ export function ForumsHome() {
               </View>
               <WatchedCarousel />
               <ChatEntry />
+              <ListGroup style={st.browse}>
+                <Row title={sm.entry} icon="photo" chevron onPress={() => router.push('/media')} />
+                <Row title={sr.title} icon="list" chevron onPress={() => router.push('/resources')} />
+              </ListGroup>
               {q.isPending && <ListSkeleton />}
               {q.isError && !q.data && (
                 <EmptyState
@@ -178,6 +184,7 @@ function ListSkeleton() {
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s, marginBottom: t.space.l },
+  browse: { marginTop: t.space.l },
   category: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -20,7 +20,7 @@ export const WHATS_NEW: { version: string; items: WhatsNewItem[] } = {
     {
       icon: 'me',
       title: 'A tidier Me tab',
-      text: 'Your posts and threads, bookmarks and followers are right on the Me tab, with Account, Settings, Help and About.',
+      text: 'Your posts and threads, bookmarks and followers are right on the Me tab, with Settings, Help and About. The media gallery and resources are on Forums.',
     },
     {
       icon: 'markRead',
@@ -40,13 +40,13 @@ export const WHATS_NEW: { version: string; items: WhatsNewItem[] } = {
     {
       icon: 'offline',
       title: 'Connects on more networks',
-      text: 'ScubaTalk reaches ScubaBoard on mobile networks where its IPv6 address hangs. Having trouble? Me › Settings › Connection test.',
+      text: 'ScubaTalk reaches ScubaBoard on mobile networks where its IPv6 address hangs. Having trouble? Me › App settings › Connection test.',
       posts: [100],
     },
     {
       icon: 'link',
       title: 'Open ScubaBoard links here',
-      text: 'Links to ScubaBoard from email, messages or the browser can open in ScubaTalk: Me › Settings.',
+      text: 'Links to ScubaBoard from email, messages or the browser can open in ScubaTalk: Me › App settings.',
       android: true,
     },
     {

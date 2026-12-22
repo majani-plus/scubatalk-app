@@ -81,7 +81,6 @@ export const sa = {
     yourActivity: 'Your activity',
     yourMedia: 'Your media',
     yourResources: 'Your resources',
-    browse: 'Browse',
   },
 } as const;
 
