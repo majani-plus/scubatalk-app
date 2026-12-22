@@ -18,7 +18,7 @@ appId: app.scubatalk
 - takeScreenshot: 12-messages
 - tapOn: "Back"
 - tapOn: "Me"
-- tapOn: "View profile"
+- tapOn: ".*View profile.*"
 - extendedWaitUntil: { visible: ".*${LOGIN}.*", timeout: 30000 }
 - takeScreenshot: 13-profile
 - scrollUntilVisible:
@@ -41,8 +41,10 @@ appId: app.scubatalk
 - tapOn: ".*Resources.*"
 - takeScreenshot: 17-resources
 - tapOn: "Back"
-- tapOn: ".*Settings.*"
+- tapOn: "Settings"
 - takeScreenshot: 18-settings
+- tapOn: "Back"
+- tapOn: "Account"
 - tapOn: ".*Two-step.*"
 - takeScreenshot: 19-two-step
 - tapOn: "Back"

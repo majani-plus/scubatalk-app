@@ -77,7 +77,11 @@ export const sa = {
     guestTitle: 'Log in to join in',
     guestText: 'You can read everything as a guest. Log in to reply, react, watch threads and get alerts.',
     login: 'Log in',
-    signOut: 'Sign out and erase local data',
+    viewProfile: (name: string) => `${name}, view your profile`,
+    yourActivity: 'Your activity',
+    yourMedia: 'Your media',
+    yourResources: 'Your resources',
+    browse: 'Browse',
   },
 } as const;
 

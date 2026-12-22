@@ -1,13 +1,18 @@
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import type { ReactNode } from 'react';
 import { AccountStatusBanner } from './AccountStatusBanner';
 import { SessionChecking } from './SessionChecking';
-import { Platform, ScrollView, type ScrollViewInstance, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/sdk/session';
 import { sb } from '@/features/bookmarks/strings';
 import { sm } from '@/features/media/strings';
 import { sp } from '@/features/profile/strings';
 import { sr } from '@/features/resources/strings';
+import { openStoreReviewPage } from '@/features/review/review';
+import { Label } from '@/features/settings/account/AccountForm';
+import { bugReportUrl, IDEA_URL } from '@/features/settings/appInfo';
 import { ss } from '@/features/settings/strings';
 import { s, sa } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
@@ -16,6 +21,7 @@ import {
   Button,
   Card,
   EmptyState,
+  Icon,
   ListGroup,
   Row,
   TabTitle,
@@ -31,6 +37,7 @@ export function MeScreen() {
   const { loggedIn, checking, user } = useSession();
   const tabSpace = useTabBarSpace();
   const list = useTabScrollToTop<ScrollViewInstance>();
+  const me = loggedIn && user ? user : undefined;
   return (
     <ScrollView
       ref={list}
@@ -48,21 +55,22 @@ export function MeScreen() {
         <TabTitle title={s.tabs.me} />
       </View>
       <AccountStatusBanner />
-      {loggedIn && user ? (
-        <>
-          <Card style={st.user}>
-            <Avatar name={user.name} url={user.avatarUrl} size={56} />
-            <Text variant="title3" style={st.flex}>
-              {user.name}
-            </Text>
-          </Card>
-          <Button
-            variant="tonal"
-            title={sp.viewProfile}
-            icon="me"
-            onPress={() => router.push({ pathname: '/member/[id]', params: { id: user.id } })}
-          />
-        </>
+      {me ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={sa.me.viewProfile(me.name)}
+          onPress={() => router.push({ pathname: '/member/[id]', params: { id: me.id } })}
+        >
+          {({ pressed }) => (
+            <Card style={[st.user, pressed && st.pressed]}>
+              <Avatar name={me.name} url={me.avatarUrl} size={56} />
+              <Text variant="title3" style={st.flex}>
+                {me.name}
+              </Text>
+              <Icon name="chevron" size={14} color="iconMuted" />
+            </Card>
+          )}
+        </Pressable>
       ) : checking ? (
         <SessionChecking />
       ) : (
@@ -71,11 +79,78 @@ export function MeScreen() {
           <Button title={sa.me.login} block onPress={() => router.push('/login')} />
         </View>
       )}
-      <ListGroup>
-        {loggedIn && <Row title={sb.title} icon="bookmark" chevron onPress={() => router.push('/bookmarks')} />}
+      {me && (
+        <Section label={sa.me.yourActivity}>
+          <Row
+            icon="forum"
+            title={sp.postsAndThreads}
+            chevron
+            onPress={() => router.push({ pathname: '/member/[id]/activity', params: { id: me.id } })}
+          />
+          <Row title={sb.title} icon="bookmark" chevron onPress={() => router.push('/bookmarks')} />
+          <Row
+            icon="follow"
+            title={sp.followers}
+            chevron
+            onPress={() => router.push({ pathname: '/member/[id]/followers', params: { id: me.id } })}
+          />
+          <Row
+            icon="follow"
+            title={sp.followingList}
+            chevron
+            onPress={() => router.push({ pathname: '/member/[id]/following', params: { id: me.id } })}
+          />
+          <Row
+            icon="photo"
+            title={sa.me.yourMedia}
+            chevron
+            onPress={() => router.push({ pathname: '/media', params: { member: me.id, name: me.name } })}
+          />
+          <Row
+            icon="list"
+            title={sa.me.yourResources}
+            chevron
+            onPress={() => router.push({ pathname: '/resources', params: { author: me.id, name: me.name } })}
+          />
+        </Section>
+      )}
+      <Section label={sa.me.browse}>
         <Row title={sm.entry} icon="photo" chevron onPress={() => router.push('/media')} />
         <Row title={sr.title} icon="list" chevron onPress={() => router.push('/resources')} />
+      </Section>
+      {me && (
+        <Section label={ss.account}>
+          <Row title={ss.account} icon="me" chevron onPress={() => router.push('/account' as Href)} />
+        </Section>
+      )}
+      <Section label={ss.title}>
         <Row title={ss.title} icon="settings" chevron onPress={() => router.push('/settings')} />
+      </Section>
+      <Section label={ss.help}>
+        <Row
+          title={ss.suggestIdea}
+          subtitle={ss.feedbackBoard}
+          icon="new"
+          chevron
+          onPress={() => WebBrowser.openBrowserAsync(IDEA_URL)}
+        />
+        <Row
+          title={ss.reportProblem}
+          icon="error"
+          chevron
+          onPress={() => WebBrowser.openBrowserAsync(bugReportUrl())}
+        />
+        <Row
+          title={ss.contact}
+          subtitle={ss.email}
+          icon="messages"
+          chevron
+          onPress={() => Linking.openURL(`mailto:${ss.email}`).catch(() => {})}
+        />
+        <Row title={ss.rate} icon="rate" chevron onPress={openStoreReviewPage} />
+      </Section>
+      <ListGroup>
+        <Row title={ss.about} icon="info" chevron onPress={() => router.push('/about' as Href)} />
       </ListGroup>
       <Text variant="footnote" color="ink3" align="center">
         {s.unofficial}
@@ -84,9 +159,20 @@ export function MeScreen() {
   );
 }
 
+/** A labelled list group, as on the Settings page. */
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View>
+      <Label text={label} />
+      <ListGroup>{children}</ListGroup>
+    </View>
+  );
+}
+
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.bg },
   flex: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   user: { flexDirection: 'row', alignItems: 'center', gap: t.space.l },
+  pressed: { opacity: 0.7 },
 }));

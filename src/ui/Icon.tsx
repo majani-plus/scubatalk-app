@@ -58,6 +58,8 @@ const icons = {
   sort: ['arrow.up.arrow.down', 'arrow.up.arrow.down', 'sort'],
   external: ['arrow.up.right.square', 'arrow.up.right.square', 'open_in_new'],
   key: ['key', 'key.fill', 'key'],
+  info: ['info.circle', 'info.circle.fill', 'info'],
+  rate: ['star.bubble', 'star.bubble.fill', 'reviews'],
 } as const;
 
 export type IconName = keyof typeof icons;
