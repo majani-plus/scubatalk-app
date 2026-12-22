@@ -108,11 +108,12 @@ export function SegmentedTabs<T extends string>({
   const [needed, setNeeded] = useState(0);
   const overflow = room > 0 && needed > room + 1;
   const id = options.map((o) => o.value).join('|');
-  const x = useSharedValue(0);
-  const w = useSharedValue(0);
-  const fade = useSharedValue(0);
+  // Start where this set's pill last was, so a remount shows no empty frame before its first layout.
+  const x = useSharedValue(lastPill.get(id)?.x ?? 0);
+  const w = useSharedValue(lastPill.get(id)?.w ?? 0);
+  const fade = useSharedValue(lastPill.has(id) ? 1 : 0);
   const placed = useRef(false);
-  /** Move the pill to `seg`; `jump`: the selection changed (Reduce Motion fades it in there). */
+  /** Move the pill to `seg`; `changed`: the selection changed (Reduce Motion fades it in there). */
   const place = (seg: Seg, changed: boolean) => {
     const from = placed.current ? undefined : lastPill.get(id);
     lastPill.set(id, seg);

@@ -3,6 +3,7 @@ import { useIsFocused } from 'expo-router';
 import type { MediaSummary, Paged, ThreadSummary } from 'scubatalk-sdk';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
+import { storage } from '@/services/storage';
 
 export type ThreadFeed = 'unread' | 'watched' | 'new';
 
@@ -29,7 +30,11 @@ export function useThreadFeed(feed: ThreadFeed, active: boolean) {
         return db.feeds.unreadPosts({ ...pageParam, signal }).then((p) => ({
           ...p,
           // For a few minutes after "Mark all read" the site still lists the threads it marked.
-          items: readBefore ? p.items.filter((x) => (x.lastPost?.date ?? x.startDate ?? 0) > readBefore) : p.items,
+          items: p.items.filter((x) => {
+            const read = storage.getNumber(READ_BEFORE);
+            const last = x.lastPost?.date ?? x.startDate;
+            return !read || !last || last > read;
+          }),
           ...(!pageParam.url && { at }),
         }));
       }
@@ -50,8 +55,8 @@ export function useMediaFeed(active: boolean) {
   });
 }
 
-/** "Mark all read" time, in Unix seconds (0: not this session). */
-let readBefore = 0;
+/** When "Mark all read" last applied, in Unix seconds (kept across launches, as the site's cache outlives one). */
+const READ_BEFORE = 'feed.readBefore';
 
 /**
  * Mark every forum and thread read, up to when the unread list was loaded (posts that came in since stay
@@ -61,7 +66,7 @@ export function useMarkAllRead() {
   return useMutation({
     mutationFn: (before: Date) => db.forums.markAllRead({ before }),
     onSuccess: (_, before) => {
-      readBefore = Math.floor(before.getTime() / 1000);
+      storage.set(READ_BEFORE, Math.floor(before.getTime() / 1000));
       queryClient.setQueryData<InfiniteData<Page<ThreadSummary>, Cursor>>(
         ['feed', 'unread'],
         (d) =>
