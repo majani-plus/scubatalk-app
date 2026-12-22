@@ -120,11 +120,23 @@ export function MeScreen() {
       </Section>
       {me && (
         <Section label={ss.account}>
-          <Row title={ss.account} icon="me" chevron onPress={() => router.push('/account' as Href)} />
+          <Row
+            title={ss.account}
+            subtitle={ss.accountNote}
+            icon="me"
+            chevron
+            onPress={() => router.push('/account' as Href)}
+          />
         </Section>
       )}
       <Section label={ss.title}>
-        <Row title={ss.title} icon="settings" chevron onPress={() => router.push('/settings')} />
+        <Row
+          title={ss.title}
+          subtitle={ss.settingsNote}
+          icon="settings"
+          chevron
+          onPress={() => router.push('/settings')}
+        />
       </Section>
       <Section label={ss.help}>
         <Row

@@ -1,6 +1,8 @@
 export const ss = {
   title: 'Settings',
   account: 'Account',
+  accountNote: 'Profile, privacy, password and sign out',
+  settingsNote: 'Appearance, notifications and filters',
   profile: 'Profile and dive details',
   editProfile: 'Edit profile',
   signature: 'Signature',
