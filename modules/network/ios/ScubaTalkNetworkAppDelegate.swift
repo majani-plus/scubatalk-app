@@ -36,6 +36,9 @@ public class ScubaTalkNetworkAppDelegate: ExpoAppDelegateSubscriber {
       c.httpCookieStorage = HTTPCookieStorage.shared
       if let wifiOnly = Bundle.main.infoDictionary?["ReactNetworkForceWifiOnly"] as? Bool { c.allowsCellularAccess = !wifiOnly }
       c.proxyConfigurations = [proxy]
+      // Dev builds: expo-dev-launcher's network inspector adds a URLProtocol that re-sends each request through
+      // its own session, without the proxy. Dropped so dev builds connect like release builds (no inspector).
+      c.protocolClasses = c.protocolClasses?.filter { $0 != ExpoRequestInterceptorProtocol.self }
       return c
     }
     ExpoFetchCustomExtension.setCustomURLSessionConfigurationProvider(provider)

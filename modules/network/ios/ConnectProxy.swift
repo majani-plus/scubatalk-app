@@ -147,7 +147,8 @@ let connectTimeout: TimeInterval = 7
 
 /// The host of `CONNECT <host>:443 HTTP/1.x` when it is scubaboard.com or a subdomain, else nil.
 func connectHost(_ head: String) -> String? {
-  let line = head.prefix { $0 != "\r" && $0 != "\n" }
+  // Not `prefix { $0 != "\r" }`: Swift reads "\r\n" as one Character.
+  let line = head.components(separatedBy: "\r\n")[0]
   let parts = line.split(separator: " ")
   guard parts.count == 3, parts[0] == "CONNECT", parts[2].hasPrefix("HTTP/1.") else { return nil }
   let target = parts[1].lowercased()
