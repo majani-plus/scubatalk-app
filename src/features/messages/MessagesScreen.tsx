@@ -11,6 +11,7 @@ import { guardWrite, useSession } from '@/sdk/session';
 import { s as app } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { Avatar, Chip, EmptyState, Icon, IconButton, ScreenHeader, Skeleton, Text, UnreadDot } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { type MessageFilter, useConversations } from './queries';
 import { sMessages as s } from './strings';
 
@@ -140,6 +141,7 @@ function ConversationRow({
   const lastBy = c.lastMessage?.user && s.lastBy(c.lastMessage.user.id === me ? s.you : c.lastMessage.user.name);
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[c.unread && app.common.unread, starred && s.starredLabel, c.title, people, lastBy, time]
         .filter(Boolean)

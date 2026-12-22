@@ -8,6 +8,7 @@ import { errorMessage } from '@/sdk/query';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { Avatar, Button, EmptyState, Icon, ScreenHeader, Skeleton, Text } from '@/ui';
+import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { useFollowList, useMember } from './queries';
 import { sp } from './strings';
 
@@ -86,6 +87,7 @@ function MemberRow({ m }: { m: MemberListItem }) {
   const st = useStyles();
   return (
     <Pressable
+      unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[m.name, m.blurb].filter(Boolean).join(', ')}
       onPress={() => router.push({ pathname: '/member/[id]', params: { id: m.id } })}
