@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ONBOARDED } from '@/features/account/OnboardingScreen';
+import { startReviewTracking } from '@/features/review/review';
 import { DEMO } from '@/features/demo/flag';
 import { checkWhatsNew } from '@/features/whatsnew/whatsNew';
 import { pushAvailable, pushUrl, syncPushToken } from '@/features/push/push';
@@ -23,6 +24,7 @@ import { restoreAppearance, useTheme } from '@/theme';
 
 restoreAppearance();
 initSentry();
+startReviewTracking();
 
 export const unstable_settings = { anchor: '(tabs)' };
 

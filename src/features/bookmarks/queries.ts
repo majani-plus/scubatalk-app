@@ -7,6 +7,7 @@ import { db } from '@/sdk/client';
 import { patchPost } from '@/sdk/hooks';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { guardWrite } from '@/sdk/session';
+import { noteEngagement } from '@/features/review/review';
 import { sb } from './strings';
 
 /** Your bookmarks, optionally one label. Private, so kept in memory only (not in the persisted cache). */
@@ -29,6 +30,7 @@ export async function toggleBookmark(post: Pick<Post, 'id' | 'bookmarked'>) {
   try {
     await (on ? db.posts.bookmark(post.id) : db.posts.unbookmark(post.id));
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (on) noteEngagement('bookmark');
     void queryClient.invalidateQueries({ queryKey: ['bookmarks'] });
   } catch (e) {
     patchPost(post.id, { bookmarked: !on });
