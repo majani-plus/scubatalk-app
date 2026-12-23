@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import SiteCookies from '../../../modules/site-cookies';
 import { onLogin as onPushLogin, onSignOut as onPushSignOut } from '@/features/push/push';
+import { clearNotifications } from '@/features/push/unread';
 import { db, resetSessionExpired } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 import { storage } from '@/services/storage';
@@ -38,6 +39,8 @@ export async function signOut() {
   // The local erase must run even if the cookie store fails.
   await SiteCookies.clear([new URL(db.baseUrl).hostname]).catch(() => {});
   await Promise.resolve(db._clearSession()).catch(() => {});
+  // With the session gone, nothing can set the icon's number again.
+  await clearNotifications();
   queryClient.clear();
   // Cached images can include ones from direct messages.
   await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]).catch(() => {});

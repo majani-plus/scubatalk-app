@@ -125,6 +125,8 @@ async function teardown(reg: Registration, site: boolean) {
   await WebPush?.deleteKeys();
   await SecureStore.deleteItemAsync(STORE_KEY);
   setEnabled(false);
+  // Last, with the keys gone: a push that arrived meanwhile goes too. Covers sign-out and a change of member.
+  await clearNotifications();
 }
 
 const PENDING_KEY = 'push.pendingDelete';
@@ -156,10 +158,7 @@ export async function onLogin(userId: number | undefined): Promise<void> {
 }
 
 /** Call on sign-out, BEFORE the session cookies are cleared (the site unsubscribe needs the session). */
-export const onSignOut = async () => {
-  await clearNotifications();
-  await disablePush();
-};
+export const onSignOut = disablePush;
 
 /**
  * Call once per launch (signed in or not). Retries a relay DELETE left over from an offline

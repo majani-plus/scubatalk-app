@@ -38,8 +38,11 @@ const setBadge = (n: number) => void Notifications.setBadgeCountAsync(n).catch((
  * read, here or on the website. Only ones shown before asking: a newer one may not be in the counts yet.
  */
 export async function refreshUnread(): Promise<void> {
+  const me = db.user?.id;
   const before = await shownNow();
   const { conversationsUnread, alertsUnviewed } = await db.auth.refreshVisitor({ priority: 'low' });
+  // Signed out, or someone else signed in, while this was on its way.
+  if (!me || db.user?.id !== me) return;
   setBadge(conversationsUnread + alertsUnviewed);
   await dismiss((n) => {
     const count = countOf(n);
@@ -75,7 +78,7 @@ export const alertsSeen = refreshQuietly;
 /** Signed out: nothing on the phone may still show this member's activity. */
 export async function clearNotifications() {
   await Notifications.dismissAllNotificationsAsync().catch(() => {});
-  setBadge(0);
+  await Notifications.setBadgeCountAsync(0).catch(() => {});
 }
 
 let openTitle: string | undefined;
