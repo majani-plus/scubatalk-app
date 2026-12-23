@@ -2,7 +2,7 @@
 
 What changed in each ScubaTalk build, in plain words. The App Store and Google Play "What's new" text and the TestFlight notes come from here. Add user-visible changes under **Unreleased** as you make them; when a build ships, rename the section to its version and build number, with the date.
 
-## 1.3.0 (unreleased)
+## 1.3.0 (build 25), 2026-12-24
 
 ### New
 

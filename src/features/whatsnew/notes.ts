@@ -15,45 +15,38 @@ export const feedbackPostUrl = (id: number) => `${FEEDBACK_URL}/p/${id}`;
  * telling replaces this; one with nothing to tell leaves it, and then updates to it show no sheet.
  */
 export const WHATS_NEW: { version: string; items: WhatsNewItem[] } = {
-  version: '1.2.0',
+  version: '1.3.0',
   items: [
     {
-      icon: 'me',
-      title: 'A tidier Me tab',
-      text: 'Your posts and threads, bookmarks and followers are right on the Me tab, with Settings, Help and About. The media gallery and resources are on Forums.',
+      icon: 'messages',
+      title: 'Better direct messages',
+      text: 'React to a message, see new ones arrive while you read, and start at the newest. The text box now matches threads and suggests members when you type @.',
+      posts: [115, 116, 117],
     },
     {
-      icon: 'markRead',
-      title: 'Mark all read',
-      text: 'Clear the Unread tab in one go.',
+      icon: 'alerts',
+      title: 'Tidier notifications',
+      text: 'They go away once you’ve read what they’re about. After you tap one, Back goes to Messages or Alerts. Alerts about messages are now in Messages › Alerts.',
     },
     {
-      icon: 'search',
-      title: 'Search by member',
-      text: 'A Search button, and name suggestions under “Posted by”.',
+      icon: 'time',
+      title: 'Sends when it’s allowed',
+      text: 'ScubaBoard asks for a short wait between messages. ScubaTalk counts it down, then sends for you.',
     },
     {
-      icon: 'down',
-      title: 'Clearer downloads',
-      text: 'Resource downloads show the file’s name and size first, then a progress bar you can cancel.',
+      icon: 'star',
+      title: 'Supporters and staff',
+      text: 'Supporting members have a star on their avatar, and ScubaBoard’s staff a shield.',
     },
     {
-      icon: 'offline',
-      title: 'Connects on more networks',
-      text: 'ScubaTalk reaches ScubaBoard on mobile networks where its IPv6 address hangs. Having trouble? Me › App settings › Connection test.',
-      posts: [100],
+      icon: 'like',
+      title: 'Support ScubaBoard',
+      text: 'See what supporting members get, and join, from the Me tab.',
     },
     {
-      icon: 'link',
-      title: 'Open ScubaBoard links here',
-      text: 'Links to ScubaBoard from email, messages or the browser can open in ScubaTalk: Me › App settings.',
-      android: true,
-    },
-    {
-      icon: 'preview',
-      title: 'Hiding posts',
-      text: 'Showing a post you hid unhides it for good, and Hide works after Show.',
-      posts: [108],
+      icon: 'info',
+      title: 'ScubaBoard’s ads',
+      text: 'The businesses that help keep the forum running now show here too, as on the website. No pop-ups, and ScubaTalk earns nothing from them.',
     },
   ],
 };

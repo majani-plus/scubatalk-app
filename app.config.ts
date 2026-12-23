@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // Build numbers live on EAS (appVersionSource: remote) and increase on every store build.
-const version = '1.2.0';
+const version = '1.3.0';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
