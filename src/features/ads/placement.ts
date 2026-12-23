@@ -8,26 +8,34 @@ export const isAdSlot = (x: object): x is AdSlot => 'adKey' in x;
 /** Skyscrapers sit in the site's side columns; everything else is a banner. */
 export const isTall = (a: Ad) => (a.width && a.height ? a.height > a.width : /side(bar|nav)/.test(a.position));
 
-/** Store rules: the app can't point to purchases made outside it, and these sell ScubaBoard memberships. */
-const sellsUpgrade = (a: Ad) => isSite(a.url) && /\/account\/upgrades/.test(a.url);
-
-/**
- * Where a page's ads go. `first`: one banner near the top. `end`: after the page's content, the other
- * advertisers' banners, then the tall ads. ScubaBoard's own banners only fill a banner place no advertiser has.
- */
-export function placeAds(ads: readonly Ad[] = []): { first: Ad[]; end: Ad[] } {
-  const seen = new Set<string>();
-  const shown = ads.filter((a) => !sellsUpgrade(a) && !seen.has(a.imageUrl) && !!seen.add(a.imageUrl));
-  const advertisersFirst = [...shown.filter((a) => !isSite(a.url)), ...shown.filter((a) => isSite(a.url))];
-  const banners = advertisersFirst.filter((a) => !isTall(a));
-  return {
-    first: banners.slice(0, 1),
-    end: [...banners.slice(1).filter((a) => !isSite(a.url)), ...advertisersFirst.filter(isTall)],
-  };
-}
+/** ScubaBoard's "Go Red" ads for its memberships. */
+export const sellsUpgrade = (a: Ad) => isSite(a.url) && /\/account\/upgrades/.test(a.url);
 
 /** Tall ads shown together: one row. */
 const TALL_SHOWN = 2;
+
+/**
+ * Where a page's ads go. `first`: one banner near the top. `end`: after the page's content, the other
+ * banners, then the tall ads. Advertisers come before ScubaBoard's own ads, and of its own ads for one page (such as
+ * the two "Go Red" ads in a thread) only the first shows. Its tall ads never take turns with paying advertisers: they
+ * only fill a tall place left free.
+ */
+export function placeAds(ads: readonly Ad[] = []): { first: Ad[]; end: Ad[] } {
+  const seen = new Set<string>();
+  const shown = ads.filter((a) => {
+    const key = isSite(a.url) ? a.url : a.imageUrl;
+    return !seen.has(key) && !!seen.add(key);
+  });
+  const advertisersFirst = [...shown.filter((a) => !isSite(a.url)), ...shown.filter((a) => isSite(a.url))];
+  const banners = advertisersFirst.filter((a) => !isTall(a));
+  const tall = advertisersFirst.filter(isTall);
+  const paidTall = tall.filter((a) => !isSite(a.url));
+  return {
+    first: banners.slice(0, 1),
+    end: [...banners.slice(1), ...(paidTall.length < TALL_SHOWN ? tall.slice(0, TALL_SHOWN) : paidTall)],
+  };
+}
+
 /** Different every launch, so no advertiser always has the first turn. */
 const LAUNCH = Math.floor(Math.random() * 1000);
 

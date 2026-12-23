@@ -105,14 +105,15 @@ const threadList = (list: DemoThread[], watched = false) =>
     .map((t) => threadItem(t, watched))
     .join('\n')}</div>`;
 
-const forumList = () =>
+const forumList = (art: Art) =>
   page({
     title: 'Forums',
     canonical: `${BASE}/forums/`,
-    body: CATEGORIES.map(
-      (c) =>
-        `<div class="block block--category block--category${c.id}"><div class="block-container"><h2 class="block-header"><a href="${BASE}/categories/${slug(c.title)}.${c.id}/">${esc(c.title)}</a></h2><div class="block-body">${c.forums.map(node).join('\n')}</div></div></div>`,
-    ).join('\n'),
+    body:
+      CATEGORIES.map(
+        (c) =>
+          `<div class="block block--category block--category${c.id}"><div class="block-container"><h2 class="block-header"><a href="${BASE}/categories/${slug(c.title)}.${c.id}/">${esc(c.title)}</a></h2><div class="block-body">${c.forums.map(node).join('\n')}</div></div></div>`,
+      ).join('\n') + adUnits(art),
   });
 
 function forumPage(id: number, art: Art) {
@@ -529,7 +530,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
   const n = (s: string) => Number(s);
   const routes: MockRoute[] = [
     ['GET', /^\/(misc\/style)?(\?.*)?$/, () => html(page({ title: 'ScubaBoard', body: '' }))],
-    ['GET', '/forums/', () => html(forumList())],
+    ['GET', '/forums/', () => html(forumList(art))],
     ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]), art)],
     ['GET', '/watched/forums', () => html(watchedForums())],
     // "Mark all read" (the Unread feed). Nothing to change: the demo's unread list stays as it was.

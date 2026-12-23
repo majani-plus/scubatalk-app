@@ -9,7 +9,7 @@ import { makeStyles, useTheme } from '@/theme';
 import { BottomSheet, Button, Text } from '@/ui';
 import { su } from '@/features/support/strings';
 import { openSupport, useSupporter } from '@/features/support/support';
-import { adSize, isTall } from './placement';
+import { adSize, isTall, sellsUpgrade } from './placement';
 import { sa } from './strings';
 import { noteAdClick, useAdSeen } from './useAdSeen';
 
@@ -29,7 +29,8 @@ export function AdCard({
   ads,
   path,
 }: {
-  ads: readonly Ad[] /** The ScubaBoard page they came on, e.g. `/forums/43/`. */;
+  ads: readonly Ad[];
+  /** The ScubaBoard page they came on, e.g. `/forums/43/`. */
   path: string;
 }) {
   const t = useTheme();
@@ -38,9 +39,10 @@ export function AdCard({
   const [room, setRoom] = useState(window.width - t.space.l * 2);
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [why, setWhy] = useState(false);
-  const { canAsk } = useSupporter();
+  const { canAsk, badge } = useSupporter();
   const toSupport = useRef(false);
-  const shown = ads.filter((a) => !failed.includes(a.imageUrl));
+  // Members who already support ScubaBoard aren't asked again.
+  const shown = ads.filter((a) => !failed.includes(a.imageUrl) && !(badge && sellsUpgrade(a)));
   if (!shown.length) return null;
   const tall = shown.filter(isTall).length;
   return (
@@ -126,6 +128,7 @@ function AdImage({
 }) {
   const t = useTheme();
   const still = useReducedMotion();
+  const { canAsk } = useSupporter();
   const view = useRef<ComponentRef<typeof View>>(null);
   const [loaded, setLoaded] = useState(false);
   useAdSeen(ad, view, loaded);
@@ -136,7 +139,9 @@ function AdImage({
       accessibilityLabel={sa.label(isSite(ad.url) ? undefined : new URL(ad.url).hostname.replace(/^www\./, ''))}
       onPress={() => {
         noteAdClick(ad, path);
-        void openLink(resolveLink(ad.url));
+        // "Go Red" opens the app's own membership screen for members who can buy one.
+        if (canAsk && sellsUpgrade(ad)) openSupport();
+        else void openLink(resolveLink(ad.url));
       }}
     >
       <Image

@@ -19,7 +19,7 @@ The app shows ScubaBoard's own image ads, taken from the pages it loads. No ad n
 
 - **Google Play:** App content › Ads › "Yes, my app contains ads". Check Data safety before release: view and tap counts go to ScubaBoard.
 - **App Store:** age rating "Advertising": yes (`store/appstore/age_rating.json`). No third-party advertising SDK and no tracking. Check before release whether the view and tap counts sent to ScubaBoard need "Advertising Data" on the privacy label.
-- Ads that sell ScubaBoard memberships are left out (`src/features/ads/placement.ts`). The app's own "Support ScubaBoard" and "Remove ads" buttons (`src/features/support`) open ScubaBoard's membership page in the browser. Both stores restrict pointing to purchases made outside the app. Decided 23 December 2026: show them everywhere, explain openly in the review notes, and rethink if a store objects. `canAsk` in `useSupporter` turns all of them off.
+- ScubaBoard's "Go Red" ads sell its memberships and show like its other ads; for members they open the app's membership screen. The app's own "Support ScubaBoard" and "Remove ads" buttons (`src/features/support`) open ScubaBoard's membership page in the browser. Both stores restrict pointing to purchases made outside the app. Decided 23 December 2026: show them everywhere, explain openly in the review notes, and rethink if a store objects. `canAsk` in `useSupporter` turns the buttons off; the "Go Red" ads would need a filter in `src/features/ads/placement.ts` too.
 - Review all of this before adding Google ads (AdMob).
 
 ## Privacy manifest

@@ -12,7 +12,7 @@ const ad = (name: string, position = 'container_header', url = `https://${name}.
 const site = 'https://scubaboard.com/community';
 const names = (ads: Ad[]) => ads.map((a) => a.imageUrl.match(/(\w+)\.jpg/)![1]);
 
-test("advertisers come before ScubaBoard's own banners; every advertiser and tall ad is kept", () => {
+test("advertisers come before ScubaBoard's own banners; every ad is kept", () => {
   const p = placeAds([
     ad('invasion', 'container_breadcrumb_top_below', `${site}/threads/x.1/`),
     ad('dan'),
@@ -22,16 +22,26 @@ test("advertisers come before ScubaBoard's own banners; every advertiser and tal
     ad('orca', 'container_sidebar_below'),
   ]);
   expect(names(p.first)).toEqual(['dan']);
-  expect(names(p.end)).toEqual(['photo', 'orca', 'center']);
+  expect(names(p.end)).toEqual(['photo', 'invasion', 'orca', 'center']);
 });
 
-test("ScubaBoard's own banner shows when no advertiser has the place, but never a membership sale", () => {
-  const upgrade = ad('upgrade', 'container_header', `${site}/account/upgrades`);
-  expect(names(placeAds([upgrade, ad('invasion', 'container_header', `${site}/threads/x.1/`)]).first)).toEqual([
-    'invasion',
+test('a thread shows one of its two "Go Red" ads, after the advertisers', () => {
+  const p = placeAds([
+    ad('goredwide', 'thread_view_below_messages', `${site}/account/upgrades`),
+    ad('dan'),
+    ad('orca', 'container_sidebar_above'),
+    ad('goredtall', 'container_sidebar_below', `${site}/account/upgrades`),
   ]);
-  expect(placeAds([upgrade])).toEqual({ first: [], end: [] });
+  expect(names(p.first)).toEqual(['dan']);
+  expect(names(p.end)).toEqual(['goredwide', 'orca']);
   expect(placeAds(undefined)).toEqual({ first: [], end: [] });
+});
+
+test("ScubaBoard's own tall ad only fills a place no advertiser has", () => {
+  const red = ad('gored', 'container_sidebar_below', `${site}/account/upgrades`);
+  const paid = ['a', 'b'].map((n) => ad(n, 'container_sidebar_above'));
+  expect(names(placeAds([red, ...paid]).end)).toEqual(['a', 'b']);
+  expect(names(placeAds([red, paid[0]]).end)).toEqual(['a', 'gored']);
 });
 
 test('lists: banner after three rows, tall ads after the last; none in an empty list', () => {
