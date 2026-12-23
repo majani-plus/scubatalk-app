@@ -53,7 +53,7 @@ test('the demo site serves every screen the store shots use', async () => {
   expect((await db.threads.replyForm(101)).attachmentHash).toBe('demo');
 
   const alerts = await db.alerts.list();
-  expect(alerts.items).toHaveLength(8);
+  expect(alerts.items).toHaveLength(9);
   expect(alerts.items[2].text).toMatch(/^ReefCheckRia reacted to your post in the thread .+ with Like\.$/);
 
   const room = await db.chat.room();

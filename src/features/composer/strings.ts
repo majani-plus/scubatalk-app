@@ -24,6 +24,7 @@ export const cs = {
   linkPrompt: 'https://',
   flood: (s: number) => `ScubaBoard asks you to wait ${s} seconds between posts.`,
   wait: (s: number) => `${s}s`,
+  sendsIn: (s: number) => `ScubaBoard needs a short wait between posts. Sends by itself in ${s} s.`,
   posted: 'Posted',
   notPosted: 'Not posted. Try again.',
   maybe: 'Might have posted. Check the thread before sending again.',

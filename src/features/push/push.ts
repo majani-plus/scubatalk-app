@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { db } from '@/sdk/client';
 
 import WebPush from '../../../modules/web-push';
+import { clearNotifications } from './unread';
 
 /**
  * Push via a ScubaTalk push relay (https://github.com/majani-plus/scubatalk-push-relay; set EXPO_PUBLIC_PUSH_RELAY_URL, unset = push off): the relay gives this device a Web Push endpoint,
@@ -155,7 +156,10 @@ export async function onLogin(userId: number | undefined): Promise<void> {
 }
 
 /** Call on sign-out, BEFORE the session cookies are cleared (the site unsubscribe needs the session). */
-export const onSignOut = () => disablePush();
+export const onSignOut = async () => {
+  await clearNotifications();
+  await disablePush();
+};
 
 /**
  * Call once per launch (signed in or not). Retries a relay DELETE left over from an offline
@@ -189,7 +193,7 @@ export async function syncPushToken(): Promise<void> {
 
 /**
  * URL to open for a tapped notification (iOS: the extension copies XenForo's `url` into the payload).
- * Android taps arrive as a Linking URL instead (PushService opens the app with the URL as intent data).
+ * Android taps come from the web-push module instead (`takeTap`, `onTap`).
  */
 export const pushUrl = (response: Notifications.NotificationResponse): string | undefined => {
   const { content, trigger } = response.notification.request;

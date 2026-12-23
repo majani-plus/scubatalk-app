@@ -3,6 +3,7 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { type ChatMessage, type ChatRoom, type ChatUpdate, isScubaTalkError } from 'scubatalk-sdk';
+import { SEND_TIMEOUT } from '@/lib/useSendWait';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 
@@ -113,7 +114,7 @@ export function useChatPoll(enabled: boolean) {
 
 /** Send a public message (HTML). Merges the reply (your message and anything else new) into the room. */
 export async function sendChat(html: string) {
-  const u = await db.chat.send(html);
+  const u = await db.chat.send(html, { timeout: SEND_TIMEOUT });
   patch((r) => mergeUpdate(r, u));
 }
 

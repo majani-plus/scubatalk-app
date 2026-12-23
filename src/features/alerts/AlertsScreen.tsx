@@ -28,7 +28,7 @@ import {
   useTabScrollToTop,
 } from '@/ui';
 import { ROW_PRESS_DELAY } from '@/ui/motion';
-import { type AlertKind, alertKind, alertParts, dayLabel, groupByDay } from './format';
+import { type AlertKind, alertKind, alertParts, dayLabel, groupByDay, isMessageAlert } from './format';
 import { useAlerts, useMarkAllAlertsRead, useToggleAlertRead } from './queries';
 import { sAlerts as s } from './strings';
 
@@ -64,7 +64,9 @@ export function AlertsScreen() {
 
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [{ kind: 'header' }];
-    const alerts = (q.data?.pages.flatMap((p) => p.items) ?? []).filter((a) => !filters.hides(a.user?.id, a.text));
+    const alerts = (q.data?.pages.flatMap((p) => p.items) ?? []).filter(
+      (a) => !isMessageAlert(a) && !filters.hides(a.user?.id, a.text),
+    );
     for (const g of groupByDay(alerts, (a) => a.date)) {
       if (g.ts) out.push({ kind: 'day', label: dayLabel(g.ts, s) });
       g.items.forEach((alert, i) => out.push({ kind: 'alert', alert, first: i === 0, last: i === g.items.length - 1 }));
@@ -72,6 +74,7 @@ export function AlertsScreen() {
     return out;
   }, [q.data, filters]);
   const empty = loggedIn && q.isSuccess && items.length === 1;
+  const messageAlerts = q.data?.pages.flatMap((p) => p.items).filter((a) => a.unread && isMessageAlert(a)).length ?? 0;
 
   return (
     <FlashList
@@ -131,7 +134,7 @@ export function AlertsScreen() {
                       {errorMessage(markAll.error)}
                     </Text>
                   )}
-                  <MessagesCard count={visitor.conversationsUnread} />
+                  <MessagesCard count={visitor.conversationsUnread} alerts={messageAlerts} />
                   {q.isPending && <RowsSkeleton />}
                   {q.isError && !q.data && (
                     <EmptyState
@@ -159,14 +162,16 @@ export function AlertsScreen() {
   );
 }
 
-function MessagesCard({ count }: { count: number }) {
+/** `alerts`: unread alerts about direct messages, which this tab leaves out. */
+function MessagesCard({ count, alerts }: { count: number; alerts: number }) {
   const t = useTheme();
+  const text = [s.unreadConversations(count), alerts > 0 && s.messageAlerts(alerts)].filter(Boolean).join(' · ');
   const st = useStyles();
   return (
     <Pressable
       unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
-      accessibilityLabel={`${s.messages}, ${s.unreadConversations(count)}`}
+      accessibilityLabel={`${s.messages}, ${text}`}
       onPress={() => router.push('/messages')}
       style={({ pressed }) => [st.card, pressed && st.pressed]}
     >
@@ -178,7 +183,7 @@ function MessagesCard({ count }: { count: number }) {
           {s.messages}
         </Text>
         <Text variant="subhead" color="onNavyMuted">
-          {s.unreadConversations(count)}
+          {text}
         </Text>
       </View>
       <Badge count={count} ring={t.colors.navy} />
@@ -186,7 +191,7 @@ function MessagesCard({ count }: { count: number }) {
   );
 }
 
-function AlertRow({ alert, first, last }: { alert: Alert; first: boolean; last: boolean }) {
+export function AlertRow({ alert, first, last }: { alert: Alert; first: boolean; last: boolean }) {
   const t = useTheme();
   const st = useStyles();
   const toggle = useToggleAlertRead();

@@ -14,6 +14,7 @@ import { sAlerts } from '@/features/alerts/strings';
 import { PostContent, PostErrorBoundary } from '@/features/content/PostContent';
 import { useContentFilters } from '@/features/safety/filters';
 import { ago, idParam } from '@/lib/format';
+import { useSendWait } from '@/lib/useSendWait';
 import { type PhotoSet, photosHtml, usePhotos } from '@/features/composer/photos';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
@@ -22,7 +23,7 @@ import { ReactionPicker } from '@/features/thread/ReactionPicker';
 import { reactionSummary } from '@/features/thread/reactions';
 import { s as app, st as posts } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, Button, EmptyState, IconButton, ScreenHeader, Skeleton, supporterBadge, Text } from '@/ui';
+import { Avatar, Button, EmptyState, IconButton, ScreenHeader, Skeleton, Text } from '@/ui';
 import { ConversationMenu } from './ConversationMenu';
 import { InlineComposer, useDmDraft } from './InlineComposer';
 import { type Pending, unsettled } from './pending';
@@ -95,11 +96,11 @@ function OpenConversation({ id }: { id: number }) {
   const params = useLocalSearchParams<{ n?: string; title?: string; message?: string }>();
   const { loggedIn, checking, user } = useSession();
   const q = useConversation(id, loggedIn);
-  useLiveConversation(id, loggedIn && !!q.data);
   const pull = usePullRefresh(q.refetch, ['conversation', id]);
   const [menuOpen, setMenuOpen] = useState(false);
   // The newest page has the current title and what you may do.
   const first = q.data?.pages.at(-1);
+  useLiveConversation(id, loggedIn && !!q.data, first?.title);
   const messages = useMemo(() => q.data?.pages.flatMap((p) => p.items) ?? [], [q.data]);
 
   // The list row passes the participant count; links from alerts don't, so fall back to who has posted.
@@ -113,14 +114,9 @@ function OpenConversation({ id }: { id: number }) {
   const others = authors.filter((a) => a.id !== user?.id);
 
   const [pending, setPending] = useState<Pending[]>([]);
-  const [wait, setWait] = useState(0);
+  const [wait, setWait] = useSendWait('messages.reply');
   const [text, setText] = useDmDraft(id);
   const [sendError, setSendError] = useState<string>();
-  useEffect(() => {
-    if (wait <= 0) return;
-    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
   const shown = useMemo(() => unsettled(pending, messages, user?.id), [pending, messages, user?.id]);
 
   const items = useMemo<Item[]>(() => {
@@ -308,7 +304,11 @@ function OpenConversation({ id }: { id: number }) {
                   </Text>
                 </View>
               ) : item.kind === 'pending' ? (
-                <PendingBubble p={item.p} onRemove={() => setPending((xs) => xs.filter((x) => x.key !== item.p.key))} />
+                <PendingBubble
+                  wait={wait}
+                  p={item.p}
+                  onRemove={() => setPending((xs) => xs.filter((x) => x.key !== item.p.key))}
+                />
               ) : (
                 <Message m={item.m} mine={item.m.author.id === user?.id} group={group} />
               )
@@ -345,9 +345,10 @@ function OpenConversation({ id }: { id: number }) {
 }
 
 /** Your message before the site has it: dimmed while sending; "might have sent" can be dismissed. */
-function PendingBubble({ p, onRemove }: { p: Pending; onRemove: () => void }) {
+function PendingBubble({ p, wait, onRemove }: { p: Pending; wait: number; onRemove: () => void }) {
   const st = useStyles();
-  const status = p.status === 'sending' ? s.sending : p.status === 'sent' ? s.sent : s.maybeSent;
+  const status =
+    p.status === 'sending' ? (wait > 0 ? s.sendsIn(wait) : s.sending) : p.status === 'sent' ? s.sent : s.maybeSent;
   return (
     <View style={[st.bubbleRow, st.mineRow, st.gap]}>
       <View style={[st.bubbleCol, st.mineCol]}>
@@ -467,12 +468,7 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
     return (
       <View style={[st.card, st.gap]}>
         <View style={st.cardHead} accessible accessibilityLabel={`${name}, ${ago(m.date)}`}>
-          <Avatar
-            name={m.author.name}
-            url={m.author.avatarUrl}
-            size={t.size.avatarMd}
-            supporter={!!supporterBadge(m.author.badges)}
-          />
+          <Avatar name={m.author.name} url={m.author.avatarUrl} size={t.size.avatarMd} badges={m.author.badges} />
           <Text variant="headline" color="link" numberOfLines={1} style={st.flex}>
             {name}
           </Text>
@@ -504,12 +500,7 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
   return (
     <View style={[st.bubbleRow, mine && st.mineRow, st.gap]}>
       {!mine && (
-        <Avatar
-          name={m.author.name}
-          url={m.author.avatarUrl}
-          size={t.size.avatarSm}
-          supporter={!!supporterBadge(m.author.badges)}
-        />
+        <Avatar name={m.author.name} url={m.author.avatarUrl} size={t.size.avatarSm} badges={m.author.badges} />
       )}
       <View style={[st.bubbleCol, mine && st.mineCol]}>
         <View

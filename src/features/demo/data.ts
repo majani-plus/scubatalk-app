@@ -12,6 +12,8 @@ export type DemoMember = {
   joined: number;
   /** Has ScubaBoard's supporter badge. */
   supporter?: boolean;
+  /** Has ScubaBoard's staff badge. */
+  staff?: boolean;
 };
 
 export const MEMBERS = {
@@ -107,6 +109,7 @@ export const MEMBERS = {
     joined: 6,
   },
   walt: {
+    staff: true,
     id: 5011,
     name: 'WreckRatWalt',
     title: 'Wreck diver',
@@ -681,10 +684,20 @@ export const ALERTS: {
   text: string;
   thread?: number;
   post?: number;
+  /** A direct message, and its conversation's title. */
+  dm?: [number, string];
 }[] = [
   { id: 1, by: 'marisol', ago: 6, unread: true, text: 'quoted your post in the thread', thread: 101, post: 10113 },
   { id: 2, by: 'dmitri', ago: 22, unread: true, text: 'replied to the thread', thread: 102, post: 10206 },
   { id: 3, by: 'ria', ago: 64, unread: true, text: 'reacted to your post in the thread', thread: 101, post: 10112 },
+  {
+    id: 9,
+    by: 'walt',
+    ago: 2 * 60,
+    unread: true,
+    text: 'reacted to your message in the direct message',
+    dm: [30102, 'Quarry dive on Saturday'],
+  },
   { id: 4, by: 'nell', ago: 3 * 60, text: 'mentioned you in the thread', thread: 107, post: 10701 },
   { id: 5, by: 'harper', ago: 9 * 60, text: 'reacted to your post in the thread', thread: 105, post: 10501 },
   { id: 6, by: 'dev', ago: 26 * 60, text: 'started following you.' },
@@ -692,7 +705,7 @@ export const ALERTS: {
   { id: 8, by: 'bea', ago: 2 * 24 * 60, text: 'reacted to your post in the thread', thread: 111, post: 11101 },
 ];
 /** Reaction named in "reacted … with X." alerts, by alert id. */
-export const ALERT_REACTIONS: Record<number, string> = { 3: 'Like', 5: 'Thanks', 8: 'Brilliant' };
+export const ALERT_REACTIONS: Record<number, string> = { 3: 'Like', 5: 'Thanks', 8: 'Brilliant', 9: 'Like' };
 
 export const CHAT: { by: Who; ago: number; html: string }[] = [
   { by: 'carver', ago: 58, html: 'Morning all. Anyone diving this weekend?' },

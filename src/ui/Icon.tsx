@@ -43,6 +43,7 @@ const icons = {
   voteUp: ['arrowtriangle.up', 'arrowtriangle.up.fill', 'arrow_drop_up'],
   voteDown: ['arrowtriangle.down', 'arrowtriangle.down.fill', 'arrow_drop_down'],
   star: ['star', 'star.fill', 'star'],
+  staff: ['shield', 'shield.fill', 'shield'],
   check: ['checkmark', 'checkmark', 'check'],
   solution: ['checkmark.seal', 'checkmark.seal.fill', 'check_circle'],
   error: ['exclamationmark.triangle', 'exclamationmark.triangle.fill', 'error'],

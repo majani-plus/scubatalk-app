@@ -13,16 +13,25 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - ScubaBoard's own events, such as its Invasion trips, show in one card at the top of the Feed, at most once a day. Tap ✕ and it stays away until ScubaBoard has a new one. Nothing pops up.
 - When a page has more than two tall ads, they take turns, so each advertiser gets the same share. ScubaBoard is told when an ad has been on screen or tapped, as its website does.
 - Direct messages: react to a message, and see who reacted.
+- ScubaBoard's staff have a "Staff member" label on their profile and posts, and a shield on their avatar.
 - Me: "My messages" opens your direct messages and shows how many are unread.
 
 ### Changed
 
+- Alerts about direct messages, such as reactions, moved out of the Alerts tab: they're in Messages, under "Alerts".
+- Tapping a notification opens it on top of the list it belongs to, so Back goes to Messages or Alerts instead of wherever you were before.
+- Direct messages and the chat room have the same text box style as threads, and suggest members when you type @ and a name.
+- When ScubaBoard asks for a wait between messages or posts, the app counts down and then sends by itself.
 - A conversation opens at its newest messages. Scroll up for earlier ones.
 - Your activity and search results label direct messages, so you can tell them from public posts.
-- App settings › Advanced: "Prefer IPv4 for ScubaBoard" says when to use it.
+- App settings › Advanced: "Prefer IPv4 for ScubaBoard" is off by default, since ScubaBoard fixed its IPv6 address. If you have trouble connecting, try turning it on.
 
 ### Fixed
 
+- The number on the app icon matches what's unread on ScubaBoard, and drops as you read. (Android shows one per notification.)
+- Notifications go away once you've read what they're about, in the app or on the website.
+- A second message sent soon after the first is no longer shown as "might have sent" when ScubaBoard had asked for a wait.
+- No banner for a new message in the conversation you're looking at.
 - Direct messages: the conversation stays in place when the keyboard opens and closes (feedback #115).
 - Direct messages: new messages appear while the conversation is open, within seconds of a notification and otherwise within about 20 seconds (feedback #116).
 - An alert about a reaction to a direct message opens the conversation at that message instead of the browser (feedback #117).

@@ -1,3 +1,4 @@
+import { threadSeen } from '@/features/push/unread';
 import { useIsFocused } from 'expo-router';
 import { type InfiniteData, keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { ForumFilters, Post, ThreadSummary } from 'scubatalk-sdk';
@@ -106,6 +107,7 @@ export function useThread(id: number, start: ThreadStart) {
             : await openThread(id, signal);
       // Reading a thread's last page clears its unread state on the site; mirror that in cached lists.
       if (page.page >= page.totalPages) markReadInCache(page.id, ['forum', 'feed', 'watched']);
+      void threadSeen(page);
       return page;
     },
     // Thread id comes from the loaded page, so post links (no thread id yet) page correctly too.

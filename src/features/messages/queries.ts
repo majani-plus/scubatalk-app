@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import * as Notifications from 'expo-notifications';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import type { ConversationMessage } from 'scubatalk-sdk';
+import { SEND_TIMEOUT } from '@/lib/useSendWait';
+import { conversationSeen, onPushArrived, setOpenConversation } from '@/features/push/unread';
 import { db } from '@/sdk/client';
 import { markReadInCache } from '@/sdk/hooks';
 import { queryClient } from '@/sdk/query';
@@ -44,6 +45,7 @@ export function useConversation(id: number, loggedIn: boolean) {
         : await db.messages.latest(id, { signal });
       // Opening a conversation reads it on the site; mirror that in the cached lists.
       markReadInCache(id, ['conversations']);
+      void conversationSeen(page, true);
       return page;
     },
     getPreviousPageParam: (first) => (first.page > 1 ? first.page - 1 : undefined),
@@ -65,6 +67,7 @@ export async function refreshConversation(id: number, signal?: AbortSignal) {
       : [];
   queryClient.setQueryData<ConversationPages>(key, (d) => (d ? mergePages(d, [...before, newest]) : d));
   markReadInCache(id, ['conversations']);
+  void conversationSeen(newest);
 }
 
 /** Same pace as an open thread. */
@@ -74,7 +77,7 @@ const POLL_MS = 20_000;
  * New messages in an open conversation: when it opens or the app comes back, when a notification arrives, and every
  * 20 seconds while it's on screen.
  */
-export function useLiveConversation(id: number, ready: boolean) {
+export function useLiveConversation(id: number, ready: boolean, title: string | undefined) {
   const focused = useIsFocused();
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   useEffect(() => {
@@ -105,13 +108,18 @@ export function useLiveConversation(id: number, ready: boolean) {
     const age = Date.now() - (queryClient.getQueryState(conversationKey(id))?.dataUpdatedAt ?? 0);
     if (age > 5000) void tick();
     const timer = setInterval(() => void tick(), POLL_MS);
-    const push = Notifications.addNotificationReceivedListener(() => void tick());
+    const stopPush = onPushArrived(() => void tick());
     return () => {
       ctl.abort();
       clearInterval(timer);
-      push.remove();
+      stopPush();
     };
   }, [on, id]);
+  useEffect(() => {
+    if (!on) return;
+    setOpenConversation(title);
+    return () => setOpenConversation(undefined);
+  }, [on, title]);
 }
 
 /** The conversation a message is in (alerts and search results name only the message), ready to show at that message. */
@@ -166,7 +174,7 @@ export const loadDmReplyForm = (id: number) =>
 /** Reply in a conversation (HTML). Refreshes the conversation and the list either way: a failed or unknown send may still have landed. */
 export async function sendMessage(id: number, html: string, attachmentHash?: string) {
   try {
-    await db.messages.reply(id, html, { attachmentHash });
+    await db.messages.reply(id, html, { attachmentHash, timeout: SEND_TIMEOUT });
   } finally {
     void refreshConversation(id).catch(() => {});
     void queryClient.invalidateQueries({ queryKey: ['conversations'] });

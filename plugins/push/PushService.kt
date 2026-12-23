@@ -6,12 +6,13 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import app.scubatalk.webpush.PushState
 import app.scubatalk.webpush.WebPushKeys
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -47,7 +48,12 @@ class PushService : FirebaseMessagingService() {
       val said = if (shown.group == null) text else "matched"
       Log.d("ScubaTalkPush", "keys=${json.keys().asSequence().sorted().toList()} title=${json.optString("title")} url=${json.optString("url")} body=$said")
     }
-    show(shown, json?.optString("url")?.ifEmpty { null })
+    val url = json?.optString("url")?.ifEmpty { null }
+    PushState.onPush?.invoke()
+    // The conversation is on screen and shows the message itself. A reaction still notifies.
+    val onScreen = shown.title == PushState.openConversation && url?.contains("/direct-messages/") == true
+    if (onScreen && !shown.body.contains(" reacted to ")) return
+    show(shown, url)
   }
 
   /**
@@ -92,23 +98,32 @@ class PushService : FirebaseMessagingService() {
     if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(CHANNEL) == null) {
       manager.createNotificationChannel(NotificationChannel(CHANNEL, "Alerts", NotificationManager.IMPORTANCE_HIGH))
     }
-    // Explicit component, so the URL needs no intent filter; React Native's Linking reads it as the initial URL.
+    // The page goes in an extra, not as a link: the web-push module hands it to the app as a notification tap.
     val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
     val open =
-      Intent(Intent.ACTION_VIEW, url?.let(Uri::parse)).apply {
+      Intent(Intent.ACTION_MAIN).apply {
+        url?.let { putExtra(PushState.EXTRA_URL, it) }
         component = launch.component
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
       }
     val id = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
     val tap = PendingIntent.getActivity(this, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    fun builder() =
+    // The app reads these back to take away notifications about what's been read (src/features/push/unread.ts).
+    fun about(summary: Boolean) =
+      Bundle().apply {
+        putString("url", url)
+        putString("group", text.group)
+        putBoolean("summary", summary)
+      }
+    fun builder(summary: Boolean) =
       NotificationCompat.Builder(this, CHANNEL)
+        .addExtras(about(summary))
         // ponytail: app icon as the status-bar icon; add a monochrome notification_icon drawable for a crisp one.
         .setSmallIcon(applicationInfo.icon)
         .setAutoCancel(true)
         .setContentIntent(tap)
     val notification =
-      builder()
+      builder(false)
         .setContentTitle(text.title)
         .setContentText(text.body)
         .setStyle(NotificationCompat.BigTextStyle().bigText(text.body))
@@ -121,7 +136,7 @@ class PushService : FirebaseMessagingService() {
       // Grouping needs a summary; Android 7+ draws it from the children, so it only has to exist (one per thread).
       text.group?.let {
         val summary =
-          builder()
+          builder(true)
             .setContentTitle(text.title)
             .setGroup(GROUP + it)
             .setGroupSummary(true)

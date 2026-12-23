@@ -190,6 +190,9 @@ function poll(t: DemoThread) {
 export type Art = { sketch: string; reactions: string[]; ads?: string[]; supporter?: boolean };
 
 const banners = (w: DemoMember, art: Art) =>
+  `${w.staff ? '<em class="userBanner userBanner--staff"><strong>Staff member</strong></em>' : ''}${supports(w, art)}`;
+
+const supports = (w: DemoMember, art: Art) =>
   w.supporter || (w.id === ME.id && art.supporter)
     ? '<em class="userBanner"><strong>ScubaBoard Supporter</strong></em>'
     : '';
@@ -276,7 +279,13 @@ const alertsPage = () =>
     canonical: `${BASE}/account/alerts`,
     body: `<ol class="listPlain">${ALERTS.map((a) => {
       const t = a.thread ? threadById(a.thread) : undefined;
-      const target = t ? ` <a href="${BASE}/posts/${a.post}/" class="fauxBlockLink-blockLink">${esc(t.title)}</a>` : '';
+      const link = (path: string, title: string) =>
+        ` <a href="${BASE}/${path}/" class="fauxBlockLink-blockLink">${esc(title)}</a>`;
+      const target = t
+        ? link(`posts/${a.post}`, t.title)
+        : a.dm
+          ? link(`direct-messages/replies/${a.dm[0]}`, a.dm[1])
+          : '';
       const tail = ALERT_REACTIONS[a.id]
         ? ` with ${ALERT_REACTIONS[a.id]}.`
         : a.text.startsWith('replied')

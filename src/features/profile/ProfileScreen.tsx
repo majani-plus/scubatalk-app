@@ -24,7 +24,6 @@ import {
   Text,
   useTabBarSpace,
   MemberBadge,
-  supporterBadge,
 } from '@/ui';
 import { diveFields, splitAgencies } from './dive';
 import { ProfileIcon } from './ProfileIcon';
@@ -62,7 +61,7 @@ export function ProfileScreen() {
       </View>
       <View style={st.body}>
         <View style={st.avatarRing}>
-          <Avatar name={m?.name ?? ''} url={m?.avatarUrl} size={AVATAR} supporter={!!supporterBadge(m?.badges)} />
+          <Avatar name={m?.name ?? ''} url={m?.avatarUrl} size={AVATAR} badges={m?.badges} />
         </View>
 
         {q.isError && !m ? (

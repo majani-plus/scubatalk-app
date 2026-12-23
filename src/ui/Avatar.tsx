@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { avatarPairs, useTheme } from '@/theme';
-import { SupporterStar } from './Supporter';
+import { staffBadge, supporterBadge, SupporterStar } from './Supporter';
 import { Text } from './Text';
 
 /** Same name, same colours, everywhere. */
@@ -11,10 +11,17 @@ export const avatarColors = (name: string) => {
   return avatarPairs[h % avatarPairs.length];
 };
 
-type Props = { name: string; url?: string | null; size?: number; online?: boolean; supporter?: boolean };
+type Props = {
+  name: string;
+  url?: string | null;
+  size?: number;
+  online?: boolean /** The site's labels: staff get a shield, supporters a star. */;
+  badges?: readonly string[];
+};
 
 /** Member avatar: the site's image when there is one, else a coloured initial. Decorative: the name sits next to it. */
-export function Avatar({ name, url, size, online, supporter }: Props) {
+export function Avatar({ name, url, size, online, badges }: Props) {
+  const staff = !!staffBadge(badges);
   const t = useTheme();
   const d = size ?? t.size.avatarMd;
   const [bg, fg] = avatarColors(name);
@@ -38,9 +45,9 @@ export function Avatar({ name, url, size, online, supporter }: Props) {
           </Text>
         </View>
       )}
-      {supporter && (
+      {(staff || !!supporterBadge(badges)) && (
         <View style={styles.supporter}>
-          <SupporterStar size={Math.max(14, Math.round(d * 0.36))} />
+          <SupporterStar size={Math.max(14, Math.round(d * 0.36))} staff={staff} />
         </View>
       )}
       {online && (

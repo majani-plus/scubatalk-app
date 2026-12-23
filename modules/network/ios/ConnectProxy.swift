@@ -12,7 +12,7 @@ final class ConnectProxy {
     get { queue.sync { _preferIpv4 } }
     set { queue.async { self._preferIpv4 = newValue } }
   }
-  private var _preferIpv4 = true // matches PREFER_IPV4_DEFAULT until JS calls setPreferIpv4 at start
+  private var _preferIpv4 = false // matches PREFER_IPV4_DEFAULT until JS calls setPreferIpv4 at start
 
   private(set) var port: UInt16 = 0
   private let queue = DispatchQueue(label: "app.scubatalk.network.proxy")

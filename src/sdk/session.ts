@@ -1,3 +1,4 @@
+import { refreshUnread } from '@/features/push/unread';
 import type { QueryCacheNotifyEvent } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Alert, AppState } from 'react-native';
@@ -129,7 +130,7 @@ export function guardWrite(): boolean {
 let lastPoll = 0;
 const poll = () => {
   lastPoll = Date.now();
-  void db.auth.refreshVisitor({ priority: 'low' }).catch(() => {});
+  void refreshUnread().catch(() => {});
 };
 
 /**

@@ -5,7 +5,7 @@ import java.net.InetAddress
 
 /** "Prefer IPv4" (src/lib/network.ts), read for every connection so a change needs no restart. */
 object Prefs {
-  @Volatile var preferIpv4 = true // matches PREFER_IPV4_DEFAULT until JS calls setPreferIpv4 at start
+  @Volatile var preferIpv4 = false // matches PREFER_IPV4_DEFAULT until JS calls setPreferIpv4 at start
 }
 
 /** IPv4 first while the setting is on, else the system's order. */

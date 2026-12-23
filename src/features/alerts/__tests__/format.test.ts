@@ -1,4 +1,4 @@
-import { alertKind, alertParts, dayLabel, groupByDay } from '../format';
+import { alertKind, alertParts, dayLabel, groupByDay, isMessageAlert } from '../format';
 
 const secs = (d: Date) => d.getTime() / 1000;
 
@@ -41,6 +41,18 @@ test('alert kind and bold target from real site sentences', () => {
     target: '',
     end: '',
   });
+});
+
+test('alerts about direct messages are told apart by their link', () => {
+  const url = (path: string) => ({ url: `https://scubaboard.com/community/${path}` });
+  expect(isMessageAlert(url('direct-messages/replies/123/'))).toBe(true);
+  expect(isMessageAlert(url('conversations/messages/123/'))).toBe(true);
+  expect(isMessageAlert(url('posts/123/'))).toBe(false);
+  expect(isMessageAlert(url('threads/slow-direct-messages.5/'))).toBe(false);
+  expect(isMessageAlert({})).toBe(false);
+  expect(alertParts('dan reacted to your message in the direct message Dive plan with Like.', 'dan').target).toBe(
+    'Dive plan',
+  );
 });
 
 test('day labels and grouping use local days', () => {

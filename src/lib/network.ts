@@ -4,18 +4,17 @@ import { ScubaTalkNetwork } from '../../modules/network';
 import { storage } from '@/services/storage';
 
 /**
- * ScubaBoard's IPv6 address stopped answering in December 2026 (feedback #100; still refusing connections from 11 of
- * 11 places in the US and Europe on 23 December, feedback #120), and some phones (AT&T mobile
- * data) never fall back to IPv4. While on, every connection to scubaboard.com tries IPv4 first: the SDK's
- * requests, images, and the in-app web view. Set this to false once ScubaBoard's IPv6 works again; the
- * Advanced setting below overrides it per device.
+ * ScubaBoard's IPv6 address didn't answer for part of December 2026 (feedback #100), and some phones (AT&T mobile
+ * data) never fell back to IPv4. ScubaBoard fixed it on 24 December (31 of 31 places in 12 countries connect, feedback
+ * #120), so this is off by default and stays in Advanced for networks that still have trouble. While on, every
+ * connection to scubaboard.com tries IPv4 first: the SDK's requests, images, and the in-app web view.
  *
  * Native side: modules/network. Android: OkHttp tries IPv4 first, and the web view goes through a local
  * proxy that does. iOS 17+: everything to scubaboard.com goes through that proxy. Off: the system's order.
- * To drop the workaround for good, set this to false, then later delete modules/network and this file's
+ * To drop the workaround for good, delete modules/network and this file's
  * native calls (docs/internal/research/stack.md, "IPv4 first").
  */
-export const PREFER_IPV4_DEFAULT = true;
+export const PREFER_IPV4_DEFAULT = false;
 export const PREFER_IPV4 = 'network.preferIpv4';
 
 export const preferIpv4 = () => storage.getBoolean(PREFER_IPV4) ?? PREFER_IPV4_DEFAULT;

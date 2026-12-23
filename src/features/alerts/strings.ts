@@ -6,6 +6,7 @@ export const sAlerts = {
   messages: 'Messages',
   unreadConversations: (n: number) =>
     n ? `${n} unread ${n === 1 ? 'conversation' : 'conversations'}` : 'No unread conversations',
+  messageAlerts: (n: number) => `${n} new ${n === 1 ? 'alert' : 'alerts'}`,
   today: 'Today',
   yesterday: 'Yesterday',
   loadError: "Couldn't load your alerts",
