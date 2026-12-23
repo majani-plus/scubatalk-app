@@ -39,10 +39,10 @@ export function AdCard({
   const [room, setRoom] = useState(window.width - t.space.l * 2);
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [why, setWhy] = useState(false);
-  const { canAsk, badge } = useSupporter();
+  const { canAsk } = useSupporter();
   const toSupport = useRef(false);
-  // Members who already support ScubaBoard aren't asked again.
-  const shown = ads.filter((a) => !failed.includes(a.imageUrl) && !(badge && sellsUpgrade(a)));
+  // "Go Red" is only for members known not to support ScubaBoard already.
+  const shown = ads.filter((a) => !failed.includes(a.imageUrl) && (canAsk || !sellsUpgrade(a)));
   if (!shown.length) return null;
   const tall = shown.filter(isTall).length;
   return (
@@ -128,9 +128,9 @@ function AdImage({
 }) {
   const t = useTheme();
   const still = useReducedMotion();
-  const { canAsk } = useSupporter();
   const view = useRef<ComponentRef<typeof View>>(null);
   const [loaded, setLoaded] = useState(false);
+  const [size, setSize] = useState(() => sizes.get(ad.imageUrl) ?? guess(ad));
   useAdSeen(ad, view, loaded);
   return (
     <Pressable
@@ -139,21 +139,26 @@ function AdImage({
       accessibilityLabel={sa.label(isSite(ad.url) ? undefined : new URL(ad.url).hostname.replace(/^www\./, ''))}
       onPress={() => {
         noteAdClick(ad, path);
-        // "Go Red" opens the app's own membership screen for members who can buy one.
-        if (canAsk && sellsUpgrade(ad)) openSupport();
+        // "Go Red" opens the app's own membership screen.
+        if (sellsUpgrade(ad)) openSupport();
         else void openLink(resolveLink(ad.url));
       }}
     >
       <Image
         source={ad.imageUrl}
-        style={adSize(sizes.get(ad.imageUrl) ?? guess(ad), room, tall, t.space.m)}
+        style={adSize(size, room, tall, t.space.m)}
         contentFit="contain"
+        // onLoad must report the ad's real size, not one shrunk to the guessed box.
+        allowDownscaling={false}
         cachePolicy="memory-disk"
         autoplay={!still}
         accessible={false}
         onLoad={(e) => {
           const { width, height } = e.source;
-          if (width && height) sizes.set(ad.imageUrl, { width, height });
+          if (width && height) {
+            sizes.set(ad.imageUrl, { width, height });
+            setSize({ width, height });
+          }
           setLoaded(true);
         }}
         onError={onFail}
