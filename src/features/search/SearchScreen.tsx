@@ -1,5 +1,6 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { openResult } from '@/features/content/links';
+import { ResultKind, resultKind } from '@/features/content/ResultKind';
 import { useContentFilters } from '@/features/safety/filters';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -400,7 +401,7 @@ function ResultRow({
       accessibilityRole="button"
       accessibilityLabel={(inThread
         ? [meta, result.snippet]
-        : [result.kind, result.forum?.title, result.title, result.snippet, meta, posts]
+        : [resultKind(result), result.forum?.title, result.title, result.snippet, meta, posts]
       )
         .filter(Boolean)
         .join(', ')}
@@ -423,13 +424,7 @@ function ResultRow({
       ) : (
         <>
           <View style={st.kindRow}>
-            {!!result.kind && (
-              <View style={st.kind}>
-                <Text variant="footnote" weight="700" color="ink2">
-                  {result.kind}
-                </Text>
-              </View>
-            )}
+            <ResultKind r={result} />
             {!!result.forum && (
               <Text variant="footnote" weight="600" color="ink2" numberOfLines={1} style={st.flex}>
                 {result.forum.title}
@@ -501,12 +496,6 @@ const useStyles = makeStyles((t) => ({
   bottom: { borderBottomLeftRadius: t.radius.rowGroup, borderBottomRightRadius: t.radius.rowGroup },
   hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line },
   kindRow: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
-  kind: {
-    borderRadius: t.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: t.space.xxs,
-    backgroundColor: t.colors.fill,
-  },
   mark: { backgroundColor: t.colors.actionTint },
   more: { marginTop: t.space.l, alignItems: 'center' },
   skel: { gap: t.space.l, marginTop: t.space.s },

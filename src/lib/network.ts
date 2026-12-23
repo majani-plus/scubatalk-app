@@ -4,7 +4,8 @@ import { ScubaTalkNetwork } from '../../modules/network';
 import { storage } from '@/services/storage';
 
 /**
- * ScubaBoard's IPv6 address stopped answering in December 2026 (feedback #100), and some phones (AT&T mobile
+ * ScubaBoard's IPv6 address stopped answering in December 2026 (feedback #100; still refusing connections from 11 of
+ * 11 places in the US and Europe on 23 December, feedback #120), and some phones (AT&T mobile
  * data) never fall back to IPv4. While on, every connection to scubaboard.com tries IPv4 first: the SDK's
  * requests, images, and the in-app web view. Set this to false once ScubaBoard's IPv6 works again; the
  * Advanced setting below overrides it per device.

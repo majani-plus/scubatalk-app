@@ -1,7 +1,7 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView, useKeyboardHandler, useKeyboardState } from 'react-native-keyboard-controller';
 import { useSharedValue } from 'react-native-reanimated';
 import { usePullRefresh } from '@/lib/usePullRefresh';
@@ -17,13 +17,24 @@ import { ago, idParam } from '@/lib/format';
 import { type PhotoSet, photosHtml, usePhotos } from '@/features/composer/photos';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
-import { s as app } from '@/strings';
+import { reactionById, ReactionIcon } from '@/features/thread/ReactionIcon';
+import { ReactionPicker } from '@/features/thread/ReactionPicker';
+import { reactionSummary } from '@/features/thread/reactions';
+import { s as app, st as posts } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, Button, EmptyState, IconButton, Skeleton, supporterBadge, Text } from '@/ui';
+import { Avatar, Button, EmptyState, IconButton, ScreenHeader, Skeleton, supporterBadge, Text } from '@/ui';
 import { ConversationMenu } from './ConversationMenu';
 import { InlineComposer, useDmDraft } from './InlineComposer';
 import { type Pending, unsettled } from './pending';
-import { dmReplyFormKey, loadDmReplyForm, sendMessage, useConversation } from './queries';
+import {
+  dmReplyFormKey,
+  loadDmReplyForm,
+  reactToMessage,
+  sendMessage,
+  useConversation,
+  useFindMessage,
+  useLiveConversation,
+} from './queries';
 import { sMessages as s } from './strings';
 
 type Item = { kind: 'day'; label: string } | { kind: 'msg'; m: ConversationMessage } | { kind: 'pending'; p: Pending };
@@ -34,16 +45,61 @@ type Item = { kind: 'day'; label: string } | { kind: 'msg'; m: ConversationMessa
  * the real one when the refreshed pages bring it in.
  */
 export function ConversationScreen() {
+  const params = useLocalSearchParams<{ id: string; message?: string }>();
+  const id = idParam(params.id);
+  return id ? <OpenConversation key={id} id={id} /> : <FindConversation message={idParam(params.message)} />;
+}
+
+/** Opened from a link to one message: finds its conversation, then this same screen shows it. */
+function FindConversation({ message }: { message: number }) {
+  const st = useStyles();
+  const { loggedIn, checking } = useSession();
+  const q = useFindMessage(message, loggedIn);
+  useEffect(() => {
+    if (q.data) router.setParams({ id: String(q.data) });
+  }, [q.data]);
+  return (
+    <View style={st.screen}>
+      <ScreenHeader />
+      {!loggedIn && checking ? (
+        <SessionChecking />
+      ) : !loggedIn ? (
+        <EmptyState
+          icon="messages"
+          title={s.guestTitle}
+          text={s.guestText}
+          action={s.login}
+          onAction={() => router.push('/login')}
+        />
+      ) : q.isError ? (
+        <EmptyState
+          icon="error"
+          title={s.loadConversationError}
+          text={errorMessage(q.error)}
+          action={app.common.retry}
+          onAction={() => void q.refetch()}
+        />
+      ) : (
+        <View style={st.finding}>
+          <BubblesSkeleton />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function OpenConversation({ id }: { id: number }) {
   const t = useTheme();
   const st = useStyles();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ id: string; n?: string; title?: string }>();
-  const id = idParam(params.id);
+  const params = useLocalSearchParams<{ n?: string; title?: string; message?: string }>();
   const { loggedIn, checking, user } = useSession();
   const q = useConversation(id, loggedIn);
+  useLiveConversation(id, loggedIn && !!q.data);
   const pull = usePullRefresh(q.refetch, ['conversation', id]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const first = q.data?.pages[0];
+  // The newest page has the current title and what you may do.
+  const first = q.data?.pages.at(-1);
   const messages = useMemo(() => q.data?.pages.flatMap((p) => p.items) ?? [], [q.data]);
 
   // The list row passes the participant count; links from alerts don't, so fall back to who has posted.
@@ -79,6 +135,21 @@ export function ConversationScreen() {
 
   const list = useRef<FlashListRef<Item>>(null);
   const toEnd = () => list.current?.scrollToEnd({ animated: true });
+  // Opened from a link to one message: start there.
+  const linked = idParam(params.message);
+  const jumped = useRef(false);
+  const goToLinked = () => {
+    if (!linked || jumped.current) return;
+    jumped.current = true;
+    const index = items.findIndex((i) => i.kind === 'msg' && i.m.id === linked);
+    if (index >= 0) void list.current?.scrollToIndex({ index, viewPosition: 0.3, animated: false });
+  };
+  // A later page can turn up while the end is already in view, and then no scroll asks for it.
+  const nearEnd = useRef(true);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
+  useEffect(() => {
+    if (hasNextPage && nearEnd.current && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   // Opening the keyboard to type jumps to the latest messages, as chat apps do.
   // Only when it opens: a drag-to-dismiss you let go of brings it back up without moving the list.
   const keyboardUp = useSharedValue(false);
@@ -188,14 +259,28 @@ export function ConversationScreen() {
             ref={list}
             data={items}
             extraData={wait}
+            maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2 }}
+            onLoad={goToLinked}
+            scrollEventThrottle={64}
+            onScroll={(e) => {
+              const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+              nearEnd.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 200;
+            }}
+            onStartReached={() => {
+              if (q.hasPreviousPage && !q.isFetchingPreviousPage) void q.fetchPreviousPage();
+            }}
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             getItemType={(i) => (i.kind === 'msg' ? (group ? 'card' : 'bubble') : i.kind)}
             keyExtractor={(i, n) => (i.kind === 'msg' ? `m${i.m.id}` : i.kind === 'pending' ? i.p.key : `d${n}`)}
             contentContainerStyle={{ padding: t.space.l, paddingBottom: t.space.xxl }}
             refreshControl={
-              keyboardOpen ? undefined : (
-                <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
-              )
+              // Always there: on Android, adding or removing it rebuilds the list and loses the place (feedback #115).
+              <RefreshControl
+                enabled={!keyboardOpen}
+                refreshing={pull.refreshing}
+                onRefresh={pull.onRefresh}
+                tintColor={t.colors.ink3}
+              />
             }
             onEndReached={() => {
               if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
@@ -203,6 +288,7 @@ export function ConversationScreen() {
             ListHeaderComponent={
               <>
                 {q.isPending && <BubblesSkeleton />}
+                {q.isFetchingPreviousPage && <ActivityIndicator style={st.gap} color={t.colors.ink3} />}
                 {q.isError && !q.data && (
                   <EmptyState
                     icon="error"
@@ -296,6 +382,9 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
   const plain = useMemo(() => toPlainText(blocks), [blocks]);
   const [reveal, setReveal] = useState(false);
 
+  const [picker, setPicker] = useState(false);
+  const [reactError, setReactError] = useState<string>();
+
   const reason = mine
     ? null
     : filters.isBlocked(m.author.id)
@@ -326,6 +415,54 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
     </PostErrorBoundary>
   );
 
+  const summary = reactionSummary(m);
+  const myReaction = reactionById(m.myReactionId ?? 0);
+  const reactions = summary.total > 0 && (
+    <View style={st.reactions} accessible accessibilityLabel={s.reacted(m.reactionsText, summary.total)}>
+      {summary.ids.slice(0, 3).map((id) => (
+        <ReactionIcon key={id} id={id} size={18} />
+      ))}
+      <Text variant="footnote" weight="600" color="ink2" tabular>
+        {summary.total}
+      </Text>
+    </View>
+  );
+  const react = m.canReact && (
+    <IconButton
+      icon="react"
+      filled={!!myReaction}
+      label={myReaction ? `${posts.thread.react}: ${myReaction.title}` : posts.thread.react}
+      tone="none"
+      size={32}
+      iconSize={18}
+      color={myReaction ? 'actionText' : 'ink3'}
+      onPress={() => {
+        if (guardWrite()) setPicker(true);
+      }}
+    />
+  );
+  const reactExtras = (
+    <>
+      {!!reactError && (
+        <Text variant="footnote" color="actionText" accessibilityLiveRegion="polite">
+          {reactError}
+        </Text>
+      )}
+      {picker && (
+        <ReactionPicker
+          visible
+          mine={m.myReactionId}
+          onPick={(id) => {
+            setPicker(false);
+            setReactError(undefined);
+            reactToMessage(m, id).catch((e) => setReactError(errorMessage(e)));
+          }}
+          onClose={() => setPicker(false)}
+        />
+      )}
+    </>
+  );
+
   if (group)
     return (
       <View style={[st.card, st.gap]}>
@@ -344,6 +481,13 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
           </Text>
         </View>
         {content}
+        {(!!reactions || !!react) && (
+          <View style={[st.foot, st.cardFoot]}>
+            {reactions}
+            {react}
+          </View>
+        )}
+        {reactExtras}
       </View>
     );
 
@@ -381,9 +525,14 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
             content
           )}
         </View>
-        <Text variant="footnote" color="ink3" tabular accessibilityLabel={`${name}, ${ago(m.date)}`}>
-          {ago(m.date)}
-        </Text>
+        <View style={[st.foot, mine && st.mineRow]}>
+          <Text variant="footnote" color="ink3" tabular accessibilityLabel={`${name}, ${ago(m.date)}`}>
+            {ago(m.date)}
+          </Text>
+          {reactions}
+          {react}
+        </View>
+        {reactExtras}
       </View>
     </View>
   );
@@ -413,6 +562,18 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.line,
+  },
+  finding: { flex: 1, padding: t.space.l },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
+  cardFoot: { justifyContent: 'flex-end' },
+  reactions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space.xs,
+    paddingHorizontal: t.space.s,
+    paddingVertical: t.space.xxs,
+    borderRadius: t.radius.chip,
+    backgroundColor: t.colors.fill,
   },
   dayWrap: { alignItems: 'center', marginVertical: t.space.s },
   day: {

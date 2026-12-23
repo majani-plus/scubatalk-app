@@ -50,7 +50,7 @@
         "react-native-svg": "~15.16.0",
         "react-native-webview": "14.0.1",
         "react-native-worklets": "0.13.0",
-        "scubatalk-sdk": "^0.13.0",
+        "scubatalk-sdk": "^0.14.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.7",
@@ -1782,7 +1782,7 @@
 
     "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
 
-    "scubatalk-sdk": ["scubatalk-sdk@0.13.0", "", { "dependencies": { "node-html-parser": "9.0.22" } }, "sha512-Tz1IToTUqhWu2KbNvyg0/YSgrFcq/AAbmmDZpQd+EbmHaBdBMIdKl9tKUZ2owicUC8whR+IXcyW5zqXqzbZXvQ=="],
+    "scubatalk-sdk": ["scubatalk-sdk@0.14.0", "", { "dependencies": { "node-html-parser": "9.0.22" } }, "sha512-ZlYjI9BhuAGwE7PRATnB5DxYmm925ornIS4BmNVWb4u+6elDtmLpn+YmEEsEosZyJI9If00x8QJPKtWv+4/WuA=="],
 
     "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 

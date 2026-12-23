@@ -7,6 +7,7 @@ import { Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/sdk/session';
 import { sb } from '@/features/bookmarks/strings';
+import { sMessages } from '@/features/messages/strings';
 import { sp } from '@/features/profile/strings';
 import { noteProblemReported, openStoreReviewPage } from '@/features/review/review';
 import { Label } from '@/features/settings/account/AccountForm';
@@ -35,7 +36,7 @@ export function MeScreen() {
   const t = useTheme();
   const st = useStyles();
   const insets = useSafeAreaInsets();
-  const { loggedIn, checking, user } = useSession();
+  const { loggedIn, checking, user, visitor } = useSession();
   const supporter = useSupporter();
   const tabSpace = useTabBarSpace();
   const list = useTabScrollToTop<ScrollViewInstance>();
@@ -100,6 +101,14 @@ export function MeScreen() {
       )}
       {me && (
         <Section label={sa.me.yourActivity}>
+          <Row
+            icon="messages"
+            title={sMessages.mine}
+            subtitle={visitor.conversationsUnread ? sMessages.newCount(visitor.conversationsUnread) : undefined}
+            unread={!!visitor.conversationsUnread}
+            chevron
+            onPress={() => router.push('/messages')}
+          />
           <Row
             icon="forum"
             title={sp.postsAndThreads}

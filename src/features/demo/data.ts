@@ -713,7 +713,7 @@ export const CONVERSATIONS: {
   title: string;
   with: Who;
   unread?: boolean;
-  messages: { by: Who; ago: number; html: string }[];
+  messages: { by: Who; ago: number; html: string /** Who liked it, as the site says it. */; liked?: string }[];
 }[] = [
   {
     id: 301,
@@ -726,7 +726,7 @@ export const CONVERSATIONS: {
         ago: 3 * 60,
         html: 'Still on for Saturday? I can bring the spare 12 if your tank is still at the test station.',
       },
-      { by: 'me', ago: 2 * 60, html: 'Yes please! It’s back on Monday. I’ll bring lunch.' },
+      { by: 'me', ago: 2 * 60, html: 'Yes please! It’s back on Monday. I’ll bring lunch.', liked: 'walt' },
       {
         by: 'walt',
         ago: 70,

@@ -14,6 +14,8 @@ export function appPathFor(url: string): string | null {
       return `/member/${t.id}`;
     case 'conversation':
       return `/conversation/${t.id}`;
+    case 'message':
+      return `/conversation/0?message=${t.id}`;
     case 'media':
       return `/media/${t.id}`;
     case 'resource':

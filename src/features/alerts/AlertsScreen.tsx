@@ -49,12 +49,7 @@ const badges: Record<AlertKind, { icon: IconName; color: (c: ThemeColors) => str
   other: { icon: 'alerts', color: (c) => c.ink3 },
 };
 
-/** Where an alert goes. Conversations open here; everything else uses the content link router. */
-function openAlert(url: string) {
-  const target = resolveLink(url);
-  if (target.type === 'conversation') return router.push({ pathname: '/conversation/[id]', params: { id: target.id } });
-  return openLink(target);
-}
+const openAlert = (url: string) => openLink(resolveLink(url));
 
 export function AlertsScreen() {
   const t = useTheme();
