@@ -12,9 +12,8 @@ const ad = (name: string, position = 'container_header', url = `https://${name}.
 const site = 'https://scubaboard.com/community';
 const names = (ads: Ad[]) => ads.map((a) => a.imageUrl.match(/(\w+)\.jpg/)![1]);
 
-test("advertisers come before ScubaBoard's own banners; every ad is kept", () => {
+test('one banner first, then the other banners and the tall ads; every ad is kept', () => {
   const p = placeAds([
-    ad('invasion', 'container_breadcrumb_top_below', `${site}/threads/x.1/`),
     ad('dan'),
     ad('photo', 'container_content_above'),
     ad('orca', 'container_sidebar_above'),
@@ -22,7 +21,7 @@ test("advertisers come before ScubaBoard's own banners; every ad is kept", () =>
     ad('orca', 'container_sidebar_below'),
   ]);
   expect(names(p.first)).toEqual(['dan']);
-  expect(names(p.end)).toEqual(['photo', 'invasion', 'orca', 'center']);
+  expect(names(p.end)).toEqual(['photo', 'orca', 'center']);
 });
 
 test('a thread shows one of its two "Go Red" ads, after the advertisers', () => {
@@ -42,6 +41,16 @@ test("ScubaBoard's own tall ad only fills a place no advertiser has", () => {
   const paid = ['a', 'b'].map((n) => ad(n, 'container_sidebar_above'));
   expect(names(placeAds([red, ...paid]).end)).toEqual(['a', 'b']);
   expect(names(placeAds([red, paid[0]]).end)).toEqual(['a', 'gored']);
+});
+
+test('an advertiser whose ad links to a forum on ScubaBoard keeps its turn', () => {
+  const p = placeAds([
+    ad('wyatt', 'container_sidebar_above', 'https://xf2.scubaboard.com/community/forums/cave-diving.45/'),
+    ad('orca', 'container_sidebar_above'),
+    ad('center', 'container_sidebar_below'),
+    ad('gored', 'container_sidebar_below', `${site}/account/upgrades`),
+  ]);
+  expect(names(p.end)).toEqual(['wyatt', 'orca', 'center']);
 });
 
 test('lists: banner after three rows, tall ads after the last; none in an empty list', () => {

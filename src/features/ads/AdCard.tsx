@@ -6,7 +6,7 @@ import { type Ad, resolveLink } from 'scubatalk-sdk';
 import { openLink } from '@/features/content/links';
 import { isSite } from '@/lib/sitePage';
 import { makeStyles, useTheme } from '@/theme';
-import { BottomSheet, Button, Text } from '@/ui';
+import { BottomSheet, Button, IconButton, Text } from '@/ui';
 import { su } from '@/features/support/strings';
 import { openSupport, useSupporter } from '@/features/support/support';
 import { adSize, isTall, sellsUpgrade } from './placement';
@@ -28,10 +28,13 @@ const guess = (a: Ad): Size =>
 export function AdCard({
   ads,
   path,
+  onClose,
 }: {
   ads: readonly Ad[];
   /** The ScubaBoard page they came on, e.g. `/forums/43/`. */
   path: string;
+  /** Adds a close button. */
+  onClose?: () => void;
 }) {
   const t = useTheme();
   const st = useStyles();
@@ -61,6 +64,7 @@ export function AdCard({
             {sa.why}
           </Text>
         </Pressable>
+        {onClose && <IconButton icon="close" label={sa.hide} tone="none" onPress={onClose} style={st.hide} />}
       </View>
       <View style={st.images}>
         {shown.map((a) => (
@@ -187,6 +191,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space.xxs,
     backgroundColor: t.colors.fill,
   },
+  hide: { marginRight: -t.space.m },
   why: { minHeight: t.size.touchMin, justifyContent: 'center' },
   // Bottom space as deep as the card's rounded corners reach, so they never clip an ad.
   images: {

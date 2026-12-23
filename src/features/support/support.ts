@@ -55,7 +55,8 @@ const UPGRADES = `${db.baseUrl}/account/upgrades`;
 
 /** Ads were switched on or off at ScubaBoard: load the pages that carry them again. */
 export function adsChanged() {
-  for (const key of [KEY, 'feed', 'forum', 'thread']) void queryClient.invalidateQueries({ queryKey: [key] });
+  for (const key of [KEY, 'feed', 'forum', 'forums', 'thread', 'home-ads'])
+    void queryClient.invalidateQueries({ queryKey: [key] });
 }
 
 const K = { declined: 'support.declined', shownAt: 'support.shownAt' } as const;

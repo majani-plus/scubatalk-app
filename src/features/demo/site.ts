@@ -202,6 +202,12 @@ const adUnits = (art: Art) =>
     )
     .join('');
 
+/** The home page's event banner, in place of ScubaBoard's own. */
+const eventBanner = (art: Art) =>
+  art.ads?.[0]
+    ? `<div class="samBannerUnit" data-position="container_breadcrumb_top_below"><div class="samItem"><a href="${BASE}/threads/103/"><img src="${art.ads[0]}" /></a></div></div>`
+    : '';
+
 /** The site's reaction picker, which the SDK reads reaction names and icons from (in place of the site's art). */
 const REACTIONS = ['Like', 'Brilliant!', 'Bullseye!', 'Thanks', 'Funny', 'Confusing', 'Disagree', 'Sadness'];
 const reactionTemplate = (art: Art) =>
@@ -529,7 +535,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
   let lastBody: unknown;
   const n = (s: string) => Number(s);
   const routes: MockRoute[] = [
-    ['GET', /^\/(misc\/style)?(\?.*)?$/, () => html(page({ title: 'ScubaBoard', body: '' }))],
+    ['GET', /^\/(misc\/style)?(\?.*)?$/, () => html(page({ title: 'ScubaBoard', body: eventBanner(art) }))],
     ['GET', '/forums/', () => html(forumList(art))],
     ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]), art)],
     ['GET', '/watched/forums', () => html(watchedForums())],

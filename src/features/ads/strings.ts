@@ -3,6 +3,7 @@ export const sa = {
   chip: 'Ad',
   from: 'From ScubaBoard',
   why: 'Why ads?',
+  hide: 'Hide this ad',
   label: (host?: string) => (host ? `Advertisement, opens ${host}` : 'Advertisement from ScubaBoard'),
   whyTitle: 'Why you see ads',
   whyText: [

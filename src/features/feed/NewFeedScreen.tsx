@@ -2,6 +2,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { AccountStatusBanner } from '@/features/account/AccountStatusBanner';
 import { SessionChecking } from '@/features/account/SessionChecking';
 import { AdCard } from '@/features/ads/AdCard';
+import { useEvent } from '@/features/ads/event';
 import { type AdSlot, isAdSlot, withAds } from '@/features/ads/placement';
 import { useContentFilters } from '@/features/safety/filters';
 import * as Haptics from 'expo-haptics';
@@ -77,6 +78,7 @@ export function NewFeedScreen() {
       },
     ]);
   };
+  const { event, close: closeEvent } = useEvent();
   const filters = useContentFilters();
   const hidden = (x: Item) =>
     'title' in x && 'author' in x && filters.hides((x as { author?: { id: number } }).author?.id, String(x.title));
@@ -122,6 +124,7 @@ export function NewFeedScreen() {
           </View>
           <AccountStatusBanner />
           <SegmentedTabs options={TABS} value={tab} onChange={setTab} />
+          {tab === 'new' && event && <AdCard ads={[event]} path="/" onClose={closeEvent} />}
           {tab === 'unread' && !guest && items.length > 0 && (
             <View style={st.titleRow}>
               <Text variant="subhead" color="ink3" tabular style={st.flex}>

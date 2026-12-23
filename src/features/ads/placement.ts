@@ -8,7 +8,10 @@ export const isAdSlot = (x: object): x is AdSlot => 'adKey' in x;
 /** Skyscrapers sit in the site's side columns; everything else is a banner. */
 export const isTall = (a: Ad) => (a.width && a.height ? a.height > a.width : /side(bar|nav)/.test(a.position));
 
-/** ScubaBoard's "Go Red" ads for its memberships. */
+/**
+ * ScubaBoard's "Go Red" ads for its memberships. A link to ScubaBoard alone doesn't make an ad its own: advertisers
+ * link to their forums there too.
+ */
 export const sellsUpgrade = (a: Ad) => isSite(a.url) && /\/account\/upgrades/.test(a.url);
 
 /** Tall ads shown together: one row. */
@@ -16,20 +19,19 @@ const TALL_SHOWN = 2;
 
 /**
  * Where a page's ads go. `first`: one banner near the top. `end`: after the page's content, the other
- * banners, then the tall ads. Advertisers come before ScubaBoard's own ads, and of its own ads for one page (such as
- * the two "Go Red" ads in a thread) only the first shows. Its tall ads never take turns with paying advertisers: they
- * only fill a tall place left free.
+ * banners, then the tall ads. Advertisers come before "Go Red", and of a page's "Go Red" ads only the first shows. A
+ * tall one never takes turns with paying advertisers: it only fills a tall place left free.
  */
 export function placeAds(ads: readonly Ad[] = []): { first: Ad[]; end: Ad[] } {
   const seen = new Set<string>();
   const shown = ads.filter((a) => {
-    const key = isSite(a.url) ? a.url : a.imageUrl;
+    const key = sellsUpgrade(a) ? a.url : a.imageUrl;
     return !seen.has(key) && !!seen.add(key);
   });
-  const advertisersFirst = [...shown.filter((a) => !isSite(a.url)), ...shown.filter((a) => isSite(a.url))];
+  const advertisersFirst = [...shown.filter((a) => !sellsUpgrade(a)), ...shown.filter(sellsUpgrade)];
   const banners = advertisersFirst.filter((a) => !isTall(a));
   const tall = advertisersFirst.filter(isTall);
-  const paidTall = tall.filter((a) => !isSite(a.url));
+  const paidTall = tall.filter((a) => !sellsUpgrade(a));
   return {
     first: banners.slice(0, 1),
     end: [...banners.slice(1), ...(paidTall.length < TALL_SHOWN ? tall.slice(0, TALL_SHOWN) : paidTall)],
