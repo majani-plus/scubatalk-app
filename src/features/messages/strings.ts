@@ -1,5 +1,8 @@
 export const sMessages = {
   title: 'Messages',
+  mine: 'My messages',
+  newCount: (n: number) => `${n} unread`,
+  directMessage: 'Direct message',
   compose: 'New conversation',
   all: 'All',
   unread: (n: number) => (n ? `Unread · ${n}` : 'Unread'),
@@ -35,7 +38,8 @@ export const sMessages = {
   remove: 'Remove',
   locked2: 'This conversation is closed to replies.',
   more: 'Conversation options',
-  loadMore: 'Load more messages',
+  reacted: (who: string | undefined, n: number) =>
+    who ? `Reactions: ${who}` : `${n} ${n === 1 ? 'reaction' : 'reactions'}`,
   // Conversation options sheet
   star: 'Star',
   unstar: 'Unstar',

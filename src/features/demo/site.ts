@@ -332,6 +332,9 @@ const conversationList = () =>
     }).join('\n'),
   });
 
+const messageFooter = (id: number, m: (typeof CONVERSATIONS)[number]['messages'][number]) =>
+  `<footer>${m.by === 'me' ? '' : `<a href="${BASE}/direct-messages/replies/${id}/react?reaction_id=1" class="reaction actionBar-action--reaction" data-reaction-id="1"></a>`}${m.liked ? `<div class="reactionsBar"><ul class="reactionSummary"><li><span class="reaction" data-reaction-id="1"><img title="Like" /></span></li></ul><a class="reactionsBar-link" href="#">${m.liked}</a></div>` : ''}</footer>`;
+
 function conversation(id: number) {
   const c = CONVERSATIONS.find((x) => x.id === id);
   if (!c) return reply.notFound('conversation');
@@ -342,7 +345,7 @@ function conversation(id: number) {
       body: `${c.messages
         .map(
           (m, i) =>
-            `<article class="message message--conversationMessage"><span id="convMessage-${c.id * 100 + i + 1}"></span><div class="message-user"><h4 class="message-name">${user(m.by)}</h4></div><div class="message-attribution-main">${time(m.ago)}</div><div class="bbWrapper">${m.html}</div></article>`,
+            `<article class="message message--conversationMessage"><span id="convMessage-${c.id * 100 + i + 1}"></span><div class="message-user"><h4 class="message-name">${user(m.by)}</h4></div><div class="message-attribution-main">${time(m.ago)}</div><div class="bbWrapper">${m.html}</div>${messageFooter(c.id * 100 + i + 1, m)}</article>`,
         )
         .join('\n')}<form action="${convUrl(c)}add-reply" method="post"></form>`,
     }),
@@ -580,6 +583,16 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
     ['GET', '/chat/', () => html(chatPage())],
     ['POST', '/chat/update', () => json({ rooms: [], serverTime: now() })],
     ['GET', /^\/direct-messages\/(unread|starred)?(\?.*)?$/, () => html(conversationList())],
+    [
+      'GET',
+      /^\/direct-messages\/replies\/(\d+)\//,
+      (r) => conversation(Math.floor(n(r.url.match(/replies\/(\d+)/)![1]) / 100)),
+    ],
+    [
+      'POST',
+      /^\/direct-messages\/replies\/(\d+)\/react/,
+      (r) => json({ reactionId: n(new URL(r.url).searchParams.get('reaction_id') ?? '1') }),
+    ],
     ['GET', /^\/direct-messages\/(\d+)\//, (r) => conversation(n(r.url.match(/\/direct-messages\/(\d+)\//)![1]))],
     ['GET', /^\/search\/\?type=/, () => html(searchForm())],
     [

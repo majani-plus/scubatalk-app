@@ -1,4 +1,5 @@
 import { openResult } from '@/features/content/links';
+import { ResultKind, resultKind } from '@/features/content/ResultKind';
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -96,7 +97,7 @@ function ContentRow({ r, first, last }: { r: SearchResult; first: boolean; last:
       unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
       accessibilityLabel={[
-        r.kind,
+        resultKind(r),
         r.forum?.title,
         r.title,
         r.snippet,
@@ -109,13 +110,7 @@ function ContentRow({ r, first, last }: { r: SearchResult; first: boolean; last:
       style={({ pressed }) => [st.card, pressed && { backgroundColor: t.colors.fill }]}
     >
       <View style={st.kindRow}>
-        {!!r.kind && (
-          <View style={st.kind}>
-            <Text variant="footnote" weight="700" color="ink2">
-              {r.kind}
-            </Text>
-          </View>
-        )}
+        <ResultKind r={r} />
         {!!r.forum && (
           <Text variant="footnote" weight="600" color="ink2" style={st.shrink}>
             {r.forum.title}
@@ -174,12 +169,6 @@ const useStyles = makeStyles((t) => ({
   bottom: { borderBottomLeftRadius: t.radius.rowGroup, borderBottomRightRadius: t.radius.rowGroup },
   hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line },
   kindRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: t.space.s },
-  kind: {
-    borderRadius: t.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: t.space.xxs,
-    backgroundColor: t.colors.container,
-  },
   shrink: { flexShrink: 1 },
   more: { marginTop: t.space.l, alignItems: 'center' },
   skel: { gap: t.space.l },

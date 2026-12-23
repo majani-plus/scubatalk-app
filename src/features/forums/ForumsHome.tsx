@@ -9,6 +9,8 @@ import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';
 import { AdCard } from '@/features/ads/AdCard';
 import { type AdSlot, placeAds } from '@/features/ads/placement';
+import { su, SUPPORTER_FORUM } from '@/features/support/strings';
+import { useSupporter } from '@/features/support/support';
 import { useForumList } from '@/sdk/hooks';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
@@ -25,11 +27,18 @@ type Item =
   | { kind: 'forum'; forum: ForumNode; first: boolean; last: boolean }
   | ({ kind: 'ad' } & AdSlot);
 
+const isSupporterForum = (f: ForumNode): boolean =>
+  f.id === SUPPORTER_FORUM || f.subforums.some((x) => x.id === SUPPORTER_FORUM);
+
 export function ForumsHome() {
   const t = useTheme();
   const st = useStyles();
   const insets = useSafeAreaInsets();
   const q = useForumList();
+  const supporter = useSupporter();
+  // Supporters always find their forum here, even if ScubaBoard's list leaves it out.
+  const supporterForum =
+    !!supporter.badge && !!q.data && !q.data.categories.some((c) => c.forums.some(isSupporterForum));
   const list = useTabScrollToTop<FlashListRef<Item>>();
   const pull = usePullRefresh(q.refetch);
   const [closed, setClosed] = useState<Set<number>>(new Set());
@@ -94,6 +103,16 @@ export function ForumsHome() {
               <WatchedCarousel />
               <ChatEntry />
               <ListGroup style={st.browse}>
+                {supporterForum && (
+                  <Row
+                    title={su.forum}
+                    icon="lock"
+                    chevron
+                    onPress={() =>
+                      router.push({ pathname: '/forum/[id]', params: { id: SUPPORTER_FORUM, title: su.forum } })
+                    }
+                  />
+                )}
                 <Row title={sm.entry} icon="photo" chevron onPress={() => router.push('/media')} />
                 <Row title={sr.title} icon="list" chevron onPress={() => router.push('/resources')} />
               </ListGroup>

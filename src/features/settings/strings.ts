@@ -96,7 +96,8 @@ export const ss = {
   openLinksNote: 'Opens Android’s settings',
   advanced: 'Advanced',
   preferIpv4: 'Prefer IPv4 for ScubaBoard',
-  preferIpv4Note: 'Works around ScubaBoard’s IPv6 address not answering on some mobile networks.',
+  preferIpv4Note:
+    'If you have trouble connecting to ScubaBoard, keep Prefer IPv4 on. ScubaBoard’s IPv6 address isn’t answering at the moment.',
   connectionTest: 'Connection test',
   content: 'Content',
   blocked: 'Blocked members',

@@ -12,6 +12,20 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - For supporting members: the Supporting Member Forum from the Me tab, a switch that turns off most ads (Account › Preferences), and your own title under your name (Account › Edit profile).
 - ScubaBoard's own events, such as its Invasion trips, show in one card at the top of the Feed, at most once a day. Tap ✕ and it stays away until ScubaBoard has a new one. Nothing pops up.
 - When a page has more than two tall ads, they take turns, so each advertiser gets the same share. ScubaBoard is told when an ad has been on screen or tapped, as its website does.
+- Direct messages: react to a message, and see who reacted.
+- Me: "My messages" opens your direct messages and shows how many are unread.
+
+### Changed
+
+- A conversation opens at its newest messages. Scroll up for earlier ones.
+- Your activity and search results label direct messages, so you can tell them from public posts.
+- App settings › Advanced: "Prefer IPv4 for ScubaBoard" says when to use it.
+
+### Fixed
+
+- Direct messages: the conversation stays in place when the keyboard opens and closes (feedback #115).
+- Direct messages: new messages appear while the conversation is open, within seconds of a notification and otherwise within about 20 seconds (feedback #116).
+- An alert about a reaction to a direct message opens the conversation at that message instead of the browser (feedback #117).
 
 ## 1.2.0 (build 24), 2026-12-22
 

@@ -30,6 +30,8 @@ export function openLink(target: LinkTarget) {
       return router.push({ pathname: '/member/[id]', params: { id: target.id } });
     case 'conversation':
       return router.push({ pathname: '/conversation/[id]', params: { id: target.id } });
+    case 'message':
+      return router.push({ pathname: '/conversation/[id]', params: { id: 0, message: target.id } });
     case 'media':
       return router.push({ pathname: '/media/[id]', params: { id: target.id } });
     case 'resource':
