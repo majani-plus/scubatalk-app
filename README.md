@@ -1,6 +1,6 @@
 # ScubaTalk
 
-The ScubaBoard forums, made for your phone. ScubaTalk is a free, open-source (MIT) iOS and Android app by Majani Plus. No ads, no analytics.
+The ScubaBoard forums, made for your phone. ScubaTalk is a free, open-source (MIT) iOS and Android app by Majani Plus. No analytics, no tracking. The app shows ScubaBoard's own ads, which help fund the forum; ScubaTalk earns nothing from them.
 
 > ScubaTalk is an unofficial app for the ScubaBoard forums. It isn't affiliated with or endorsed by ScubaBoard. Posts and usernames belong to ScubaBoard and its members.
 

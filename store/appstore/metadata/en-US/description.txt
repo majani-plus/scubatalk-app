@@ -19,7 +19,7 @@ FEATURES
 • Report posts, block members and filter words
 
 PRIVATE BY DESIGN
-Your username and password go straight to ScubaBoard, and your posts and messages never pass through us. Notifications are optional and encrypted by ScubaBoard for your phone; our small relay passes them on without being able to read them. No ads, no analytics, no tracking. Crash reports leave out your username and posts, and you can turn them off in Settings.
+Your username and password go straight to ScubaBoard, and your posts and messages never pass through us. Notifications are optional and encrypted by ScubaBoard for your phone; our small relay passes them on without being able to read them. No analytics, no tracking. The ads you see are ScubaBoard's own and help fund the forum; ScubaTalk earns nothing from them. Crash reports leave out your username and posts, and you can turn them off in Settings.
 
 OPEN SOURCE
 The app, its SDK and the notification relay are MIT-licensed on GitHub. Suggest ideas or report problems at feedback.scubatalk.app.

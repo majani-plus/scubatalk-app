@@ -115,7 +115,7 @@ const forumList = () =>
     ).join('\n'),
   });
 
-function forumPage(id: number) {
+function forumPage(id: number, art: Art) {
   const f = forumOf(id);
   if (!f) return reply.notFound('forum');
   return html(
@@ -123,7 +123,7 @@ function forumPage(id: number) {
       title: esc(f.title),
       canonical: forumUrl(id),
       head: `<div class="p-description">${esc(f.description)}</div>`,
-      body: `<a href="${forumUrl(id)}post-thread">Post thread</a>${threadList(THREADS.filter((t) => t.forum === id))}`,
+      body: `<a href="${forumUrl(id)}post-thread">Post thread</a>${threadList(THREADS.filter((t) => t.forum === id))}${adUnits(art)}`,
     }),
   );
 }
@@ -183,8 +183,18 @@ function poll(t: DemoThread) {
     .join('')}</ul></div></div></div>`;
 }
 
-/** Images the app loads itself (served by Metro in demo mode): the drawing, and reaction icons by site id 1–8. */
-export type Art = { sketch: string; reactions: string[] };
+/**
+ * Images the app loads itself (served by Metro in demo mode): the drawing, and reaction icons by site id 1–8, and
+ * optionally ads: a banner, then tall ones. */
+export type Art = { sketch: string; reactions: string[]; ads?: string[] };
+
+const adUnits = (art: Art) =>
+  (art.ads ?? [])
+    .map(
+      (src, i) =>
+        `<div class="samBannerUnit" data-position="${i ? 'container_sidebar_above' : 'container_header'}"><div class="samItem"><a href="https://example.com/ad-${i}"><img src="${src}" /></a></div></div>`,
+    )
+    .join('');
 
 /** The site's reaction picker, which the SDK reads reaction names and icons from (in place of the site's art). */
 const REACTIONS = ['Like', 'Brilliant!', 'Bullseye!', 'Thanks', 'Funny', 'Confusing', 'Disagree', 'Sadness'];
@@ -218,7 +228,7 @@ function threadPage(t: DemoThread, pg: number, art: Art) {
       .slice((pg - 1) * PER_PAGE, pg * PER_PAGE)
       .map((i) => post(t, i, art))
       .join('\n')}${nav}
-<form action="${threadUrl(t)}add-reply" method="post" class="js-quickReply"><input type="hidden" name="attachment_hash" value="demo" /></form>${reactionTemplate(art)}`,
+<form action="${threadUrl(t)}add-reply" method="post" class="js-quickReply"><input type="hidden" name="attachment_hash" value="demo" /></form>${reactionTemplate(art)}${adUnits(art)}`,
   });
 }
 
@@ -488,7 +498,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
   const routes: MockRoute[] = [
     ['GET', /^\/(misc\/style)?(\?.*)?$/, () => html(page({ title: 'ScubaBoard', body: '' }))],
     ['GET', '/forums/', () => html(forumList())],
-    ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]))],
+    ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]), art)],
     ['GET', '/watched/forums', () => html(watchedForums())],
     // "Mark all read" (the Unread feed). Nothing to change: the demo's unread list stays as it was.
     ['POST', '/forums/-/mark-read', () => json()],
@@ -507,7 +517,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
         ),
     ],
     ['GET', /^\/whats-new\/posts\/9002\//, () => html(page({ body: threadList(THREADS.filter((t) => t.unread)) }))],
-    ['GET', /^\/whats-new\/posts\//, () => html(page({ body: threadList(THREADS) }))],
+    ['GET', /^\/whats-new\/posts\//, () => html(page({ body: threadList(THREADS) + adUnits(art) }))],
     ['POST', '/whats-new/posts/', () => json({ redirect: `${ORIGIN}${BASE}/whats-new/posts/9002/` })],
     ['GET', /^\/whats-new\//, () => html(page({ body: '' }))],
     ['GET', /^\/threads\/(\d+)\/reply/, (r) => replyForm(n(r.url.match(/\/threads\/(\d+)\//)![1]))],

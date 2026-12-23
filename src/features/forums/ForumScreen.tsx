@@ -1,4 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
+import { AdCard } from '@/features/ads/AdCard';
+import { isAdSlot, withAds } from '@/features/ads/placement';
 import { useContentFilters } from '@/features/safety/filters';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -44,6 +46,7 @@ export function ForumScreen() {
   const data = q.data;
   const content = useContentFilters();
   const threads = (data?.items ?? []).filter((x) => !x.sticky && !content.hides(x.author?.id, x.title));
+  const rows = withAds(threads, data?.ads, `${id}-${page}`);
   const pinned = (data?.items ?? []).filter((x) => x.sticky);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   // Open a pinned thread once its sheet has closed: a push from inside the closing modal is torn down.
@@ -91,8 +94,9 @@ export function ForumScreen() {
       <FlashList
         // Header content (banners, chips, states) changes height after rows load: keep the top in view.
         maintainVisibleContentPosition={{ disabled: true }}
-        data={threads}
-        keyExtractor={(x) => String(x.id)}
+        data={rows}
+        keyExtractor={(x) => (isAdSlot(x) ? x.adKey : String(x.id))}
+        getItemType={(x) => (isAdSlot(x) ? 'ad' : 'thread')}
         contentContainerStyle={{ paddingHorizontal: t.space.l, paddingBottom: 160 }}
         refreshControl={
           <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
@@ -139,9 +143,17 @@ export function ForumScreen() {
             {q.isSuccess && !threads.length && <EmptyState icon="forum" title={s.forum.empty} />}
           </View>
         }
-        renderItem={({ item, index }) => (
-          <ThreadRow thread={item} first={index === 0} last={index === threads.length - 1} />
-        )}
+        renderItem={({ item, index }) => {
+          if (isAdSlot(item))
+            return (
+              <View style={st.ad}>
+                <AdCard key={item.adKey} ads={item.ads} />
+              </View>
+            );
+          // An ad card splits the rows into groups, each with its own rounded ends.
+          const [above, below] = [rows[index - 1], rows[index + 1]];
+          return <ThreadRow thread={item} first={!above || isAdSlot(above)} last={!below || isAdSlot(below)} />;
+        }}
         ListFooterComponent={
           data && data.totalPages > 1 ? (
             <View style={st.pager}>
@@ -304,6 +316,7 @@ function RowsSkeleton() {
 }
 
 const useStyles = makeStyles((t) => ({
+  ad: { paddingVertical: t.space.m },
   screen: { flex: 1, backgroundColor: t.colors.bg },
   head: { gap: t.space.s, paddingBottom: t.space.l },
   pinned: {

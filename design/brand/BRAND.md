@@ -30,7 +30,7 @@ Don't use ScubaBoard's logo or colours as ours.
 
 - Tagline: **The ScubaBoard forums, made for your phone.**
 - Voice: plain, friendly, specific. No hype ("revolutionary", "ultimate"), no exclamation marks in UI copy.
-- Claims must stay true: free, open source (MIT, once the repos are public), no ads, no analytics. Crash reports (Sentry) are on by default and can be turned off in Settings; say so where privacy is discussed.
+- Claims must stay true: free, open source (MIT, once the repos are public), no ads of our own, no analytics. Never say "no ads": the app shows ScubaBoard's, which help fund the forum, and ScubaTalk earns nothing from them. Crash reports (Sentry) are on by default and can be turned off in Settings; say so where privacy is discussed.
 - British or American spelling: follow the surrounding text; the app uses American spelling in UI strings.
 
 ## Visual

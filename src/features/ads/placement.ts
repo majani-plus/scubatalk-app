@@ -1,0 +1,56 @@
+import type { Ad } from 'scubatalk-sdk';
+import { isSite } from '@/lib/sitePage';
+
+/** One ad card in a list, between the site's items. */
+export type AdSlot = { adKey: string; ads: Ad[] };
+export const isAdSlot = (x: object): x is AdSlot => 'adKey' in x;
+
+/** Skyscrapers sit in the site's side columns; everything else is a banner. */
+export const isTall = (a: Ad) => (a.width && a.height ? a.height > a.width : /side(bar|nav)/.test(a.position));
+
+/** Store rules: the app can't point to purchases made outside it, and these sell ScubaBoard memberships. */
+const sellsUpgrade = (a: Ad) => isSite(a.url) && /\/account\/upgrades/.test(a.url);
+
+/**
+ * Where a page's ads go. `first`: one banner near the top. `end`: after the page's content, the other
+ * advertisers' banners, then the tall ads. ScubaBoard's own banners only fill a banner place no advertiser has.
+ */
+export function placeAds(ads: readonly Ad[] = []): { first: Ad[]; end: Ad[] } {
+  const seen = new Set<string>();
+  const shown = ads.filter((a) => !sellsUpgrade(a) && !seen.has(a.imageUrl) && !!seen.add(a.imageUrl));
+  const advertisersFirst = [...shown.filter((a) => !isSite(a.url)), ...shown.filter((a) => isSite(a.url))];
+  const banners = advertisersFirst.filter((a) => !isTall(a));
+  return {
+    first: banners.slice(0, 1),
+    end: [...banners.slice(1).filter((a) => !isSite(a.url)), ...advertisersFirst.filter(isTall)],
+  };
+}
+
+/** Rows before a list's banner. */
+const BEFORE_BANNER = 3;
+
+/** A page of rows with its ads: the banner after the third row, the rest after the last. No rows, no ads. */
+export function withAds<T>(rows: readonly T[], ads: readonly Ad[] | undefined, key: string): (T | AdSlot)[] {
+  if (!rows.length) return [];
+  const { first, end } = placeAds(ads);
+  const out: (T | AdSlot)[] = [...rows];
+  if (end.length) out.push({ adKey: `ad-end-${key}`, ads: end });
+  if (first.length)
+    out.splice(Math.min(BEFORE_BANNER, rows.length), 0, {
+      adKey: `ad-${key}`,
+      ads: first,
+    });
+  return out;
+}
+
+/**
+ * The size to draw an ad at in a card `room` wide: whole and in proportion, never cropped. Banners fill the card;
+ * the rest keep their real size, shrunk only when the phone is too narrow (two tall ads share the row).
+ */
+export function adSize(natural: { width: number; height: number }, room: number, tallCount: number, gap: number) {
+  const ratio = natural.width / natural.height;
+  const fills = ratio >= 2.5 && natural.width * 1.2 >= room;
+  const max = ratio < 1 && tallCount > 1 ? (room - gap) / 2 : room;
+  const width = Math.floor(fills ? room : Math.min(natural.width, max));
+  return { width, height: Math.round(width / ratio) };
+}

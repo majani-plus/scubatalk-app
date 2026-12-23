@@ -58,7 +58,7 @@ const ICONS = {
   code: '<path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/>',
   chat: '<path d="M4 6h16v10H8l-4 4z"/>',
 };
-const ROWS = [['noads', 'No ads and no analytics'], ['code', 'Open source under the MIT licence'], ['chat', 'Your ScubaBoard account, nothing new to sign up for']];
+const ROWS = [['noads', 'No analytics and no tracking'], ['code', 'Open source under the MIT licence'], ['chat', 'Your ScubaBoard account, nothing new to sign up for']];
 
 const q = new URLSearchParams(location.search);
 const f = FRAMES[(+q.get('f') || 1) - 1], key = q.get('s') === 'play' ? 'play' : 'ios', S = SIZES[key];

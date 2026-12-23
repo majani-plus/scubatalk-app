@@ -19,7 +19,7 @@ const benefits: { icon: IconName; bg: keyof ThemeColors; fg: keyof ThemeColors; 
     bg: 'successContainer',
     fg: 'onSuccessContainer',
     bold: 'Free and open source.',
-    rest: ' No ads, no tracking',
+    rest: ' No tracking',
   },
 ];
 

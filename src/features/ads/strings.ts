@@ -1,0 +1,14 @@
+/** Copy for ScubaBoard's ads. */
+export const sa = {
+  chip: 'Ad',
+  from: 'From ScubaBoard',
+  why: 'Why ads?',
+  label: (host?: string) => (host ? `Advertisement, opens ${host}` : 'Advertisement from ScubaBoard'),
+  whyTitle: 'Why you see ads',
+  whyText: [
+    "These are ScubaBoard's own ads, the same ones you'd see on its website. They help pay for the forum.",
+    'ScubaTalk and Majani Plus earn nothing from them.',
+    "ScubaBoard picks which ads to show. Tapping one opens the advertiser's website in your browser.",
+  ],
+  close: 'OK',
+} as const;

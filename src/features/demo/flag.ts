@@ -7,9 +7,9 @@ import { Platform, Settings } from 'react-native';
 export const flagOn = (v: unknown) =>
   v === true || v === 1 || (typeof v === 'string' && /^(1|true|yes)$/i.test(v.trim()));
 
-function launchedForDemo() {
+function launchedWith(name: string) {
   try {
-    return flagOn(Settings.get('scubatalkDemo'));
+    return flagOn(Settings.get(name));
   } catch {
     return false; // Jest has no SettingsManager native module
   }
@@ -22,4 +22,6 @@ function launchedForDemo() {
  * Release builds never read it, and their bundles leave the demo content out (see `src/sdk/client.ts`).
  * Declared last: it runs at load, so everything it calls must already be defined.
  */
-export const DEMO = __DEV__ && Platform.OS === 'ios' && launchedForDemo();
+export const DEMO = __DEV__ && Platform.OS === 'ios' && launchedWith('scubatalkDemo');
+/** Demo mode with made-up ads in the site's slots (`-scubatalkDemoAds 1` too). Store screenshots leave them out. */
+export const DEMO_ADS = DEMO && launchedWith('scubatalkDemoAds');

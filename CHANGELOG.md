@@ -4,6 +4,10 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ## Unreleased
 
+### New
+
+- ScubaBoard's own ads now show in the feed, forums and threads, as on its website. They help fund the forum; ScubaTalk earns nothing from them. "Why ads?" on each one explains.
+
 ## 1.2.0 (build 24), 2026-12-22
 
 ### New

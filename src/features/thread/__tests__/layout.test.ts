@@ -233,3 +233,35 @@ test('metaLine breaks only after a separator, keeping each part whole', () => {
     '842\u00a0views',
   ]);
 });
+
+const banner = {
+  position: 'container_header',
+  url: 'https://dan.example/',
+  imageUrl: 'https://scubaboard.com/dan.jpg',
+  countsViews: false,
+  countsClicks: false,
+};
+const tallAd = { ...banner, position: 'container_sidebar_above', imageUrl: 'https://scubaboard.com/tall.gif' };
+const ads = [banner, tallAd];
+
+test('ads: a banner after the first post of each site page, tall ads only once the last page is in', () => {
+  const p1 = { ...page(1, 2), ads };
+  const p2 = { ...page(2, 2, { lastCount: 3, repeatOp: true }), ads };
+  const one = threadRows({ pages: [p1] });
+  expect(kinds(one.rows).slice(0, 3)).toEqual(['#1', 'ad', '#2']);
+  expect(one.endAds).toEqual([]);
+  const both = threadRows({ pages: [p1, p2] });
+  expect(kinds(both.rows).slice(-5)).toEqual(['#10', '#11', 'ad', '#12', '#13']);
+  expect(both.endAds).toEqual([tallAd]);
+});
+
+test('ads: landing on a later post, the banner follows that post, not the first-post preview', () => {
+  const { rows } = threadRows({ pages: [{ ...page(2, 2), ads }], op: post(1), cut: 1015 });
+  expect(kinds(rows).slice(0, 5)).toEqual(['op1', 'gap', '#15', 'ad', '#16']);
+});
+
+test('ads: never the last row (one-post thread): the banner joins the ads after the thread', () => {
+  const r = threadRows({ pages: [{ ...page(1, 1, { lastCount: 1 }), ads }] });
+  expect(kinds(r.rows)).toEqual(['#1']);
+  expect(r.endAds).toEqual([banner, tallAd]);
+});
