@@ -31,6 +31,8 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 - The number on the app icon matches what's unread on ScubaBoard, and drops as you read. (Android shows one per notification.)
 - Notifications go away once you've read what they're about, in the app or on the website.
 - A second message sent soon after the first is no longer shown as "might have sent" when ScubaBoard had asked for a wait.
+- A notification tapped while the app is closed opens what it's about, not Feed.
+- Opening Messages or Alerts straight from a link while logged out no longer stays on "Checking your login…".
 - No banner for a new message in the conversation you're looking at.
 - Direct messages: the conversation stays in place when the keyboard opens and closes (feedback #115).
 - Direct messages: new messages appear while the conversation is open, within seconds of a notification and otherwise within about 20 seconds (feedback #116).

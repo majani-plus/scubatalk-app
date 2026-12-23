@@ -70,7 +70,7 @@ export function MessageBar({
   const pad = useAnimatedStyle(() => ({ paddingBottom: t.space.s + insets.bottom * (1 - progress.get()) }));
   const can = canSend && wait <= 0;
   const input = useRef<TextInputInstance>(null);
-  const [sel, setSel] = useState<Sel>({ start: value.length, end: value.length });
+  const [sel, setSel] = useState<Sel>({ start: 0, end: 0 });
   return (
     <Animated.View style={[st.wrap, pad]}>
       {children}
