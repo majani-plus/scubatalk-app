@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { AppState, Linking } from 'react-native';
+import type { AccountUpgrade } from 'scubatalk-sdk';
 import { readReviewState } from '@/features/review/review';
+import { isSite, openSitePage } from '@/lib/sitePage';
 import { db } from '@/sdk/client';
 import { queryClient } from '@/sdk/query';
 import { useSession } from '@/sdk/session';
@@ -31,14 +34,28 @@ export function useSupporter(): { badge?: string; canAsk: boolean } {
   return { badge, canAsk: id > 0 && !!q.data && !badge && q.data.ads };
 }
 
-/** ScubaBoard's membership page, in the phone's browser. Asks the site again about the member when they come back. */
-export function openSupport() {
-  void Linking.openURL(`${db.baseUrl}/account/upgrades`).catch(() => {});
+/** Why and how to become a supporting member (src/app/support.tsx). Every "Support" and "Remove ads" button leads here. */
+export const openSupport = () => router.push('/support');
+
+/**
+ * The payment page for this membership, in the phone's browser; ScubaBoard's own list of memberships when it can't be
+ * had. Asks the site again about the member when they come back.
+ */
+export async function openUpgrade(upgrade?: AccountUpgrade) {
   const sub = AppState.addEventListener('change', (s) => {
     if (s !== 'active') return;
     sub.remove();
     void queryClient.invalidateQueries({ queryKey: [KEY] });
   });
+  const url = upgrade && (await db.account.upgrades.checkout(upgrade).catch(() => undefined));
+  if (url && !isSite(url)) await Linking.openURL(url).catch(() => openSitePage(UPGRADES));
+  else openSitePage(url ?? UPGRADES);
+}
+const UPGRADES = `${db.baseUrl}/account/upgrades`;
+
+/** Ads were switched on or off at ScubaBoard: load the pages that carry them again. */
+export function adsChanged() {
+  for (const key of [KEY, 'feed', 'forum', 'thread']) void queryClient.invalidateQueries({ queryKey: [key] });
 }
 
 const K = { declined: 'support.declined', shownAt: 'support.shownAt' } as const;

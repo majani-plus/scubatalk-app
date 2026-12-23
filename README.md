@@ -1,6 +1,6 @@
 # ScubaTalk
 
-The ScubaBoard forums, made for your phone. ScubaTalk is a free, open-source (MIT) iOS and Android app by Majani Plus. No analytics, no tracking. The app shows ScubaBoard's own ads, which help fund the forum; ScubaTalk earns nothing from them.
+The ScubaBoard forums, made for your phone. ScubaTalk is a free, open-source (MIT) iOS and Android app by Majani Plus. No analytics, no tracking. The ads in the app are ScubaBoard's own, from the businesses that help keep the forum running. ScubaTalk earns nothing from them. Members can also support ScubaBoard directly from the app.
 
 > ScubaTalk is an unofficial app for the ScubaBoard forums. It isn't affiliated with or endorsed by ScubaBoard. Posts and usernames belong to ScubaBoard and its members.
 
@@ -14,7 +14,7 @@ Website: [scubatalk.app](https://scubatalk.app)
 
 ## Status
 
-Version 1.1.0 is out on Android: [Google Play](https://play.google.com/store/apps/details?id=app.scubatalk), or the signed APK from [GitHub releases](https://github.com/majani-plus/scubatalk-app/releases/latest) (also linked from [scubatalk.app/download](https://scubatalk.app/download)). The iPhone version is coming to the App Store. What changed in each build is in [CHANGELOG.md](CHANGELOG.md).
+Version 1.2.0 is out on Android: [Google Play](https://play.google.com/store/apps/details?id=app.scubatalk), or the signed APK from [GitHub releases](https://github.com/majani-plus/scubatalk-app/releases/latest) (also linked from [scubatalk.app/download](https://scubatalk.app/download)). The iPhone version is waiting for App Store review. What changed in each build is in [CHANGELOG.md](CHANGELOG.md).
 
 ## How it fits together
 

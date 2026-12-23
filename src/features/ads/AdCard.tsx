@@ -33,6 +33,7 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [why, setWhy] = useState(false);
   const { canAsk } = useSupporter();
+  const toSupport = useRef(false);
   const shown = ads.filter((a) => !failed.includes(a.imageUrl));
   if (!shown.length) return null;
   const tall = shown.filter(isTall).length;
@@ -64,7 +65,14 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
           />
         ))}
       </View>
-      <BottomSheet visible={why} onClose={() => setWhy(false)}>
+      <BottomSheet
+        visible={why}
+        onClose={() => setWhy(false)}
+        onClosed={() => {
+          if (toSupport.current) openSupport();
+          toSupport.current = false;
+        }}
+      >
         <View style={st.sheet}>
           <Text variant="title3" accessibilityRole="header">
             {sa.whyTitle}
@@ -83,8 +91,8 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
                 variant="navy"
                 title={su.removeAds}
                 onPress={() => {
+                  toSupport.current = true;
                   setWhy(false);
-                  openSupport();
                 }}
               />
             </>

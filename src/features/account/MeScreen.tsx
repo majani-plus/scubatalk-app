@@ -12,7 +12,7 @@ import { noteProblemReported, openStoreReviewPage } from '@/features/review/revi
 import { Label } from '@/features/settings/account/AccountForm';
 import { bugReportUrl, IDEA_URL } from '@/features/settings/appInfo';
 import { ss } from '@/features/settings/strings';
-import { su } from '@/features/support/strings';
+import { su, SUPPORTER_FORUM } from '@/features/support/strings';
 import { openSupport, useSupporter } from '@/features/support/support';
 import { s, sa } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
@@ -86,6 +86,17 @@ export function MeScreen() {
         <ListGroup>
           <Row title={su.title} subtitle={su.note} icon="star" chevron onPress={openSupport} />
         </ListGroup>
+      )}
+      {!!supporter.badge && (
+        <Section label={su.yours}>
+          <Row
+            title={su.forum}
+            icon="lock"
+            chevron
+            onPress={() => router.push({ pathname: '/forum/[id]', params: { id: SUPPORTER_FORUM, title: su.forum } })}
+          />
+          <Row title={su.adSettings} icon="block" chevron onPress={() => router.push('/account/preferences' as Href)} />
+        </Section>
       )}
       {me && (
         <Section label={sa.me.yourActivity}>

@@ -414,10 +414,37 @@ const row = (label: string, field: string) =>
   `<dl class="formRow"><dt><label>${label}</label></dt><dd>${field}</dd></dl>`;
 const select = (name: string, options: string[], selected: string) =>
   `<select name="${name}">${options.map((o) => `<option value="${esc(o)}"${o === selected ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-const accountDetails = () =>
+const preferences = () =>
+  page({
+    title: 'Preferences',
+    body: `<form action="${BASE}/account/preferences" method="post">
+${row('Time zone', '<select name="user[timezone]"><option value="America/Los_Angeles" selected>(UTC-08:00) Pacific Time</option></select>')}
+${row('Block Ads', '<label><input type="checkbox" name="custom_fields[Block_Ads][]" value="true" checked /> Block Ads</label>')}
+${row('Email', '<label><input type="checkbox" name="option[email_on_conversation]" value="1" checked /> Email</label>')}
+</form>`,
+  });
+
+/** ScubaBoard's memberships, as on /account/upgrades. */
+const upgrades = () =>
+  page({
+    title: 'Account upgrades',
+    body: [
+      [2, 'ScubaBoard Sponsor', '$99.95 for 1 year'],
+      [3, 'ScubaBoard Business Sponsor', '$300.00 for 1 year'],
+      [1, 'ScubaBoard Supporter', '$39.95 for 1 year'],
+    ]
+      .map(
+        ([id, name, price]) =>
+          `<dl class="formRow"><dt><label class="formRow-label">${name}</label><dfn class="formRow-hint">${price}</dfn></dt><dd><form action="${BASE}/purchase/user_upgrade/?user_upgrade_id=${id}" method="post"><input type="hidden" name="payment_profile_id" value="2" /></form></dd></dl>`,
+      )
+      .join(''),
+  });
+
+const accountDetails = (art: Art) =>
   page({
     title: 'Account details',
     body: `<form action="${BASE}/account/account-details" method="post">
+${art.supporter ? row('Custom title', `<input type="text" name="user[custom_title]" value="${esc(ME.title)}" />`) : ''}
 ${row('Location', `<input type="text" name="profile[location]" value="${esc(ME.location)}" />`)}
 ${row('Website', '<input type="url" name="profile[website]" value="" />')}
 ${row('About you', `<textarea name="about_html">${esc(ABOUT_HTML)}</textarea>`)}
@@ -540,7 +567,9 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
     ['GET', /^\/account\/alerts(\?.*)?$/, () => html(alertsPage())],
     ['GET', '/account/alerts-popup', () => json({ html: { content: alertsPage() } })],
     ['GET', '/account/visitor-menu', () => json({ html: { content: '' } })],
-    ['GET', '/account/account-details', () => html(accountDetails())],
+    ['GET', '/account/account-details', () => html(accountDetails(art))],
+    ['GET', '/account/preferences', () => html(preferences())],
+    ['GET', '/account/upgrades', () => html(upgrades())],
     ['GET', '/chat/', () => html(chatPage())],
     ['POST', '/chat/update', () => json({ rooms: [], serverTime: now() })],
     ['GET', /^\/direct-messages\/(unread|starred)?(\?.*)?$/, () => html(conversationList())],

@@ -47,6 +47,6 @@ reference/
 - **Use red sparingly.** Brick red (`action`) only on primary actions, unread markers, the new-posts divider, your votes and badges.
 - **Names and wording:** follow `brand/BRAND.md` (ScubaTalk, one word; always unofficial).
 - **Keep the logo exact.** Never recolour or redraw it; use the files in `brand/`.
-- **Respect ScubaBoard.** Send credentials only to ScubaBoard. Show ScubaBoard's own ads (they help fund the forum; ScubaTalk earns nothing from them) and add none. No tracking, no analytics on content. Label the app as unofficial in onboarding and About.
+- **Respect ScubaBoard.** Send credentials only to ScubaBoard. Show ScubaBoard's own ads (they help keep the forum running; ScubaTalk earns nothing from them) and add none. No tracking, no analytics on content. Label the app as unofficial in onboarding and About.
 - **Treat mockup content as placeholder.** Usernames, threads and resource names in the mockups aren't real data.
 - **Flag open questions to the maintainer** rather than guessing. They're listed at the end of the screen notes in `BUILD-BRIEF.md`, including chat bubbles versus post-style DMs.

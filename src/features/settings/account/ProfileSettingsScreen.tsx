@@ -1,4 +1,5 @@
 import { markdownToHtml, type ProfileSettings } from 'scubatalk-sdk';
+import { su } from '@/features/support/strings';
 import { changed, useSettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';
 import { TextField } from '@/ui';
@@ -10,6 +11,8 @@ import { ProfilePhotos, usePhotoDraft } from './ProfilePhotos';
 
 type Field = ProfileSettings['customFields'][number];
 type Profile = {
+  /** Only when ScubaBoard lets the member choose one (supporters). */
+  customTitle?: string;
   location: string;
   website: string;
   about: string;
@@ -24,6 +27,7 @@ const TEXT_TYPES = new Set(['text', 'textarea', 'url', 'email', 'number', 'tel']
 const toForm = (p: ProfileSettings): Profile => {
   const about = htmlToMarkdown(p.aboutHtml);
   return {
+    customTitle: p.customTitle,
     location: p.location,
     website: p.website,
     about: about.md,
@@ -40,6 +44,7 @@ export function ProfileSettingsScreen() {
     async (c, current) =>
       toForm(
         await db.account.profile.update({
+          customTitle: c.customTitle,
           location: c.location,
           website: c.website,
           // Only re-sent when edited, so formatting the app can't express is kept otherwise.
@@ -70,6 +75,13 @@ export function ProfileSettingsScreen() {
       {(v) => (
         <>
           <ProfilePhotos photos={photos} />
+          {v.customTitle !== undefined && (
+            <TextField
+              label={su.customTitle}
+              value={v.customTitle}
+              onChangeText={(customTitle) => all.set({ customTitle })}
+            />
+          )}
           <TextField label={ss.location} value={v.location} onChangeText={(location) => all.set({ location })} />
           <TextField
             label={ss.website}

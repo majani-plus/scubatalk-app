@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 import type { PreferenceSettings } from 'scubatalk-sdk';
+import { su } from '@/features/support/strings';
+import { adsChanged, useSupporter } from '@/features/support/support';
 import { changed, useSettingsForm } from '@/sdk/account';
 import { db } from '@/sdk/client';
 import { useTheme } from '@/theme';
@@ -8,7 +10,7 @@ import { BottomSheet, Icon, ListGroup, Row, Text } from '@/ui';
 import { ss } from '../strings';
 import { AccountFormScreen, ExternalRow, Label, SwitchRow } from './AccountForm';
 
-type Prefs = Pick<PreferenceSettings, 'options' | 'alerts' | 'timezone' | 'choices'>;
+type Prefs = Pick<PreferenceSettings, 'options' | 'alerts' | 'timezone' | 'choices' | 'blockAds'>;
 type Alerts = PreferenceSettings['alerts'];
 type Choice = PreferenceSettings['choices']['timezones'][number];
 
@@ -36,19 +38,29 @@ function alertChanges(next: Alerts, base: Alerts) {
 
 export function PreferencesScreen() {
   const t = useTheme();
+  // The switch does nothing for members who don't support ScubaBoard.
+  const { badge } = useSupporter();
   const form = useSettingsForm<Prefs>(
     'preferences',
     async (signal) => {
-      const { options, alerts, timezone, choices } = await db.account.preferences.get({ signal });
-      return { options, alerts, timezone, choices };
+      const { options, alerts, timezone, choices, blockAds } = await db.account.preferences.get({ signal });
+      return { options, alerts, timezone, choices, blockAds };
     },
     async (changes, current) => {
       const fresh = await db.account.preferences.update({
         timezone: changes.timezone,
+        blockAds: changes.blockAds,
         options: changes.options && (changed(changes.options, current.options) as Record<string, boolean>),
         alerts: changes.alerts && alertChanges(changes.alerts, current.alerts),
       });
-      return { options: fresh.options, alerts: fresh.alerts, timezone: fresh.timezone, choices: fresh.choices };
+      if (changes.blockAds !== undefined) adsChanged();
+      return {
+        options: fresh.options,
+        alerts: fresh.alerts,
+        timezone: fresh.timezone,
+        choices: fresh.choices,
+        blockAds: fresh.blockAds,
+      };
     },
   );
   return (
@@ -57,6 +69,22 @@ export function PreferencesScreen() {
         const options = OPTIONS.filter((k) => k in v.options);
         return (
           <>
+            {!!badge && v.blockAds !== undefined && (
+              <>
+                <Label text={su.yours} />
+                <ListGroup>
+                  <SwitchRow
+                    title={su.hideAds}
+                    subtitle={su.hideAdsNote}
+                    value={v.blockAds}
+                    onChange={(blockAds) => form.set({ blockAds })}
+                  />
+                </ListGroup>
+                <Text variant="footnote" color="ink2">
+                  {su.hideAdsWait}
+                </Text>
+              </>
+            )}
             {v.choices.timezones.length > 0 && (
               <TimezoneRows
                 value={v.timezone}

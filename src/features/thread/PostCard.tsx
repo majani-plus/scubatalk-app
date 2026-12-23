@@ -141,7 +141,7 @@ export const PostCard = memo(function PostCard({
           <View style={st.flex}>
             <View style={st.nameRow}>
               {/* Wraps rather than cuts off at large text sizes (the subtitle below may truncate). */}
-              <Text variant="headline" color="link" numberOfLines={2} style={st.shrink}>
+              <Text variant="headline" color={supporter ? 'actionText' : 'link'} numberOfLines={2} style={st.shrink}>
                 {post.author.name}
               </Text>
               {isOp && (
