@@ -23,5 +23,7 @@ function launchedWith(name: string) {
  * Declared last: it runs at load, so everything it calls must already be defined.
  */
 export const DEMO = __DEV__ && Platform.OS === 'ios' && launchedWith('scubatalkDemo');
+/** Demo mode as a member who supports ScubaBoard (`-scubatalkDemoSupporter 1` too). */
+export const DEMO_SUPPORTER = DEMO && launchedWith('scubatalkDemoSupporter');
 /** Demo mode with made-up ads in the site's slots (`-scubatalkDemoAds 1` too). Store screenshots leave them out. */
 export const DEMO_ADS = DEMO && launchedWith('scubatalkDemoAds');

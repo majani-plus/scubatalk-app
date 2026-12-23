@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { type Ad, resolveLink } from 'scubatalk-sdk';
@@ -7,8 +7,11 @@ import { openLink } from '@/features/content/links';
 import { isSite } from '@/lib/sitePage';
 import { makeStyles, useTheme } from '@/theme';
 import { BottomSheet, Button, Text } from '@/ui';
+import { su } from '@/features/support/strings';
+import { openSupport, useSupporter } from '@/features/support/support';
 import { adSize, isTall } from './placement';
 import { sa } from './strings';
+import { useAdSeen } from './useAdSeen';
 
 type Size = { width: number; height: number };
 /** Real sizes seen this session, so an ad scrolled back to doesn't change height again. */
@@ -26,11 +29,10 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
   const t = useTheme();
   const st = useStyles();
   const window = useWindowDimensions();
-  const still = useReducedMotion();
   const [room, setRoom] = useState(window.width - t.space.l * 2);
-  const [, setLoaded] = useState(0);
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [why, setWhy] = useState(false);
+  const { canAsk } = useSupporter();
   const shown = ads.filter((a) => !failed.includes(a.imageUrl));
   if (!shown.length) return null;
   const tall = shown.filter(isTall).length;
@@ -53,30 +55,13 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
       </View>
       <View style={st.images}>
         {shown.map((a) => (
-          <Pressable
+          <AdImage
             key={a.imageUrl}
-            accessibilityRole="link"
-            accessibilityLabel={sa.label(isSite(a.url) ? undefined : new URL(a.url).hostname.replace(/^www\./, ''))}
-            onPress={() => void openLink(resolveLink(a.url))}
-          >
-            <Image
-              source={a.imageUrl}
-              style={adSize(sizes.get(a.imageUrl) ?? guess(a), room, tall, t.space.m)}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-              autoplay={!still}
-              accessible={false}
-              onLoad={(e) => {
-                if (sizes.has(a.imageUrl) || !e.source.width || !e.source.height) return;
-                sizes.set(a.imageUrl, {
-                  width: e.source.width,
-                  height: e.source.height,
-                });
-                setLoaded((n) => n + 1);
-              }}
-              onError={() => setFailed((f) => [...f, a.imageUrl])}
-            />
-          </Pressable>
+            ad={a}
+            room={room}
+            tall={tall}
+            onFail={() => setFailed((f) => [...f, a.imageUrl])}
+          />
         ))}
       </View>
       <BottomSheet visible={why} onClose={() => setWhy(false)}>
@@ -89,10 +74,56 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
               {x}
             </Text>
           ))}
+          {canAsk && (
+            <>
+              <Text variant="bodyUI" color="ink2">
+                {su.removeAdsText}
+              </Text>
+              <Button
+                variant="navy"
+                title={su.removeAds}
+                onPress={() => {
+                  setWhy(false);
+                  openSupport();
+                }}
+              />
+            </>
+          )}
           <Button variant="tonal" title={sa.close} onPress={() => setWhy(false)} />
         </View>
       </BottomSheet>
     </View>
+  );
+}
+
+function AdImage({ ad, room, tall, onFail }: { ad: Ad; room: number; tall: number; onFail: () => void }) {
+  const t = useTheme();
+  const still = useReducedMotion();
+  const view = useRef<ComponentRef<typeof View>>(null);
+  const [loaded, setLoaded] = useState(false);
+  useAdSeen(ad, view, loaded);
+  return (
+    <Pressable
+      ref={view}
+      accessibilityRole="link"
+      accessibilityLabel={sa.label(isSite(ad.url) ? undefined : new URL(ad.url).hostname.replace(/^www\./, ''))}
+      onPress={() => void openLink(resolveLink(ad.url))}
+    >
+      <Image
+        source={ad.imageUrl}
+        style={adSize(sizes.get(ad.imageUrl) ?? guess(ad), room, tall, t.space.m)}
+        contentFit="contain"
+        cachePolicy="memory-disk"
+        autoplay={!still}
+        accessible={false}
+        onLoad={(e) => {
+          const { width, height } = e.source;
+          if (width && height) sizes.set(ad.imageUrl, { width, height });
+          setLoaded(true);
+        }}
+        onError={onFail}
+      />
+    </Pressable>
   );
 }
 

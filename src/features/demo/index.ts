@@ -1,6 +1,6 @@
 // Loaded only in demo mode (dev builds): see `flag.ts`.
 import { Image } from 'react-native';
-import { DEMO_ADS } from './flag';
+import { DEMO_ADS, DEMO_SUPPORTER } from './flag';
 import { createDemoSite } from './site';
 
 const uri = (asset: number) => Image.resolveAssetSource(asset)?.uri ?? '';
@@ -19,6 +19,7 @@ export const demoFetch = createDemoSite(
       require('./reactions/7.png'),
       require('./reactions/8.png'),
     ].map(uri),
+    supporter: DEMO_SUPPORTER,
     ads: DEMO_ADS ? [require('./ads/banner.png'), require('./ads/tall1.png'), require('./ads/tall2.png')].map(uri) : [],
   },
   (method, path) => console.log(`[demo] no route for ${method} ${path}`),

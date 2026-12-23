@@ -1,5 +1,5 @@
 import type { Ad } from 'scubatalk-sdk';
-import { adSize, isAdSlot, placeAds, withAds } from '../placement';
+import { adSize, isAdSlot, placeAds, takeTurns, withAds } from '../placement';
 
 const ad = (name: string, position = 'container_header', url = `https://${name}.example/`, size = {}): Ad => ({
   position,
@@ -41,6 +41,7 @@ test('lists: banner after three rows, tall ads after the last; none in an empty 
       Array.from({ length: n }, (_, id) => ({ id })),
       ads,
       '1',
+      1,
     ).map((x) => (isAdSlot(x) ? names(x.ads)[0] : x.id));
   expect(shape(5)).toEqual([0, 1, 2, 'dan', 3, 4, 'orca']);
   expect(shape(2)).toEqual([0, 1, 'dan', 'orca']);
@@ -68,4 +69,15 @@ test('sizes keep the whole ad in proportion', () => {
     width: 288,
     height: 240,
   });
+});
+
+test('three tall ads take turns two at a time, with equal shares', () => {
+  const three = ['a', 'b', 'c'].map((n) => ad(n, 'container_sidebar_above'));
+  const turns = [0, 1, 2].map((n) => names(takeTurns(three, n)));
+  expect(turns).toEqual([
+    ['a', 'b'],
+    ['c', 'a'],
+    ['b', 'c'],
+  ]);
+  expect(names(takeTurns(three.slice(0, 2), 5))).toEqual(['a', 'b']);
 });

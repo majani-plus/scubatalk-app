@@ -164,7 +164,7 @@ function post(t: DemoThread, i: number, art: Art) {
   return `<article class="message message--post js-post${x.unread ? ' is-unread' : ''}${x.solution ? ' message--solution' : ''}" data-content="post-${id}" id="js-post-${id}">
 <div class="message-inner"><div class="message-cell message-cell--user"><section class="message-user">
 <div class="message-avatar">${avatar(x.by)}</div>
-<div class="message-userDetails"><h4 class="message-name">${user(x.by)}</h4><h5 class="userTitle message-userTitle">${esc(m.title)}</h5></div></section></div>
+<div class="message-userDetails"><h4 class="message-name">${user(x.by)}</h4><h5 class="userTitle message-userTitle">${esc(m.title)}</h5>${banners(m, art)}</div></section></div>
 <div class="message-cell message-cell--main"><header class="message-attribution"><ul class="message-attribution-main"><li><a href="${threadUrl(t)}post-${id}">${time(x.ago)}</a></li></ul>
 <ul class="message-attribution-opposite"><li><a href="${threadUrl(t)}post-${id}">#${i + 1}</a></li></ul></header>${votes}
 <div class="message-content"><div class="message-body"><div class="bbWrapper">${x.html.replace(SKETCH, art.sketch)}</div></div></div>
@@ -186,7 +186,12 @@ function poll(t: DemoThread) {
 /**
  * Images the app loads itself (served by Metro in demo mode): the drawing, and reaction icons by site id 1–8, and
  * optionally ads: a banner, then tall ones. */
-export type Art = { sketch: string; reactions: string[]; ads?: string[] };
+export type Art = { sketch: string; reactions: string[]; ads?: string[]; supporter?: boolean };
+
+const banners = (w: DemoMember, art: Art) =>
+  w.supporter || (w.id === ME.id && art.supporter)
+    ? '<em class="userBanner"><strong>ScubaBoard Supporter</strong></em>'
+    : '';
 
 const adUnits = (art: Art) =>
   (art.ads ?? [])
@@ -376,7 +381,7 @@ function searchResults(q: string, member?: number) {
   });
 }
 
-function memberPage(id: number) {
+function memberPage(id: number, art: Art) {
   const m = memberById(id);
   if (!m) return reply.notFound('member');
   const joined = (m.joined * 365 + 40) * 24 * 60;
@@ -384,11 +389,11 @@ function memberPage(id: number) {
     page({
       canonical: memberUrl(m),
       body: `<div class="memberHeader"><div class="memberHeader-avatar"></div><div class="memberHeader-content">
-<h1 class="memberHeader-name"><span class="username" data-user-id="${m.id}">${esc(m.name)}</span></h1>
+<h1 class="memberHeader-name"><span class="username" data-user-id="${m.id}">${esc(m.name)}</span></h1><div class="memberHeader-banners">${banners(m, art)}</div>
 <div class="memberHeader-blurb"><span class="userTitle">${esc(m.title)}</span> · From <a href="${BASE}/misc/location-info?location=${encodeURIComponent(m.location)}">${esc(m.location)}</a></div>
 <div class="memberHeader-blurb">${pairs('Joined', time(joined))}${pairs('Last seen', time(m.id === ME.id ? 0 : 35))}</div>
 <div class="memberHeader-stats">${pairs('Messages', m.messages.toLocaleString('en-US'))}${pairs('Reaction score', m.score.toLocaleString('en-US'))}</div>
-${m.id === ME.id ? '' : `<a href="${BASE}/direct-messages/add?to=${encodeURIComponent(m.name)}">Start conversation</a>`}</div></div>`,
+${m.id === ME.id ? '' : `<a href="${BASE}/direct-messages/add?to=${encodeURIComponent(m.name)}">Start conversation</a>`}</div></div>${adUnits(art)}`,
     }),
   );
 }
@@ -584,7 +589,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
       (r) => resourcePage(n(r.url.match(/\/resources\/(?:[^/]*\.)?(\d+)\//)![1])),
     ],
     ['GET', /^\/members\/(\d+)\/about/, (r) => about(n(r.url.match(/\/members\/(\d+)\//)![1]))],
-    ['GET', /^\/members\/(\d+)\/$/, (r) => memberPage(n(r.url.match(/\/members\/(\d+)\//)![1]))],
+    ['GET', /^\/members\/(\d+)\/$/, (r) => memberPage(n(r.url.match(/\/members\/(\d+)\//)![1]), art)],
     // Anything else: an empty page, or a quiet success for writes (replies, reactions and drafts go nowhere).
     [
       'GET',

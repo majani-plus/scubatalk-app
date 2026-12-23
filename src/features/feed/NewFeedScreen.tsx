@@ -82,7 +82,7 @@ export function NewFeedScreen() {
     'title' in x && 'author' in x && filters.hides((x as { author?: { id: number } }).author?.id, String(x.title));
   const shown = (guest ? [] : pages).map((p) => ({ ...p, items: p.items.filter((x) => !hidden(x)) }));
   const items = shown.flatMap((p) => p.items);
-  const rows = shown.flatMap((p) => withAds<Item>(p.items, p.ads, String(p.page)));
+  const rows = shown.flatMap((p) => withAds<Item>(p.items, p.ads, String(p.page), p.page));
 
   return (
     <FlashList<FeedRow>

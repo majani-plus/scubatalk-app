@@ -66,7 +66,7 @@ export function noteProblemReported() {
   storage.set(K.problemAt, Date.now());
 }
 
-const readState = (): ReviewState => ({
+export const readReviewState = (): ReviewState => ({
   firstLaunch: storage.getNumber(K.firstLaunch) ?? Date.now(),
   activeDays: storage.getNumber(K.activeDays) ?? 0,
   engagements: storage.getNumber(K.engagements) ?? 0,
@@ -78,7 +78,7 @@ const version = () => Application.nativeApplicationVersion ?? '0';
 
 async function eligibleNow() {
   const net = await Network.getNetworkStateAsync().catch(() => undefined);
-  return reviewEligible(readState(), {
+  return reviewEligible(readReviewState(), {
     now: Date.now(),
     version: version(),
     signedIn: db.loggedIn,
@@ -101,7 +101,7 @@ export function maybeRequestReview() {
       if (!(await StoreReview.isAvailableAsync())) return;
       // Recorded whether or not the store shows anything: neither platform says.
       const now = Date.now();
-      const asks = readState().asks.filter((a) => now - a.at < 365 * 86_400_000);
+      const asks = readReviewState().asks.filter((a) => now - a.at < 365 * 86_400_000);
       storage.set(K.asks, JSON.stringify([...asks, { version: version(), at: now }]));
       await StoreReview.requestReview();
     } catch {

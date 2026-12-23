@@ -15,12 +15,12 @@
 
 ## Ads
 
-The app shows ScubaBoard's own image ads, taken from the pages it loads. No ad network, no advertising identifier, and nothing about the ads is sent to us or reported to ScubaBoard. ScubaTalk earns nothing from them.
+The app shows ScubaBoard's own image ads, taken from the pages it loads. No ad network, no advertising identifier, and nothing about the ads is sent to us. When an ad has been on screen, the app tells ScubaBoard it was seen, as ScubaBoard's website does, for the ads ScubaBoard counts (`src/features/ads/useAdSeen.ts`). Taps are not reported. ScubaTalk earns nothing from them.
 
-- **Google Play:** App content › Ads › "Yes, my app contains ads". Data safety is unchanged.
-- **App Store:** age rating "Advertising": yes (`store/appstore/age_rating.json`). The privacy label is unchanged: no third-party advertising SDK and no tracking.
-- Ads that sell ScubaBoard memberships are left out (`src/features/ads/placement.ts`): both stores restrict pointing to purchases made outside the app.
-- Review all of this before adding view and click counting, or Google ads (AdMob).
+- **Google Play:** App content › Ads › "Yes, my app contains ads". Check Data safety before release: view counts go to ScubaBoard.
+- **App Store:** age rating "Advertising": yes (`store/appstore/age_rating.json`). No third-party advertising SDK and no tracking. Check before release whether the view counts sent to ScubaBoard need "Advertising Data" on the privacy label.
+- Ads that sell ScubaBoard memberships are left out (`src/features/ads/placement.ts`). The app's own "Support ScubaBoard" and "Remove ads" buttons (`src/features/support`) open ScubaBoard's membership page in the browser. Both stores restrict pointing to purchases made outside the app: decide where these buttons show before release. `canAsk` in `useSupporter` controls all of them.
+- Review all of this before adding click counting or Google ads (AdMob).
 
 ## Privacy manifest
 

@@ -8,7 +8,7 @@ export const sa = {
   whyText: [
     "These are ScubaBoard's own ads, the same ones you'd see on its website. They help pay for the forum.",
     'ScubaTalk and Majani Plus earn nothing from them.',
-    "ScubaBoard picks which ads to show. Tapping one opens the advertiser's website in your browser.",
+    "ScubaBoard picks which ads to show, and counts how often each is seen, as on its website. Tapping one opens the advertiser's website in your browser.",
   ],
   close: 'OK',
 } as const;

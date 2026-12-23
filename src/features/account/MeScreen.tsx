@@ -12,6 +12,8 @@ import { noteProblemReported, openStoreReviewPage } from '@/features/review/revi
 import { Label } from '@/features/settings/account/AccountForm';
 import { bugReportUrl, IDEA_URL } from '@/features/settings/appInfo';
 import { ss } from '@/features/settings/strings';
+import { su } from '@/features/support/strings';
+import { openSupport, useSupporter } from '@/features/support/support';
 import { s, sa } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import {
@@ -21,6 +23,7 @@ import {
   EmptyState,
   Icon,
   ListGroup,
+  MemberBadge,
   Row,
   TabTitle,
   Text,
@@ -33,6 +36,7 @@ export function MeScreen() {
   const st = useStyles();
   const insets = useSafeAreaInsets();
   const { loggedIn, checking, user } = useSession();
+  const supporter = useSupporter();
   const tabSpace = useTabBarSpace();
   const list = useTabScrollToTop<ScrollViewInstance>();
   const me = loggedIn && user ? user : undefined;
@@ -56,15 +60,16 @@ export function MeScreen() {
       {me ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={sa.me.viewProfile(me.name)}
+          accessibilityLabel={[supporter.badge, sa.me.viewProfile(me.name)].filter(Boolean).join(', ')}
           onPress={() => router.push({ pathname: '/member/[id]', params: { id: me.id } })}
         >
           {({ pressed }) => (
             <Card style={[st.user, pressed && st.pressed]}>
-              <Avatar name={me.name} url={me.avatarUrl} size={56} />
-              <Text variant="title3" style={st.flex}>
-                {me.name}
-              </Text>
+              <Avatar name={me.name} url={me.avatarUrl} size={56} supporter={!!supporter.badge} />
+              <View style={[st.flex, st.name]}>
+                <Text variant="title3">{me.name}</Text>
+                {!!supporter.badge && <MemberBadge label={supporter.badge} />}
+              </View>
               <Icon name="chevron" size={14} color="iconMuted" />
             </Card>
           )}
@@ -76,6 +81,11 @@ export function MeScreen() {
           <EmptyState icon="me" title={sa.me.guestTitle} text={sa.me.guestText} />
           <Button title={sa.me.login} block onPress={() => router.push('/login')} />
         </View>
+      )}
+      {supporter.canAsk && (
+        <ListGroup>
+          <Row title={su.title} subtitle={su.note} icon="star" chevron onPress={openSupport} />
+        </ListGroup>
       )}
       {me && (
         <Section label={sa.me.yourActivity}>
@@ -181,5 +191,6 @@ const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   user: { flexDirection: 'row', alignItems: 'center', gap: t.space.l },
+  name: { gap: t.space.xs, alignItems: 'flex-start' },
   pressed: { opacity: 0.7 },
 }));

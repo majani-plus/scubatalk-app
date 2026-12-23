@@ -26,15 +26,38 @@ export function placeAds(ads: readonly Ad[] = []): { first: Ad[]; end: Ad[] } {
   };
 }
 
+/** Tall ads shown together: one row. */
+const TALL_SHOWN = 2;
+/** Different every launch, so no advertiser always has the first turn. */
+const LAUNCH = Math.floor(Math.random() * 1000);
+
+/**
+ * With more tall ads than fit in one row, each page shows the next ones in turn, so all get the same share. `turn`
+ * is the page: the same page keeps its ads while it's on screen.
+ */
+export function takeTurns(ads: readonly Ad[], turn: number): Ad[] {
+  const tall = ads.filter(isTall);
+  if (tall.length <= TALL_SHOWN) return [...ads];
+  const first = (turn * TALL_SHOWN) % tall.length;
+  const row = Array.from({ length: TALL_SHOWN }, (_, i) => tall[(first + i) % tall.length]);
+  return [...ads.filter((a) => !isTall(a)), ...row];
+}
+export const turnOf = (page: number) => LAUNCH + page;
+
 /** Rows before a list's banner. */
 const BEFORE_BANNER = 3;
 
 /** A page of rows with its ads: the banner after the third row, the rest after the last. No rows, no ads. */
-export function withAds<T>(rows: readonly T[], ads: readonly Ad[] | undefined, key: string): (T | AdSlot)[] {
+export function withAds<T>(
+  rows: readonly T[],
+  ads: readonly Ad[] | undefined,
+  key: string,
+  page: number,
+): (T | AdSlot)[] {
   if (!rows.length) return [];
   const { first, end } = placeAds(ads);
   const out: (T | AdSlot)[] = [...rows];
-  if (end.length) out.push({ adKey: `ad-end-${key}`, ads: end });
+  if (end.length) out.push({ adKey: `ad-end-${key}`, ads: takeTurns(end, turnOf(page)) });
   if (first.length)
     out.splice(Math.min(BEFORE_BANNER, rows.length), 0, {
       adKey: `ad-${key}`,

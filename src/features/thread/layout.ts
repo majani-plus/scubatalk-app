@@ -1,5 +1,5 @@
 import type { Ad, Post } from 'scubatalk-sdk';
-import { placeAds } from '@/features/ads/placement';
+import { placeAds, takeTurns, turnOf } from '@/features/ads/placement';
 
 /** What the thread list needs from a loaded page. */
 export type PageLike = { page: number; totalPages: number; items: Post[]; ads?: Ad[] };
@@ -96,7 +96,7 @@ export function threadRows({
   // screen reads "at the end" from the last row being a post. Then it joins the ads after the thread.
   const last = pages[pages.length - 1];
   const ended = last.page >= last.totalPages;
-  const endAds = ended ? placeAds(last.ads).end : [];
+  const endAds = ended ? takeTurns(placeAds(last.ads).end, turnOf(opPost?.id ?? 0)) : [];
   for (const pg of pages) {
     const banner = placeAds(pg.ads).first;
     if (!banner.length) continue;

@@ -1,4 +1,6 @@
 import { AdCard } from '@/features/ads/AdCard';
+import { SupportCard } from '@/features/support/SupportCard';
+import { takeSupportCard, useSupporter } from '@/features/support/support';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -109,7 +111,14 @@ export function ThreadScreen() {
   const { loggedIn } = useSession();
   const write = useCanWrite();
   // Back from a thread to a list is a natural pause: the moment the store's review prompt may show.
-  useEffect(() => maybeRequestReview, []);
+  // Not after the support card: one ask at a time.
+  const supportAsked = useRef(false);
+  useEffect(
+    () => () => {
+      if (!supportAsked.current) maybeRequestReview();
+    },
+    [],
+  );
   const p = useLocalSearchParams<{ id: string; unread?: string; page?: string; post?: string }>();
   const id = idParam(p.id);
   const start = useMemo(
@@ -321,6 +330,15 @@ export function ThreadScreen() {
     if (atEnd) markReadInCache(threadId, ['forum', 'feed', 'watched']);
     if (atEnd) noteEngagement('threadFinished', threadId);
   }, [atEnd, threadId]);
+
+  const { canAsk } = useSupporter();
+  const [supportCard, setSupportCard] = useState(false);
+  const posts = total?.n ?? 0;
+  useEffect(() => {
+    if (!atEnd || !canAsk || supportAsked.current || !takeSupportCard(posts)) return;
+    supportAsked.current = true;
+    setSupportCard(true);
+  }, [atEnd, canAsk, posts]);
 
   const firstUnread = rows.findIndex((r) => r.kind === 'post' && !r.collapsed && r.post.unread);
   // Unread posts below the fold: a pill offers them (the screen never scrolls there by itself).
@@ -855,11 +873,13 @@ export function ThreadScreen() {
                         <Skeleton height={120} radius={t.radius.post} />
                       ) : (
                         <View
+                          style={sty.after}
                           onLayout={(e) => {
                             footerH.set(e.nativeEvent.layout.height);
                             if (Date.now() < wantEnd.current) scrollToLast();
                           }}
                         >
+                          {supportCard && <SupportCard onClose={() => setSupportCard(false)} />}
                           {endAds.length > 0 && <AdCard ads={endAds} />}
                           {!!similar?.length && (
                             <View style={sty.similar}>
@@ -1146,6 +1166,7 @@ const useStyles = makeStyles((t) => ({
   },
   newPill: { position: 'absolute', alignSelf: 'center' },
   ringCanvas: { position: 'absolute', left: -RING_ROOM, top: -RING_ROOM },
+  after: { gap: t.space.m },
   similar: { gap: t.space.s, marginTop: t.space.l },
   newPillInner: {
     flexDirection: 'row',

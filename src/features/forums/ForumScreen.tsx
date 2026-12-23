@@ -46,7 +46,7 @@ export function ForumScreen() {
   const data = q.data;
   const content = useContentFilters();
   const threads = (data?.items ?? []).filter((x) => !x.sticky && !content.hides(x.author?.id, x.title));
-  const rows = withAds(threads, data?.ads, `${id}-${page}`);
+  const rows = withAds(threads, data?.ads, `${id}-${page}`, id + page);
   const pinned = (data?.items ?? []).filter((x) => x.sticky);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   // Open a pinned thread once its sheet has closed: a push from inside the closing modal is torn down.

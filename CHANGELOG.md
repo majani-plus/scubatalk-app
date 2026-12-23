@@ -7,6 +7,9 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 ### New
 
 - ScubaBoard's own ads now show in the feed, forums and threads, as on its website. They help fund the forum; ScubaTalk earns nothing from them. "Why ads?" on each one explains.
+- ScubaBoard Supporter and other member labels show on profiles, and supporters have a star on their avatar in threads and messages. If you're a supporter, your Me tab shows it too.
+- "Support ScubaBoard" in the Me tab, "Remove ads" in App settings and under "Why ads?", and now and then a small card at the end of a long thread ("No thanks" stops it for good). Members who support ScubaBoard never see these.
+- When a page has more than two tall ads, they take turns, so each advertiser gets the same share. ScubaBoard is told when an ad has been on screen, as its website does.
 
 ## 1.2.0 (build 24), 2026-12-22
 
