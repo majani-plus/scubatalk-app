@@ -17,7 +17,7 @@ ScubaTalk is a free, open-source (MIT), **unofficial** iOS and Android client fo
 - red used sparingly;
 - calm and accessible (17pt body text, Dynamic Type, 44pt targets, WCAG AA);
 - plainly labelled unofficial;
-- no ads, no tracking, no analytics. Sentry crash reporting only, and users can turn it off.
+- ScubaBoard's own ads only (since 1.3.0), no tracking, no analytics. Sentry crash reporting only, and users can turn it off.
 
 ## 2. Stack (details and versions in `research/stack.md`)
 
