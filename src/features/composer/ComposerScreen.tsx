@@ -12,6 +12,7 @@ import { db } from '@/sdk/client';
 import { invalidateThread } from '@/sdk/hooks';
 import { errorMessage, queryClient } from '@/sdk/query';
 import { useCanWrite, useSession } from '@/sdk/session';
+import { SEND_TIMEOUT, useSendWait } from '@/lib/useSendWait';
 import { storage } from '@/services/storage';
 import { makeStyles, useTheme } from '@/theme';
 import { Banner, Button, Chip, ease, fadeIn, fadeOut, Icon, type IconName, ms, popIn, Text } from '@/ui';
@@ -44,6 +45,14 @@ import { deriveTitle } from './title';
  * `edit` edits your post `id` (in thread `thread`): its current contents load as Markdown.
  */
 type Mode = 'reply' | 'thread' | 'dm' | 'media' | 'newdm' | 'edit';
+/** The SDK call that sends each kind (edits have no wait). */
+const SEND_OPERATION: Partial<Record<Mode, string>> = {
+  reply: 'threads.reply',
+  thread: 'threads.create',
+  dm: 'messages.reply',
+  newdm: 'messages.start',
+  media: 'media.comment',
+};
 
 export type ComposerParams = {
   mode?: Mode;
@@ -111,7 +120,7 @@ export function Composer({
   const [quoteOn, setQuoteOn] = useState(!!p.quote);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ tone: 'navy' | 'warning'; text: string }>();
-  const [wait, setWait] = useState(0);
+  const [wait, setWait] = useSendWait(SEND_OPERATION[mode] ?? '');
   const [prefixId, setPrefixId] = useState<number>();
   // New threads: an optional poll (kept in the draft). `pollTried`: show its problems once Post was tapped.
   const [poll, setPoll] = useState<PollDraft | undefined>(() => restorePoll(saved.poll));
@@ -209,12 +218,6 @@ export function Composer({
     else if (original) storage.remove(draftKey);
   }, [draftKey, title, body, to, mode, dirty, original, poll, openInvite, locked]);
 
-  useEffect(() => {
-    if (wait <= 0) return;
-    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
-
   const apply = (e: { text: string; selection: Sel }) => {
     setBody(e.text);
     setSel(e.selection);
@@ -277,33 +280,42 @@ export function Composer({
       let newThread: number | undefined;
       let started: { id: number; n: number; title: string } | undefined;
       if (mode === 'reply') {
-        await db.threads.reply(id, html(), { attachmentHash });
+        await db.threads.reply(id, html(), { attachmentHash, timeout: SEND_TIMEOUT });
         void invalidateThread(id);
       } else if (mode === 'thread') {
-        const r = await db.threads.create(id, {
-          title: title.trim(),
-          message: html(),
-          attachmentHash,
-          prefixId,
-          tags: splitTags(tags),
-          ...(poll && pollsAllowed && { poll: toNewPoll(poll) }),
-        });
+        const r = await db.threads.create(
+          id,
+          {
+            title: title.trim(),
+            message: html(),
+            attachmentHash,
+            prefixId,
+            tags: splitTags(tags),
+            ...(poll && pollsAllowed && { poll: toNewPoll(poll) }),
+          },
+          { timeout: SEND_TIMEOUT },
+        );
         newThread = r.threadId;
         void queryClient.invalidateQueries({ queryKey: ['forum', id] });
       } else if (mode === 'edit') {
         await saveEdit(id, html(), { attachmentHash, thread: idParam(p.thread) });
       } else if (mode === 'dm') {
-        await db.messages.reply(id, html(), { attachmentHash });
+        await db.messages.reply(id, html(), { attachmentHash, timeout: SEND_TIMEOUT });
         void queryClient.invalidateQueries({ queryKey: ['conversation', id] });
         // The list shows the latest message and orders by it.
         void queryClient.invalidateQueries({ queryKey: ['conversations'] });
       } else if (mode === 'newdm') {
         const subject = (subjectOn && title.trim()) || deriveTitle(body, cs.chatWith(to));
-        const r = await db.messages.start(to, subject, html(), { attachmentHash, openInvite, locked });
+        const r = await db.messages.start(to, subject, html(), {
+          attachmentHash,
+          openInvite,
+          locked,
+          timeout: SEND_TIMEOUT,
+        });
         if (r.conversationId > 0) started = { id: r.conversationId, n: to.length + 1, title: subject };
         void queryClient.invalidateQueries({ queryKey: ['conversations'] });
       } else if (mode === 'media') {
-        await db.media.comment(id, html());
+        await db.media.comment(id, html(), { timeout: SEND_TIMEOUT });
         void queryClient.invalidateQueries({ queryKey: ['media', id] });
       } else {
         throw new Error(`Unknown composer mode: ${String(mode)}`);
@@ -393,6 +405,11 @@ export function Composer({
         {!write.ok && (
           <View style={sty.status}>
             <Banner tone="warning" icon="lock" text={write.detail ?? write.reason} />
+          </View>
+        )}
+        {busy && wait > 0 && (
+          <View style={sty.status}>
+            <Banner icon="time" text={cs.sendsIn(wait)} />
           </View>
         )}
         {!!status && <View style={sty.status}>{<Banner tone={status.tone} icon="time" text={status.text} />}</View>}

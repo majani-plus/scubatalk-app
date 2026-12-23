@@ -63,6 +63,8 @@ class NotificationService: UNNotificationServiceExtension {
         )
       #endif
     }
+    // The icon's number: everything unread on ScubaBoard. It comes as a number or as text ("1,234").
+    if let total = json["total_unread"], let n = Int("\(total)".filter(\.isNumber)) { content.badge = NSNumber(value: n) }
     var info = content.userInfo
     info.removeValue(forKey: "wp")
     info.removeValue(forKey: "blob")

@@ -2,7 +2,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
 import Animated, { useSharedValue } from 'react-native-reanimated';
@@ -31,6 +31,7 @@ import {
   Skeleton,
   Text,
 } from '@/ui';
+import { useSendWait } from '@/lib/useSendWait';
 import { ChatComposer } from './ChatComposer';
 import { ChatReportSheet } from './ChatReportSheet';
 import { ChatUsersSheet } from './ChatUsersSheet';
@@ -68,12 +69,7 @@ export function ChatScreen() {
   const [loadingOlder, setLoadingOlder] = useState(false);
 
   const [pending, setPending] = useState<Pending[]>([]);
-  const [wait, setWait] = useState(0);
-  useEffect(() => {
-    if (wait <= 0) return;
-    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
+  const [wait, setWait] = useSendWait('chat.send');
 
   const messages = useMemo(() => room?.messages ?? [], [room]);
   const shown = useMemo(() => unsettled(pending, messages, user?.id), [pending, messages, user?.id]);
@@ -263,6 +259,7 @@ export function ChatScreen() {
                 </View>
               ) : item.kind === 'pending' ? (
                 <PendingRow
+                  wait={wait}
                   p={item.p}
                   name={user?.name ?? s.you}
                   onRetry={wait > 0 ? undefined : () => void deliver(item.p)}
@@ -393,10 +390,12 @@ const Message = memo(function Message({
 /** Your message before the site has it: dimmed while sending, with retry or remove when it fails. */
 function PendingRow({
   p,
+  wait,
   name,
   onRetry,
   onRemove,
 }: {
+  wait: number;
   p: Pending;
   name: string;
   onRetry?: () => void;
@@ -404,7 +403,12 @@ function PendingRow({
 }) {
   const t = useTheme();
   const st = useStyles();
-  const status = p.status === 'sending' || p.status === 'sent' ? s.sending : (p.error ?? s.notSent);
+  const status =
+    p.status === 'sending' && wait > 0
+      ? s.sendsIn(wait)
+      : p.status === 'sending' || p.status === 'sent'
+        ? s.sending
+        : (p.error ?? s.notSent);
   const bad = p.status === 'failed' || p.status === 'unknown';
   return (
     <Animated.View entering={fadeIn} style={[st.row, st.gap]}>

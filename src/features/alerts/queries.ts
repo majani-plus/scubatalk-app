@@ -1,6 +1,7 @@
 import { type InfiniteData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import type { Alert, Paged } from 'scubatalk-sdk';
+import { alertsSeen } from '@/features/push/unread';
 import { db } from '@/sdk/client';
 
 /** Alerts, one page at a time as the list scrolls. Only while focused and logged in. */
@@ -10,7 +11,11 @@ export function useAlerts(loggedIn: boolean) {
     queryKey: ['alerts'],
     enabled,
     initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) => db.alerts.list({ page: pageParam, signal }),
+    queryFn: async ({ pageParam, signal }) => {
+      const page = await db.alerts.list({ page: pageParam, signal });
+      if (pageParam === 1) alertsSeen();
+      return page;
+    },
     getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
     staleTime: 30_000,
   });

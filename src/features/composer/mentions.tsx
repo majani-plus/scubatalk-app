@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 import { useMemberSearch } from '@/features/search/queries';
 import { makeStyles, useTheme } from '@/theme';
 import { Avatar, Text } from '@/ui';
@@ -10,7 +10,17 @@ import { cs } from './strings';
  * Member suggestions for the `@word` at the cursor (2+ characters, debounced 300 ms). The site links
  * plain `@name` mentions itself when the post is saved, so the text stays as typed.
  */
-export function MentionSuggestions({ text, sel, onPick }: { text: string; sel: Sel; onPick: (e: Edit) => void }) {
+export function MentionSuggestions({
+  text,
+  sel,
+  onPick,
+  style,
+}: {
+  text: string;
+  sel: Sel;
+  onPick: (e: Edit) => void;
+  style?: StyleProp<ViewStyle>;
+}) {
   const t = useTheme();
   const st = useStyles();
   const at = mentionAt(text, sel);
@@ -24,7 +34,7 @@ export function MentionSuggestions({ text, sel, onPick }: { text: string; sel: S
   const hits = query ? (q.data ?? []).slice(0, 5) : [];
   if (!hits.length) return null;
   return (
-    <View style={st.list} accessibilityRole="menu">
+    <View style={[st.list, style]} accessibilityRole="menu">
       {hits.map((m) => (
         <Pressable
           key={m.id}

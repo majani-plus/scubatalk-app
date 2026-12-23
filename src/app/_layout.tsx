@@ -1,9 +1,9 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
-import { type Href, router, Stack } from 'expo-router';
+import { type Href, router, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -13,15 +13,17 @@ import { startReviewTracking } from '@/features/review/review';
 import { DEMO } from '@/features/demo/flag';
 import { checkWhatsNew } from '@/features/whatsnew/whatsNew';
 import { pushAvailable, pushUrl, syncPushToken } from '@/features/push/push';
+import { isOpenConversation, onPushArrived, openFromNotification, refreshUnread } from '@/features/push/unread';
 import { KillSwitchGate } from '@/features/states/KillSwitchGate';
 import { OfflineBanner } from '@/features/states/OfflineBanner';
 import { applyNetworkPrefs } from '@/lib/network';
-import { appPathFor } from '@/lib/siteLinks';
 import { storage } from '@/services/storage';
 import { db } from '@/sdk/client';
 import { persistOptions, queryClient } from '@/sdk/query';
 import { initSentry } from '@/services/sentry';
 import { restoreAppearance, useTheme } from '@/theme';
+import WebPush from '../../modules/web-push';
+import { redirectSystemPath } from './+native-intent';
 
 restoreAppearance();
 applyNetworkPrefs();
@@ -115,28 +117,41 @@ function useChallengeSheet() {
 
 /** Push: refresh the relay registration once per launch; show alerts in the foreground; open taps in-app. */
 function usePushRouting() {
+  const segments = useSegments();
+  const inTabs = useRef(true);
+  useEffect(() => {
+    inTabs.current = segments[0] === '(tabs)';
+  }, [segments]);
   useEffect(() => {
     // Demo mode stays offline: no relay, and no real account's registration touched.
     if (DEMO || !pushAvailable()) return;
     void syncPushToken().catch(() => {});
     Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: false,
-        shouldSetBadge: false,
-      }),
+      handleNotification: async ({ request: { content } }) => {
+        // A message in the conversation on screen appears there; a reaction still shows.
+        const show = !isOpenConversation(content.title) || / reacted to /.test(content.body ?? '');
+        return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: false, shouldSetBadge: true };
+      },
     });
-    const open = (r: Notifications.NotificationResponse | null) => {
-      const url = r && pushUrl(r);
-      const path = url && appPathFor(url);
-      if (path) router.push(path as never);
+    const openUrl = (url: string | null | undefined) => {
+      if (url) openFromNotification(redirectSystemPath({ path: url, initial: false }), inTabs.current);
     };
+    const open = (r: Notifications.NotificationResponse | null) => {
+      openUrl(r && pushUrl(r));
+    };
+    // Android: our own service shows the notifications, so taps come from the web-push module.
+    setTimeout(() => openUrl(WebPush?.takeTap?.()), 0);
+    const tap = WebPush?.addListener?.('onTap', (e) => openUrl(e.url));
+    const arrived = onPushArrived(() => void refreshUnread().catch(() => {}));
     void Notifications.getLastNotificationResponseAsync()
       .then(open)
       .catch(() => {});
     const sub = Notifications.addNotificationResponseReceivedListener(open);
-    return () => sub.remove();
+    return () => {
+      sub.remove();
+      tap?.remove();
+      arrived();
+    };
   }, []);
 }
 

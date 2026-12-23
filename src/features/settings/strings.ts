@@ -97,7 +97,7 @@ export const ss = {
   advanced: 'Advanced',
   preferIpv4: 'Prefer IPv4 for ScubaBoard',
   preferIpv4Note:
-    'If you have trouble connecting to ScubaBoard, keep Prefer IPv4 on. ScubaBoard’s IPv6 address isn’t answering at the moment.',
+    'If you have trouble connecting to ScubaBoard, for example on mobile data, try turning on Prefer IPv4.',
   connectionTest: 'Connection test',
   content: 'Content',
   blocked: 'Blocked members',

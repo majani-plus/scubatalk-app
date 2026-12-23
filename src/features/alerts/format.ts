@@ -38,11 +38,14 @@ export function alertParts(text: string, actor?: string) {
     }
   }
   const m =
-    rest.match(/^(.*?\bthe (?:thread|resource|media item|album|conversation))\s+(.+)$/) ??
+    rest.match(/^(.*?\bthe (?:thread|resource|media item|album|conversation|direct message))\s+(.+)$/) ??
     rest.match(/^(.*?\b(?:in|on))\s+(.+)$/);
   if (!m) return { actor: hasActor ? actor : '', middle: rest + end, target: '', end: '' };
   return { actor: hasActor ? actor : '', middle: `${m[1]} `, target: m[2], end };
 }
+
+/** About a direct message (a reaction, say): listed in Messages › Alerts, not in the Alerts tab. */
+export const isMessageAlert = (a: { url?: string }) => /\/(?:direct-messages|conversations)\//.test(a.url ?? '');
 
 /** Local calendar day as a sortable key. */
 const dayKey = (ts: number) => {

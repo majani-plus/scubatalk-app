@@ -18,7 +18,7 @@ const KEY = 'supporter';
  * The logged-in member's standing, from their own profile page once a day: `badge` when they support ScubaBoard,
  * and `canAsk`: they don't, and the site shows them ads (staff and others can have ads off without a badge).
  */
-export function useSupporter(): { badge?: string; canAsk: boolean } {
+export function useSupporter(): { badge?: string; badges?: string[]; canAsk: boolean } {
   const { loggedIn, user } = useSession();
   const id = loggedIn ? (user?.id ?? 0) : 0;
   const q = useQuery({
@@ -27,11 +27,11 @@ export function useSupporter(): { badge?: string; canAsk: boolean } {
     staleTime: DAY,
     queryFn: async ({ signal }) => {
       const m = await db.members.get(id, { signal, priority: 'low' });
-      return { badge: supporterBadge(m.badges) ?? null, ads: !!m.ads?.length };
+      return { badge: supporterBadge(m.badges) ?? null, badges: m.badges, ads: !!m.ads?.length };
     },
   });
   const badge = q.data?.badge ?? undefined;
-  return { badge, canAsk: id > 0 && !!q.data && !badge && q.data.ads };
+  return { badge, badges: q.data?.badges, canAsk: id > 0 && !!q.data && !badge && q.data.ads };
 }
 
 /** Why and how to become a supporting member (src/app/support.tsx). Every "Support" and "Remove ads" button leads here. */

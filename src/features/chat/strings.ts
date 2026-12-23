@@ -35,6 +35,7 @@ export const sChat = {
   sending: 'Sending…',
   notSent: 'Not sent.',
   maybeSent: 'Might have sent. Wait a moment before sending again.',
+  sendsIn: (n: number) => `Sends in ${n} s`,
   flood: (n: number) => `ScubaBoard asks you to wait ${n} seconds between messages.`,
   retry: 'Retry',
   remove: 'Remove',

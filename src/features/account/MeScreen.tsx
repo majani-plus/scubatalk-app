@@ -61,15 +61,17 @@ export function MeScreen() {
       {me ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={[supporter.badge, sa.me.viewProfile(me.name)].filter(Boolean).join(', ')}
+          accessibilityLabel={[...(supporter.badges ?? []), sa.me.viewProfile(me.name)].filter(Boolean).join(', ')}
           onPress={() => router.push({ pathname: '/member/[id]', params: { id: me.id } })}
         >
           {({ pressed }) => (
             <Card style={[st.user, pressed && st.pressed]}>
-              <Avatar name={me.name} url={me.avatarUrl} size={56} supporter={!!supporter.badge} />
+              <Avatar name={me.name} url={me.avatarUrl} size={56} badges={supporter.badges} />
               <View style={[st.flex, st.name]}>
                 <Text variant="title3">{me.name}</Text>
-                {!!supporter.badge && <MemberBadge label={supporter.badge} />}
+                {supporter.badges?.map((b) => (
+                  <MemberBadge key={b} label={b} />
+                ))}
               </View>
               <Icon name="chevron" size={14} color="iconMuted" />
             </Card>

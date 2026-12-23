@@ -69,6 +69,7 @@ import {
 } from '@/ui';
 import { toggleBookmark } from '@/features/bookmarks/queries';
 import { Composer } from '@/features/composer/ComposerScreen';
+import { barLook } from '@/features/composer/MessageBar';
 import type { SheetApi } from '@/features/composer/ComposerSheet';
 import { useContentFilters } from '@/features/safety/filters';
 import { PostActions } from '@/features/safety/PostActions';
@@ -1191,27 +1192,8 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surfaceRaised,
     ...t.elevation.floating,
   },
-  replyBar: {
-    position: 'absolute',
-    left: t.space.l,
-    right: t.space.l,
-    flexDirection: 'row',
-    gap: t.space.s,
-    padding: t.space.xs,
-    borderRadius: 999,
-    backgroundColor: t.colors.surfaceRaised,
-    ...t.elevation.floating,
-  },
-  replyField: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space.s,
-    backgroundColor: t.colors.fill,
-    borderRadius: 999,
-    paddingHorizontal: t.space.l,
-    minHeight: t.size.buttonHeight,
-  },
+  replyBar: { ...barLook(t).bar, position: 'absolute', left: t.space.l, right: t.space.l },
+  replyField: barLook(t).field,
   jump: {
     flexDirection: 'row',
     alignItems: 'center',

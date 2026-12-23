@@ -103,6 +103,7 @@ export const st = {
     reply: 'Reply',
     more: 'More actions',
     op: 'OP',
+    staff: 'Staff',
     earlier: (n: number) => (n > 0 ? `${n.toLocaleString()} earlier ${n === 1 ? 'post' : 'posts'}` : 'Earlier posts'),
     showEarlier: 'Show earlier',
     toStart: 'Jump to start',

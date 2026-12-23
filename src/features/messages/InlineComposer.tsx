@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
-import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { storage } from '@/services/storage';
-import { makeStyles, useTheme } from '@/theme';
+import { View } from 'react-native';
+import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import type { UploadedAttachment } from 'scubatalk-sdk';
-import { Chip, ease, fadeOut, Icon, ms, popIn, Text } from '@/ui';
+import { MessageBar } from '@/features/composer/MessageBar';
+import { storage } from '@/services/storage';
+import { makeStyles } from '@/theme';
+import { Chip, ease, fadeOut, ms, popIn, Text } from '@/ui';
 import { sMessages as s } from './strings';
 
 /**
@@ -30,7 +29,7 @@ export function useDmDraft(id: number) {
 }
 
 /**
- * The chat bar under a conversation: a field that grows to about five lines and a send button.
+ * The bar under a conversation (MessageBar), with photos for the next message.
  * Plain Markdown (bold, links…) still works. `wait`: seconds left of the site's flood limit;
  * `error`: why the last send failed (its text is back in the field).
  */
@@ -57,17 +56,20 @@ export function InlineComposer({
   onRemovePhoto: (a: UploadedAttachment) => void;
 }) {
   const reduce = useReducedMotion();
-  const t = useTheme();
   const st = useStyles();
-  const insets = useSafeAreaInsets();
-  const { progress } = useReanimatedKeyboardAnimation();
-
-  // The home-indicator inset is under the keyboard while it's up, so the bar drops it as the keyboard rises.
-  const pad = useAnimatedStyle(() => ({ paddingBottom: t.space.s + insets.bottom * (1 - progress.get()) }));
-  const can = (!!text.trim() || photos.length > 0) && wait <= 0 && !uploading;
-
   return (
-    <Animated.View style={[st.wrap, pad]}>
+    <MessageBar
+      value={text}
+      onChangeText={onChangeText}
+      placeholder={s.field}
+      sendLabel={wait > 0 ? s.sendWait(wait) : s.send}
+      canSend={(!!text.trim() || photos.length > 0) && !uploading}
+      wait={wait}
+      onSend={onSend}
+      onAddPhoto={onAddPhoto}
+      addPhotoLabel={s.addPhoto}
+      uploading={uploading}
+    >
       {!!error && (
         <Text variant="footnote" color="ink2" accessibilityLiveRegion="polite" style={st.error}>
           {error}
@@ -94,85 +96,13 @@ export function InlineComposer({
           )}
         </View>
       )}
-      <View style={st.bar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={s.addPhoto}
-          accessibilityState={{ disabled: uploading }}
-          disabled={uploading}
-          hitSlop={4}
-          onPress={onAddPhoto}
-          style={({ pressed }) => [st.attach, pressed && st.sendPressed]}
-        >
-          <Icon name="photo" size={22} color={uploading ? 'iconMuted' : 'ink2'} />
-        </Pressable>
-        <TextInput
-          value={text}
-          onChangeText={onChangeText}
-          placeholder={s.field}
-          accessibilityLabel={s.field}
-          placeholderTextColor={t.colors.ink3}
-          multiline
-          style={[t.type.bodyUI, st.field]}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={wait > 0 ? s.sendWait(wait) : s.send}
-          accessibilityState={{ disabled: !can }}
-          disabled={!can}
-          hitSlop={4}
-          onPress={onSend}
-          style={({ pressed }) => [st.send, !can && st.sendOff, pressed && st.sendPressed]}
-        >
-          {wait > 0 ? (
-            <Text variant="footnote" weight="700" color="onHarbour" tabular>
-              {wait}
-            </Text>
-          ) : (
-            <Icon name="up" size={20} color="onHarbour" />
-          )}
-        </Pressable>
-      </View>
-    </Animated.View>
+    </MessageBar>
   );
 }
 
 const reflow = LinearTransition.duration(ms.enter).easing(ease.inOut);
 
 const useStyles = makeStyles((t) => ({
-  wrap: {
-    paddingHorizontal: t.space.m,
-    paddingTop: t.space.s,
-    gap: t.space.xs,
-    backgroundColor: t.colors.surface,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.line,
-  },
-  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space.s },
-  error: { paddingHorizontal: t.space.s },
-  field: {
-    flex: 1,
-    minHeight: t.size.touchMin,
-    // About five lines, then it scrolls.
-    maxHeight: t.type.bodyUI.lineHeight * 5 + t.space.m * 2,
-    borderRadius: t.radius.input,
-    borderWidth: 1,
-    borderColor: t.colors.controlStroke,
-    paddingHorizontal: t.space.l,
-    paddingTop: t.space.m,
-    paddingBottom: t.space.m,
-    color: t.colors.ink,
-  },
-  send: {
-    width: t.size.touchMin,
-    height: t.size.touchMin,
-    borderRadius: t.size.touchMin / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.harbour,
-  },
-  sendOff: { opacity: 0.4 },
-  attach: { width: t.size.touchMin, height: t.size.touchMin, alignItems: 'center', justifyContent: 'center' },
+  error: { paddingHorizontal: t.space.l },
   photos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: t.space.s },
-  sendPressed: { opacity: 0.7 },
 }));

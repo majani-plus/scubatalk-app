@@ -4,7 +4,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { usePullRefresh } from '@/lib/usePullRefresh';
-import type { ConversationSummary } from 'scubatalk-sdk';
+import type { Alert, ConversationSummary } from 'scubatalk-sdk';
+import { AlertRow } from '@/features/alerts/AlertsScreen';
+import { isMessageAlert } from '@/features/alerts/format';
+import { useAlerts } from '@/features/alerts/queries';
+import { useContentFilters } from '@/features/safety/filters';
 import { ago } from '@/lib/format';
 import { errorMessage } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
@@ -15,20 +19,32 @@ import { ROW_PRESS_DELAY } from '@/ui/motion';
 import { type MessageFilter, useConversations } from './queries';
 import { sMessages as s } from './strings';
 
+type Row = ConversationSummary | Alert;
+
 export function MessagesScreen() {
   const t = useTheme();
   const st = useStyles();
   const { loggedIn, checking, user, visitor } = useSession();
-  const [filter, setFilter] = useState<MessageFilter>('all');
-  const q = useConversations(filter, loggedIn);
-  const pull = usePullRefresh(q.refetch, ['conversations', filter]);
-  const rows = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const [filter, setFilter] = useState<MessageFilter | 'alerts'>('all');
+  const alertsOn = filter === 'alerts';
+  const conversations = useConversations(alertsOn ? 'all' : filter, loggedIn && !alertsOn);
+  // Fetched only when asked for: listing alerts marks them all as seen on ScubaBoard.
+  const alerts = useAlerts(loggedIn && alertsOn);
+  const q = alertsOn ? alerts : conversations;
+  const pull = usePullRefresh(q.refetch, alertsOn ? ['alerts'] : ['conversations', filter]);
+  const content = useContentFilters();
+  const messageAlerts = (alerts.data?.pages.flatMap((p) => p.items) ?? []).filter(
+    (a) => isMessageAlert(a) && !content.hides(a.user?.id, a.text),
+  );
+  const newAlerts = messageAlerts.filter((a) => a.unread).length;
+  const rows: Row[] = alertsOn ? messageAlerts : (conversations.data?.pages.flatMap((p) => p.items) ?? []);
   const unread = visitor.conversationsUnread;
 
-  const filters: { value: MessageFilter; label: string; a11y: string }[] = [
+  const filters: { value: MessageFilter | 'alerts'; label: string; a11y: string }[] = [
     { value: 'all', label: s.all, a11y: s.all },
     { value: 'unread', label: s.unread(unread), a11y: unread ? `${app.common.unread}, ${unread}` : app.common.unread },
     { value: 'starred', label: s.starred, a11y: s.starred },
+    { value: 'alerts', label: s.alerts(newAlerts), a11y: s.alerts(newAlerts) },
   ];
 
   return (
@@ -100,20 +116,32 @@ export function MessagesScreen() {
                     onAction={() => void q.refetch()}
                   />
                 )}
-                {q.isSuccess && rows.length === 0 && <EmptyState icon="messages" title={s.empty} text={s.emptyText} />}
+                {q.isSuccess && rows.length === 0 && (
+                  <EmptyState
+                    icon={alertsOn ? 'alerts' : 'messages'}
+                    title={alertsOn ? s.noAlerts : s.empty}
+                    text={alertsOn ? s.noAlertsText : s.emptyText}
+                    action={alertsOn && q.hasNextPage ? s.olderAlerts : undefined}
+                    onAction={() => void q.fetchNextPage()}
+                  />
+                )}
               </>
             )}
           </View>
         }
-        renderItem={({ item, index }) => (
-          <ConversationRow
-            c={item}
-            me={user?.id}
-            starred={filter === 'starred'}
-            first={index === 0}
-            last={index === rows.length - 1}
-          />
-        )}
+        renderItem={({ item, index }) =>
+          'participants' in item ? (
+            <ConversationRow
+              c={item}
+              me={user?.id}
+              starred={filter === 'starred'}
+              first={index === 0}
+              last={index === rows.length - 1}
+            />
+          ) : (
+            <AlertRow alert={item} first={index === 0} last={index === rows.length - 1} />
+          )
+        }
       />
     </View>
   );

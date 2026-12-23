@@ -10,7 +10,7 @@ import { ago } from '@/lib/format';
 import { guardWrite, useSession } from '@/sdk/session';
 import { st as s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, Button, Icon, IconButton, Text, supporterBadge } from '@/ui';
+import { Avatar, Button, Icon, IconButton, staffBadge, supporterBadge, Text } from '@/ui';
 import { db } from '@/sdk/client';
 import { patchPost } from '@/sdk/hooks';
 import { errorMessage } from '@/sdk/query';
@@ -117,6 +117,7 @@ export const PostCard = memo(function PostCard({
   const dives = post.author.extras['# of dives'] ?? post.author.extras.Dives;
   const subtitle = [post.author.title, dives && `${dives.replace(/\s*-\s*/, '–')} dives`].filter(Boolean).join(' · ');
   const supporter = supporterBadge(post.author.badges);
+  const staff = staffBadge(post.author.badges);
   const needLogin = () => router.push('/login');
 
   return (
@@ -129,6 +130,7 @@ export const PostCard = memo(function PostCard({
           accessibilityLabel={[
             post.author.name,
             isOp && s.thread.op,
+            staff,
             supporter,
             subtitle,
             post.bookmarked && s.thread.bookmarked,
@@ -137,13 +139,25 @@ export const PostCard = memo(function PostCard({
             .filter(Boolean)
             .join(', ')}
         >
-          <Avatar name={post.author.name} url={post.author.avatarUrl} size={t.size.avatarLg} supporter={!!supporter} />
+          <Avatar
+            name={post.author.name}
+            url={post.author.avatarUrl}
+            size={t.size.avatarLg}
+            badges={post.author.badges}
+          />
           <View style={st.flex}>
             <View style={st.nameRow}>
               {/* Wraps rather than cuts off at large text sizes (the subtitle below may truncate). */}
               <Text variant="headline" color={supporter ? 'actionText' : 'link'} numberOfLines={2} style={st.shrink}>
                 {post.author.name}
               </Text>
+              {!!staff && (
+                <View style={[st.op, { backgroundColor: t.colors.navy }]}>
+                  <Text variant="caption" color="onNavy">
+                    {s.thread.staff}
+                  </Text>
+                </View>
+              )}
               {isOp && (
                 <View style={st.op}>
                   <Text variant="caption" color="onContainer">
