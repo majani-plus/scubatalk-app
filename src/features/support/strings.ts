@@ -36,7 +36,8 @@ export const su = {
   } as Record<number, string | undefined>,
   go: 'Continue to payment',
   goSite: 'See the options on ScubaBoard',
-  small: 'You pay ScubaBoard directly, and it renews every year until you cancel. ScubaTalk gets none of the money.',
+  small:
+    'You pay ScubaBoard, on its own payment page, which shows whether it renews. ScubaTalk gets none of the money.',
   smallNoPrice: 'You pay ScubaBoard directly. ScubaTalk gets none of the money.',
   thanksTitle: 'You support ScubaBoard',
   thanksText: 'Thank you for helping keep the lights on.',

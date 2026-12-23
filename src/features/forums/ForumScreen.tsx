@@ -147,7 +147,7 @@ export function ForumScreen() {
           if (isAdSlot(item))
             return (
               <View style={st.ad}>
-                <AdCard key={item.adKey} ads={item.ads} />
+                <AdCard key={item.adKey} ads={item.ads} path={`/forums/${id}/`} />
               </View>
             );
           // An ad card splits the rows into groups, each with its own rounded ends.

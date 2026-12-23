@@ -7,15 +7,25 @@ import { db } from '@/sdk/client';
 
 /** Counted already. Each page load brings new ad objects, so an ad counts once per page load, as on the website. */
 const counted = new WeakSet<Ad>();
+const clicked = new WeakSet<Ad>();
+/** Development builds don't change advertisers' statistics. */
+const COUNTS = !__DEV__ || DEMO;
+
+/** Tells ScubaBoard someone opened an ad, for the ads it counts. `path`: the ScubaBoard page the ad was on. */
+export function noteAdClick(ad: Ad, path: string) {
+  if (!COUNTS || !ad.countsClicks || !ad.id || clicked.has(ad)) return;
+  clicked.add(ad);
+  db.ads.trackClick(ad, `${db.baseUrl}${path}`, { priority: 'low' }).catch(() => {});
+}
 const CHECK_MS = 500;
 /** Checks in a row with at least half the ad on screen before it counts as seen. */
 const CHECKS = 2;
 
-/** Tells ScubaBoard when an ad has really been on screen, for the ads it counts. Development builds don't. */
+/** Tells ScubaBoard when an ad has really been on screen, for the ads it counts. */
 export function useAdSeen(ad: Ad, view: RefObject<ComponentRef<typeof View> | null>, loaded: boolean) {
   const focused = useIsFocused();
   const { height } = useWindowDimensions();
-  const wanted = loaded && focused && ad.countsViews && !!ad.id && (!__DEV__ || DEMO);
+  const wanted = loaded && focused && ad.countsViews && !!ad.id && COUNTS;
   useEffect(() => {
     if (!wanted || counted.has(ad)) return;
     let seen = 0;

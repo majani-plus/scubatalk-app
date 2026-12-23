@@ -11,7 +11,7 @@ import { su } from '@/features/support/strings';
 import { openSupport, useSupporter } from '@/features/support/support';
 import { adSize, isTall } from './placement';
 import { sa } from './strings';
-import { useAdSeen } from './useAdSeen';
+import { noteAdClick, useAdSeen } from './useAdSeen';
 
 type Size = { width: number; height: number };
 /** Real sizes seen this session, so an ad scrolled back to doesn't change height again. */
@@ -25,7 +25,13 @@ const guess = (a: Ad): Size =>
       : { width: 728, height: 90 };
 
 /** ScubaBoard's ads in a card like the ones around it. Images are shown whole, with square corners. */
-export function AdCard({ ads }: { ads: readonly Ad[] }) {
+export function AdCard({
+  ads,
+  path,
+}: {
+  ads: readonly Ad[] /** The ScubaBoard page they came on, e.g. `/forums/43/`. */;
+  path: string;
+}) {
   const t = useTheme();
   const st = useStyles();
   const window = useWindowDimensions();
@@ -59,6 +65,7 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
           <AdImage
             key={a.imageUrl}
             ad={a}
+            path={path}
             room={room}
             tall={tall}
             onFail={() => setFailed((f) => [...f, a.imageUrl])}
@@ -104,7 +111,19 @@ export function AdCard({ ads }: { ads: readonly Ad[] }) {
   );
 }
 
-function AdImage({ ad, room, tall, onFail }: { ad: Ad; room: number; tall: number; onFail: () => void }) {
+function AdImage({
+  ad,
+  path,
+  room,
+  tall,
+  onFail,
+}: {
+  ad: Ad;
+  path: string;
+  room: number;
+  tall: number;
+  onFail: () => void;
+}) {
   const t = useTheme();
   const still = useReducedMotion();
   const view = useRef<ComponentRef<typeof View>>(null);
@@ -115,7 +134,10 @@ function AdImage({ ad, room, tall, onFail }: { ad: Ad; room: number; tall: numbe
       ref={view}
       accessibilityRole="link"
       accessibilityLabel={sa.label(isSite(ad.url) ? undefined : new URL(ad.url).hostname.replace(/^www\./, ''))}
-      onPress={() => void openLink(resolveLink(ad.url))}
+      onPress={() => {
+        noteAdClick(ad, path);
+        void openLink(resolveLink(ad.url));
+      }}
     >
       <Image
         source={ad.imageUrl}

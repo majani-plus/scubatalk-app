@@ -173,7 +173,7 @@ export function NewFeedScreen() {
       ItemSeparatorComponent={() => <View style={st.gap} />}
       renderItem={({ item }) =>
         isAdSlot(item) ? (
-          <AdCard key={item.adKey} ads={item.ads} />
+          <AdCard key={item.adKey} ads={item.ads} path="/whats-new/posts/" />
         ) : isMedia(item) ? (
           <MediaCard item={item} />
         ) : (

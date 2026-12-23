@@ -708,7 +708,7 @@ export function ThreadScreen() {
           </View>
         );
       case 'ad':
-        return <AdCard ads={item.ads} />;
+        return <AdCard ads={item.ads} path={`/threads/${threadId}/`} />;
       case 'divider':
         return (
           <View style={sty.divider} accessibilityRole="header">
@@ -880,7 +880,7 @@ export function ThreadScreen() {
                           }}
                         >
                           {supportCard && <SupportCard onClose={() => setSupportCard(false)} />}
-                          {endAds.length > 0 && <AdCard ads={endAds} />}
+                          {endAds.length > 0 && <AdCard ads={endAds} path={`/threads/${threadId}/`} />}
                           {!!similar?.length && (
                             <View style={sty.similar}>
                               <Text variant="headline" weight="700" accessibilityRole="header">

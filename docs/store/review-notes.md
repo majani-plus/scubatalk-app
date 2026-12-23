@@ -8,3 +8,8 @@ ScubaTalk is a free, open-source (MIT) client for the ScubaBoard forums, made by
 - **Third-party service (5.2.2):** ScubaBoard's terms don't restrict clients. We contacted the operator on <DATES>. If the rights holder objects, we'll withdraw the app. The app identifies itself in its User-Agent with a contact URL, and requests are paced.
 - **Demo account:** <TO DECIDE: see docs/internal/PLAN.md §6>.
 - **Crash reporting:** Sentry, on by default, can be turned off in Settings; no personal data.
+- **Ads and supporting ScubaBoard:**
+
+  Ads: the image ads are ScubaBoard's own, from the forum pages the app loads, shown at the request of ScubaBoard's Chairman. There is no ad network or advertising identifier, and Majani Plus earns nothing from them.
+
+  Support ScubaBoard: members can see ScubaBoard's own supporting memberships (Me > Support ScubaBoard). ScubaBoard created them, sets the prices and is paid directly, on its own payment page in the browser. They support the forum community and belong to the member's ScubaBoard account on the website: a supporter badge, a members' forum, a custom title, more message and gallery space, and an option to turn off most ads. Majani Plus is not the seller, takes no payment, commission or referral fee, and sells no features of its own: ScubaTalk is free. Because the app shows the member's ScubaBoard account, benefits such as fewer ads and the members' forum apply in the app as well as on the website. Paying happens outside the app. If you need this handled differently, please tell us and we will change it.
