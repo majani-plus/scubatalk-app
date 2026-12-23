@@ -8,6 +8,8 @@ import { useBlockedMembers } from '@/features/profile/queries';
 import { setKeywords } from '@/features/safety/filters';
 import { useLinkHandling } from '@/lib/links';
 import { usePreferIpv4 } from '@/lib/network';
+import { su } from '@/features/support/strings';
+import { openSupport, useSupporter } from '@/features/support/support';
 import { useSession } from '@/sdk/session';
 import { CRASH_REPORTS } from '@/services/sentry';
 import { keys, storage } from '@/services/storage';
@@ -24,6 +26,7 @@ export function SettingsScreen() {
   const st = useStyles();
   const insets = useSafeAreaInsets();
   const { loggedIn } = useSession();
+  const { canAsk } = useSupporter();
   const [appearance = 'system'] = useMMKVString(keys.appearance, storage);
   const [crash, setCrash] = useMMKVBoolean(CRASH_REPORTS, storage);
   const blocked = useBlockedMembers(loggedIn);
@@ -105,6 +108,15 @@ export function SettingsScreen() {
             </Text>
           </View>
         </ListGroup>
+
+        {canAsk && (
+          <>
+            <Label text={su.title} />
+            <ListGroup>
+              <Row title={su.removeAds} subtitle={su.removeAdsNote} icon="star" chevron onPress={openSupport} />
+            </ListGroup>
+          </>
+        )}
 
         <Label text={ss.advanced} />
         <ListGroup>

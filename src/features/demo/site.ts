@@ -105,17 +105,18 @@ const threadList = (list: DemoThread[], watched = false) =>
     .map((t) => threadItem(t, watched))
     .join('\n')}</div>`;
 
-const forumList = () =>
+const forumList = (art: Art) =>
   page({
     title: 'Forums',
     canonical: `${BASE}/forums/`,
-    body: CATEGORIES.map(
-      (c) =>
-        `<div class="block block--category block--category${c.id}"><div class="block-container"><h2 class="block-header"><a href="${BASE}/categories/${slug(c.title)}.${c.id}/">${esc(c.title)}</a></h2><div class="block-body">${c.forums.map(node).join('\n')}</div></div></div>`,
-    ).join('\n'),
+    body:
+      CATEGORIES.map(
+        (c) =>
+          `<div class="block block--category block--category${c.id}"><div class="block-container"><h2 class="block-header"><a href="${BASE}/categories/${slug(c.title)}.${c.id}/">${esc(c.title)}</a></h2><div class="block-body">${c.forums.map(node).join('\n')}</div></div></div>`,
+      ).join('\n') + adUnits(art),
   });
 
-function forumPage(id: number) {
+function forumPage(id: number, art: Art) {
   const f = forumOf(id);
   if (!f) return reply.notFound('forum');
   return html(
@@ -123,7 +124,7 @@ function forumPage(id: number) {
       title: esc(f.title),
       canonical: forumUrl(id),
       head: `<div class="p-description">${esc(f.description)}</div>`,
-      body: `<a href="${forumUrl(id)}post-thread">Post thread</a>${threadList(THREADS.filter((t) => t.forum === id))}`,
+      body: `<a href="${forumUrl(id)}post-thread">Post thread</a>${threadList(THREADS.filter((t) => t.forum === id))}${adUnits(art)}`,
     }),
   );
 }
@@ -164,7 +165,7 @@ function post(t: DemoThread, i: number, art: Art) {
   return `<article class="message message--post js-post${x.unread ? ' is-unread' : ''}${x.solution ? ' message--solution' : ''}" data-content="post-${id}" id="js-post-${id}">
 <div class="message-inner"><div class="message-cell message-cell--user"><section class="message-user">
 <div class="message-avatar">${avatar(x.by)}</div>
-<div class="message-userDetails"><h4 class="message-name">${user(x.by)}</h4><h5 class="userTitle message-userTitle">${esc(m.title)}</h5></div></section></div>
+<div class="message-userDetails"><h4 class="message-name">${user(x.by)}</h4><h5 class="userTitle message-userTitle">${esc(m.title)}</h5>${banners(m, art)}</div></section></div>
 <div class="message-cell message-cell--main"><header class="message-attribution"><ul class="message-attribution-main"><li><a href="${threadUrl(t)}post-${id}">${time(x.ago)}</a></li></ul>
 <ul class="message-attribution-opposite"><li><a href="${threadUrl(t)}post-${id}">#${i + 1}</a></li></ul></header>${votes}
 <div class="message-content"><div class="message-body"><div class="bbWrapper">${x.html.replace(SKETCH, art.sketch)}</div></div></div>
@@ -183,8 +184,29 @@ function poll(t: DemoThread) {
     .join('')}</ul></div></div></div>`;
 }
 
-/** Images the app loads itself (served by Metro in demo mode): the drawing, and reaction icons by site id 1–8. */
-export type Art = { sketch: string; reactions: string[] };
+/**
+ * Images the app loads itself (served by Metro in demo mode): the drawing, and reaction icons by site id 1–8, and
+ * optionally ads: a banner, then tall ones. */
+export type Art = { sketch: string; reactions: string[]; ads?: string[]; supporter?: boolean };
+
+const banners = (w: DemoMember, art: Art) =>
+  w.supporter || (w.id === ME.id && art.supporter)
+    ? '<em class="userBanner"><strong>ScubaBoard Supporter</strong></em>'
+    : '';
+
+const adUnits = (art: Art) =>
+  (art.ads ?? [])
+    .map(
+      (src, i) =>
+        `<div class="samBannerUnit" data-position="${i ? 'container_sidebar_above' : 'container_header'}"><div class="samItem"><a href="https://example.com/ad-${i}"><img src="${src}" /></a></div></div>`,
+    )
+    .join('');
+
+/** The home page's event banner, in place of ScubaBoard's own. */
+const eventBanner = (art: Art) =>
+  art.ads?.[0]
+    ? `<div class="samBannerUnit" data-position="container_breadcrumb_top_below"><div class="samItem"><a href="${BASE}/threads/103/"><img src="${art.ads[0]}" /></a></div></div>`
+    : '';
 
 /** The site's reaction picker, which the SDK reads reaction names and icons from (in place of the site's art). */
 const REACTIONS = ['Like', 'Brilliant!', 'Bullseye!', 'Thanks', 'Funny', 'Confusing', 'Disagree', 'Sadness'];
@@ -218,7 +240,7 @@ function threadPage(t: DemoThread, pg: number, art: Art) {
       .slice((pg - 1) * PER_PAGE, pg * PER_PAGE)
       .map((i) => post(t, i, art))
       .join('\n')}${nav}
-<form action="${threadUrl(t)}add-reply" method="post" class="js-quickReply"><input type="hidden" name="attachment_hash" value="demo" /></form>${reactionTemplate(art)}`,
+<form action="${threadUrl(t)}add-reply" method="post" class="js-quickReply"><input type="hidden" name="attachment_hash" value="demo" /></form>${reactionTemplate(art)}${adUnits(art)}`,
   });
 }
 
@@ -366,7 +388,7 @@ function searchResults(q: string, member?: number) {
   });
 }
 
-function memberPage(id: number) {
+function memberPage(id: number, art: Art) {
   const m = memberById(id);
   if (!m) return reply.notFound('member');
   const joined = (m.joined * 365 + 40) * 24 * 60;
@@ -374,11 +396,11 @@ function memberPage(id: number) {
     page({
       canonical: memberUrl(m),
       body: `<div class="memberHeader"><div class="memberHeader-avatar"></div><div class="memberHeader-content">
-<h1 class="memberHeader-name"><span class="username" data-user-id="${m.id}">${esc(m.name)}</span></h1>
+<h1 class="memberHeader-name"><span class="username" data-user-id="${m.id}">${esc(m.name)}</span></h1><div class="memberHeader-banners">${banners(m, art)}</div>
 <div class="memberHeader-blurb"><span class="userTitle">${esc(m.title)}</span> · From <a href="${BASE}/misc/location-info?location=${encodeURIComponent(m.location)}">${esc(m.location)}</a></div>
 <div class="memberHeader-blurb">${pairs('Joined', time(joined))}${pairs('Last seen', time(m.id === ME.id ? 0 : 35))}</div>
 <div class="memberHeader-stats">${pairs('Messages', m.messages.toLocaleString('en-US'))}${pairs('Reaction score', m.score.toLocaleString('en-US'))}</div>
-${m.id === ME.id ? '' : `<a href="${BASE}/direct-messages/add?to=${encodeURIComponent(m.name)}">Start conversation</a>`}</div></div>`,
+${m.id === ME.id ? '' : `<a href="${BASE}/direct-messages/add?to=${encodeURIComponent(m.name)}">Start conversation</a>`}</div></div>${adUnits(art)}`,
     }),
   );
 }
@@ -399,10 +421,37 @@ const row = (label: string, field: string) =>
   `<dl class="formRow"><dt><label>${label}</label></dt><dd>${field}</dd></dl>`;
 const select = (name: string, options: string[], selected: string) =>
   `<select name="${name}">${options.map((o) => `<option value="${esc(o)}"${o === selected ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-const accountDetails = () =>
+const preferences = () =>
+  page({
+    title: 'Preferences',
+    body: `<form action="${BASE}/account/preferences" method="post">
+${row('Time zone', '<select name="user[timezone]"><option value="America/Los_Angeles" selected>(UTC-08:00) Pacific Time</option></select>')}
+${row('Block Ads', '<label><input type="checkbox" name="custom_fields[Block_Ads][]" value="true" checked /> Block Ads</label>')}
+${row('Email', '<label><input type="checkbox" name="option[email_on_conversation]" value="1" checked /> Email</label>')}
+</form>`,
+  });
+
+/** ScubaBoard's memberships, as on /account/upgrades. */
+const upgrades = () =>
+  page({
+    title: 'Account upgrades',
+    body: [
+      [2, 'ScubaBoard Sponsor', '$99.95 for 1 year'],
+      [3, 'ScubaBoard Business Sponsor', '$300.00 for 1 year'],
+      [1, 'ScubaBoard Supporter', '$39.95 for 1 year'],
+    ]
+      .map(
+        ([id, name, price]) =>
+          `<dl class="formRow"><dt><label class="formRow-label">${name}</label><dfn class="formRow-hint">${price}</dfn></dt><dd><form action="${BASE}/purchase/user_upgrade/?user_upgrade_id=${id}" method="post"><input type="hidden" name="payment_profile_id" value="2" /></form></dd></dl>`,
+      )
+      .join(''),
+  });
+
+const accountDetails = (art: Art) =>
   page({
     title: 'Account details',
     body: `<form action="${BASE}/account/account-details" method="post">
+${art.supporter ? row('Custom title', `<input type="text" name="user[custom_title]" value="${esc(ME.title)}" />`) : ''}
 ${row('Location', `<input type="text" name="profile[location]" value="${esc(ME.location)}" />`)}
 ${row('Website', '<input type="url" name="profile[website]" value="" />')}
 ${row('About you', `<textarea name="about_html">${esc(ABOUT_HTML)}</textarea>`)}
@@ -486,9 +535,9 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
   let lastBody: unknown;
   const n = (s: string) => Number(s);
   const routes: MockRoute[] = [
-    ['GET', /^\/(misc\/style)?(\?.*)?$/, () => html(page({ title: 'ScubaBoard', body: '' }))],
-    ['GET', '/forums/', () => html(forumList())],
-    ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]))],
+    ['GET', /^\/(misc\/style)?(\?.*)?$/, () => html(page({ title: 'ScubaBoard', body: eventBanner(art) }))],
+    ['GET', '/forums/', () => html(forumList(art))],
+    ['GET', /^\/forums\/(\d+)\//, (r) => forumPage(n(r.url.match(/\/forums\/(\d+)\//)![1]), art)],
     ['GET', '/watched/forums', () => html(watchedForums())],
     // "Mark all read" (the Unread feed). Nothing to change: the demo's unread list stays as it was.
     ['POST', '/forums/-/mark-read', () => json()],
@@ -507,7 +556,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
         ),
     ],
     ['GET', /^\/whats-new\/posts\/9002\//, () => html(page({ body: threadList(THREADS.filter((t) => t.unread)) }))],
-    ['GET', /^\/whats-new\/posts\//, () => html(page({ body: threadList(THREADS) }))],
+    ['GET', /^\/whats-new\/posts\//, () => html(page({ body: threadList(THREADS) + adUnits(art) }))],
     ['POST', '/whats-new/posts/', () => json({ redirect: `${ORIGIN}${BASE}/whats-new/posts/9002/` })],
     ['GET', /^\/whats-new\//, () => html(page({ body: '' }))],
     ['GET', /^\/threads\/(\d+)\/reply/, (r) => replyForm(n(r.url.match(/\/threads\/(\d+)\//)![1]))],
@@ -525,7 +574,9 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
     ['GET', /^\/account\/alerts(\?.*)?$/, () => html(alertsPage())],
     ['GET', '/account/alerts-popup', () => json({ html: { content: alertsPage() } })],
     ['GET', '/account/visitor-menu', () => json({ html: { content: '' } })],
-    ['GET', '/account/account-details', () => html(accountDetails())],
+    ['GET', '/account/account-details', () => html(accountDetails(art))],
+    ['GET', '/account/preferences', () => html(preferences())],
+    ['GET', '/account/upgrades', () => html(upgrades())],
     ['GET', '/chat/', () => html(chatPage())],
     ['POST', '/chat/update', () => json({ rooms: [], serverTime: now() })],
     ['GET', /^\/direct-messages\/(unread|starred)?(\?.*)?$/, () => html(conversationList())],
@@ -574,7 +625,7 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
       (r) => resourcePage(n(r.url.match(/\/resources\/(?:[^/]*\.)?(\d+)\//)![1])),
     ],
     ['GET', /^\/members\/(\d+)\/about/, (r) => about(n(r.url.match(/\/members\/(\d+)\//)![1]))],
-    ['GET', /^\/members\/(\d+)\/$/, (r) => memberPage(n(r.url.match(/\/members\/(\d+)\//)![1]))],
+    ['GET', /^\/members\/(\d+)\/$/, (r) => memberPage(n(r.url.match(/\/members\/(\d+)\//)![1]), art)],
     // Anything else: an empty page, or a quiet success for writes (replies, reactions and drafts go nowhere).
     [
       'GET',

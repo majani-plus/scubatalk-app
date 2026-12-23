@@ -1,6 +1,9 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { AccountStatusBanner } from '@/features/account/AccountStatusBanner';
 import { SessionChecking } from '@/features/account/SessionChecking';
+import { AdCard } from '@/features/ads/AdCard';
+import { useEvent } from '@/features/ads/event';
+import { type AdSlot, isAdSlot, withAds } from '@/features/ads/placement';
 import { useContentFilters } from '@/features/safety/filters';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
@@ -9,7 +12,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { MediaSummary, ThreadSummary } from 'scubatalk-sdk';
+import type { Ad, MediaSummary, ThreadSummary } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';
@@ -34,6 +37,7 @@ import { sf } from './strings';
 
 type Tab = ThreadFeed | 'media';
 type Item = ThreadSummary | MediaSummary;
+type FeedRow = Item | AdSlot;
 
 const TABS = [
   { value: 'new', label: sf.tabs.new },
@@ -50,7 +54,7 @@ export function NewFeedScreen() {
   const insets = useSafeAreaInsets();
   const { loggedIn, checking, visitor } = useSession();
   const [tab, setTab] = useState<Tab>('new');
-  const list = useTabScrollToTop<FlashListRef<Item>>();
+  const list = useTabScrollToTop<FlashListRef<FeedRow>>();
   const guest = !loggedIn && (tab === 'unread' || tab === 'watched');
 
   // Both hooks always run (rules of hooks); only the active tab's query is enabled.
@@ -58,7 +62,7 @@ export function NewFeedScreen() {
   const media = useMediaFeed(tab === 'media');
   const q = tab === 'media' ? media : threads;
   const pull = usePullRefresh(q.refetch, ['feed', tab]);
-  const pages: { items: Item[] }[] = q.data?.pages ?? [];
+  const pages: { page: number; items: Item[]; ads?: Ad[] }[] = q.data?.pages ?? [];
   const markAll = useMarkAllRead();
   const confirmMarkAll = () => {
     // Up to when the list was loaded: posts that came in since stay unread.
@@ -74,19 +78,21 @@ export function NewFeedScreen() {
       },
     ]);
   };
+  const { event, close: closeEvent } = useEvent();
   const filters = useContentFilters();
-  const items = (guest ? [] : pages.flatMap((p) => p.items)).filter(
-    (x) =>
-      !('title' in x && 'author' in x && filters.hides((x as { author?: { id: number } }).author?.id, String(x.title))),
-  );
+  const hidden = (x: Item) =>
+    'title' in x && 'author' in x && filters.hides((x as { author?: { id: number } }).author?.id, String(x.title));
+  const shown = (guest ? [] : pages).map((p) => ({ ...p, items: p.items.filter((x) => !hidden(x)) }));
+  const items = shown.flatMap((p) => p.items);
+  const rows = shown.flatMap((p) => withAds<Item>(p.items, p.ads, String(p.page), p.page));
 
   return (
-    <FlashList<Item>
+    <FlashList<FeedRow>
       ref={list}
       // Header content (banners, chips, states) changes height after rows load: keep the top in view.
       maintainVisibleContentPosition={{ disabled: true }}
       key={tab}
-      data={items}
+      data={rows}
       style={{ backgroundColor: t.colors.bg }}
       // iOS native tabs inset scroll views automatically; Android needs the status bar inset.
       contentContainerStyle={{
@@ -95,8 +101,8 @@ export function NewFeedScreen() {
         paddingBottom: 140,
       }}
       contentInsetAdjustmentBehavior="automatic"
-      keyExtractor={(x) => `${isMedia(x) ? 'm' : 't'}${x.id}`}
-      getItemType={(x) => (isMedia(x) ? 'media' : 'thread')}
+      keyExtractor={(x) => (isAdSlot(x) ? x.adKey : `${isMedia(x) ? 'm' : 't'}${x.id}`)}
+      getItemType={(x) => (isAdSlot(x) ? 'ad' : isMedia(x) ? 'media' : 'thread')}
       refreshControl={
         guest ? undefined : (
           <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
@@ -118,6 +124,7 @@ export function NewFeedScreen() {
           </View>
           <AccountStatusBanner />
           <SegmentedTabs options={TABS} value={tab} onChange={setTab} />
+          {tab === 'new' && event && <AdCard ads={[event]} path="/" onClose={closeEvent} />}
           {tab === 'unread' && !guest && items.length > 0 && (
             <View style={st.titleRow}>
               <Text variant="subhead" color="ink3" tabular style={st.flex}>
@@ -168,7 +175,13 @@ export function NewFeedScreen() {
       }
       ItemSeparatorComponent={() => <View style={st.gap} />}
       renderItem={({ item }) =>
-        isMedia(item) ? <MediaCard item={item} /> : <ThreadCard thread={item} jump={tab === 'unread' || item.unread} />
+        isAdSlot(item) ? (
+          <AdCard key={item.adKey} ads={item.ads} path="/whats-new/posts/" />
+        ) : isMedia(item) ? (
+          <MediaCard item={item} />
+        ) : (
+          <ThreadCard thread={item} jump={tab === 'unread' || item.unread} />
+        )
       }
       ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator style={st.more} color={t.colors.ink3} /> : null}
     />

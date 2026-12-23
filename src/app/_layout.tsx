@@ -40,6 +40,7 @@ const SHEET_ROUTES = [
   'resource-update',
   'web',
   'whats-new',
+  'support',
 ];
 /** The sheet slides itself in and out; the route only fades (its own `router.back()` pops). */
 const sheetRoute = {

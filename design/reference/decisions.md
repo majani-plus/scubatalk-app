@@ -4,7 +4,7 @@
 - App name: **ScubaTalk**. Domain: scubatalk.app.
 - "ScubaBoard" is never used in the app name or subtitle. It appears only in the store description: "An unofficial, open-source client for ScubaBoard. Not affiliated with ScubaBoard."
 - Published and hosted under Majani Plus LLC. MIT licence line: "Copyright (c) 2026 Majani Plus LLC".
-- Risk posture: if the owner objects, comply. Fetch content live for each reader; don't cache or mirror it beyond on-device caching. Send credentials only to ScubaBoard. No ads, no tracking.
+- Risk posture: if the owner objects, comply. Fetch content live for each reader; don't cache or mirror it beyond on-device caching. Send credentials only to ScubaBoard. No ads of our own, no tracking. ScubaBoard's ads are shown as its owner asked (December 2026); no revenue comes to ScubaTalk.
 
 ## Logo (29 Nov 2026)
 - Direction B: diver-down flag as a speech bubble.

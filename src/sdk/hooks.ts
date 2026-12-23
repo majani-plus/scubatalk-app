@@ -17,7 +17,7 @@ export function useForumList() {
   // The forum tree barely changes; unread dots refresh on pull or after ten minutes.
   return useQuery({
     queryKey: ['forums'],
-    queryFn: ({ signal }) => db.forums.list({ signal }),
+    queryFn: ({ signal }) => db.forums.index({ signal }),
     enabled,
     staleTime: 10 * 60_000,
   });

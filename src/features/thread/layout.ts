@@ -1,7 +1,8 @@
-import type { Post } from 'scubatalk-sdk';
+import type { Ad, Post } from 'scubatalk-sdk';
+import { placeAds, takeTurns, turnOf } from '@/features/ads/placement';
 
 /** What the thread list needs from a loaded page. */
-export type PageLike = { page: number; totalPages: number; items: Post[] };
+export type PageLike = { page: number; totalPages: number; items: Post[]; ads?: Ad[] };
 
 export type Row =
   /** `collapsed`: the first post as a short preview, above a gap. */
@@ -10,7 +11,9 @@ export type Row =
   | { kind: 'op-loading' }
   /** Posts between the first post and the reader's place, not shown yet. `count` 0: unknown. */
   | { kind: 'gap'; count: number }
-  | { kind: 'divider' };
+  | { kind: 'divider' }
+  /** ScubaBoard's banner from site page `page`. */
+  | { kind: 'ad'; page: number; ads: Ad[] };
 
 /**
  * Posts per site page, from a full (not last) loaded page. ScubaBoard pages are 10 posts today; some
@@ -56,9 +59,15 @@ export function threadRows({
   collapseOp?: boolean;
   /** The list starts at the first unread post: put "New since your last visit" above it too. */
   newFirst?: boolean;
-}): { rows: Row[]; hidden: number; op?: Post } {
+}): {
+  rows: Row[];
+  hidden: number;
+  op?: Post;
+  /** Ads for the end of the thread, once its last page is loaded. */
+  endAds: Ad[];
+} {
   const first = pages[0];
-  if (!first) return { rows: [], hidden: 0 };
+  if (!first) return { rows: [], hidden: 0, endAds: [] };
   const seen = new Set<number>();
   const posts = pages.flatMap((pg) => pg.items).filter((x) => !seen.has(x.id) && !!seen.add(x.id));
   const opPost = posts.find((p) => p.position === 1) ?? op;
@@ -82,7 +91,24 @@ export function threadRows({
     if (post.unread && (i > 0 ? !shown[i - 1].unread : !!newFirst)) rows.push({ kind: 'divider' });
     rows.push({ kind: 'post', post });
   });
-  return { rows, hidden, op: opPost };
+
+  // Each site page's banner goes after the first of its posts shown in full, but never as the last row: the
+  // screen reads "at the end" from the last row being a post. Then it joins the ads after the thread.
+  const last = pages[pages.length - 1];
+  const ended = last.page >= last.totalPages;
+  const endAds = ended ? takeTurns(placeAds(last.ads).end, turnOf(opPost?.id ?? 0)) : [];
+  for (const pg of pages) {
+    const banner = placeAds(pg.ads).first;
+    if (!banner.length) continue;
+    const ids = new Set(pg.items.map((p) => p.id));
+    // Pages after the first may repeat post #1.
+    const at = rows.findIndex(
+      (r) => r.kind === 'post' && !r.collapsed && ids.has(r.post.id) && (pg.page === 1 || r.post.id !== opPost?.id),
+    );
+    if (at >= 0 && at < rows.length - 1) rows.splice(at + 1, 0, { kind: 'ad', page: pg.page, ads: banner });
+    else if (at >= 0 && ended && pg === last) endAds.unshift(...banner);
+  }
+  return { rows, hidden, op: opPost, endAds };
 }
 
 /**
@@ -201,7 +227,7 @@ export function quotePlan(
   return pages > 0 && pages <= QUOTE_MAX_PAGES ? { kind: 'load', pages } : { kind: 'jump' };
 }
 
-export const rowKey = (r: Row) => (r.kind === 'post' ? String(r.post.id) : r.kind);
+export const rowKey = (r: Row) => (r.kind === 'post' ? String(r.post.id) : r.kind === 'ad' ? `ad-${r.page}` : r.kind);
 
 /**
  * A " · " line that wraps only after a separator: each part stays whole ("842 views", "30 Oct") and no

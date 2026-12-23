@@ -19,7 +19,7 @@ import { errorMessage, queryClient } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
 import { s as app } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Avatar, Button, EmptyState, IconButton, Skeleton, Text } from '@/ui';
+import { Avatar, Button, EmptyState, IconButton, Skeleton, supporterBadge, Text } from '@/ui';
 import { ConversationMenu } from './ConversationMenu';
 import { InlineComposer, useDmDraft } from './InlineComposer';
 import { type Pending, unsettled } from './pending';
@@ -330,7 +330,12 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
     return (
       <View style={[st.card, st.gap]}>
         <View style={st.cardHead} accessible accessibilityLabel={`${name}, ${ago(m.date)}`}>
-          <Avatar name={m.author.name} url={m.author.avatarUrl} size={t.size.avatarMd} />
+          <Avatar
+            name={m.author.name}
+            url={m.author.avatarUrl}
+            size={t.size.avatarMd}
+            supporter={!!supporterBadge(m.author.badges)}
+          />
           <Text variant="headline" color="link" numberOfLines={1} style={st.flex}>
             {name}
           </Text>
@@ -354,7 +359,14 @@ const Message = memo(function Message({ m, mine, group }: { m: ConversationMessa
     );
   return (
     <View style={[st.bubbleRow, mine && st.mineRow, st.gap]}>
-      {!mine && <Avatar name={m.author.name} url={m.author.avatarUrl} size={t.size.avatarSm} />}
+      {!mine && (
+        <Avatar
+          name={m.author.name}
+          url={m.author.avatarUrl}
+          size={t.size.avatarSm}
+          supporter={!!supporterBadge(m.author.badges)}
+        />
+      )}
       <View style={[st.bubbleCol, mine && st.mineCol]}>
         <View
           style={[st.bubble, harbour && st.harbour]}

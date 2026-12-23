@@ -10,6 +10,8 @@ export type DemoMember = {
   score: number;
   /** Years ago they joined. */
   joined: number;
+  /** Has ScubaBoard's supporter badge. */
+  supporter?: boolean;
 };
 
 export const MEMBERS = {
@@ -66,6 +68,7 @@ export const MEMBERS = {
     messages: 912,
     score: 3377,
     joined: 4,
+    supporter: true,
   },
   carver: {
     id: 5007,

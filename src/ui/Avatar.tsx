@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { avatarPairs, useTheme } from '@/theme';
+import { SupporterStar } from './Supporter';
 import { Text } from './Text';
 
 /** Same name, same colours, everywhere. */
@@ -10,10 +11,10 @@ export const avatarColors = (name: string) => {
   return avatarPairs[h % avatarPairs.length];
 };
 
-type Props = { name: string; url?: string | null; size?: number; online?: boolean };
+type Props = { name: string; url?: string | null; size?: number; online?: boolean; supporter?: boolean };
 
 /** Member avatar: the site's image when there is one, else a coloured initial. Decorative: the name sits next to it. */
-export function Avatar({ name, url, size, online }: Props) {
+export function Avatar({ name, url, size, online, supporter }: Props) {
   const t = useTheme();
   const d = size ?? t.size.avatarMd;
   const [bg, fg] = avatarColors(name);
@@ -37,6 +38,11 @@ export function Avatar({ name, url, size, online }: Props) {
           </Text>
         </View>
       )}
+      {supporter && (
+        <View style={styles.supporter}>
+          <SupporterStar size={Math.max(14, Math.round(d * 0.36))} />
+        </View>
+      )}
       {online && (
         <View
           style={[
@@ -57,5 +63,7 @@ export function Avatar({ name, url, size, online }: Props) {
 
 const styles = StyleSheet.create({
   letter: { alignItems: 'center', justifyContent: 'center' },
+  // Bottom left: the online dot sits bottom right.
+  supporter: { position: 'absolute', left: -3, bottom: -3 },
   online: { position: 'absolute', right: -1, bottom: -1, borderWidth: 2 },
 });

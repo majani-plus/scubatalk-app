@@ -23,6 +23,8 @@ import {
   Skeleton,
   Text,
   useTabBarSpace,
+  MemberBadge,
+  supporterBadge,
 } from '@/ui';
 import { diveFields, splitAgencies } from './dive';
 import { ProfileIcon } from './ProfileIcon';
@@ -60,7 +62,7 @@ export function ProfileScreen() {
       </View>
       <View style={st.body}>
         <View style={st.avatarRing}>
-          <Avatar name={m?.name ?? ''} url={m?.avatarUrl} size={AVATAR} />
+          <Avatar name={m?.name ?? ''} url={m?.avatarUrl} size={AVATAR} supporter={!!supporterBadge(m?.badges)} />
         </View>
 
         {q.isError && !m ? (
@@ -217,7 +219,15 @@ function Identity({ m }: { m: Member }) {
       <Text variant="title1" accessibilityRole="header">
         {m.name}
       </Text>
-      {!!m.title && (
+      {!!m.badges?.length && (
+        <View style={st.badges}>
+          {m.badges.map((b) => (
+            <MemberBadge key={b} label={b} />
+          ))}
+        </View>
+      )}
+      {/* Some titles repeat the badge. */}
+      {!!m.title && !m.badges?.includes(m.title) && (
         <View style={st.titlePill}>
           <Text variant="footnote" weight="700" color="onContainer">
             {m.title}

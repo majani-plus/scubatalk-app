@@ -1,3 +1,6 @@
+import { AdCard } from '@/features/ads/AdCard';
+import { SupportCard } from '@/features/support/SupportCard';
+import { takeSupportCard, useSupporter } from '@/features/support/support';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -108,7 +111,14 @@ export function ThreadScreen() {
   const { loggedIn } = useSession();
   const write = useCanWrite();
   // Back from a thread to a list is a natural pause: the moment the store's review prompt may show.
-  useEffect(() => maybeRequestReview, []);
+  // Not after the support card: one ask at a time.
+  const supportAsked = useRef(false);
+  useEffect(
+    () => () => {
+      if (!supportAsked.current) maybeRequestReview();
+    },
+    [],
+  );
   const p = useLocalSearchParams<{ id: string; unread?: string; page?: string; post?: string }>();
   const id = idParam(p.id);
   const start = useMemo(
@@ -227,7 +237,7 @@ export function ThreadScreen() {
   // Came for a later post (unread, a link, a page): the first post stays a preview until tapped.
   const collapseOp = (!!start.post || (start.page ?? 1) > 1) && !landing?.top;
   const newFirst = opening === 'unread' && !!cut;
-  const { rows, hidden, op } = useMemo(() => {
+  const { rows, hidden, op, endAds } = useMemo(() => {
     const r = threadRows({ pages, op: opQ.data, cut, collapseOp, newFirst });
     return opWaiting ? r : { ...r, rows: r.rows.filter((x) => x.kind !== 'op-loading') };
   }, [pages, opQ.data, opWaiting, cut, collapseOp, newFirst]);
@@ -320,6 +330,15 @@ export function ThreadScreen() {
     if (atEnd) markReadInCache(threadId, ['forum', 'feed', 'watched']);
     if (atEnd) noteEngagement('threadFinished', threadId);
   }, [atEnd, threadId]);
+
+  const { canAsk } = useSupporter();
+  const [supportCard, setSupportCard] = useState(false);
+  const posts = total?.n ?? 0;
+  useEffect(() => {
+    if (!atEnd || !canAsk || supportAsked.current || !takeSupportCard(posts)) return;
+    supportAsked.current = true;
+    setSupportCard(true);
+  }, [atEnd, canAsk, posts]);
 
   const firstUnread = rows.findIndex((r) => r.kind === 'post' && !r.collapsed && r.post.unread);
   // Unread posts below the fold: a pill offers them (the screen never scrolls there by itself).
@@ -452,6 +471,13 @@ export function ThreadScreen() {
       list.current?.scrollToOffset({ offset: 0, animated: true });
     } else router.setParams({ id: String(threadId), page: '1', unread: undefined, post: undefined });
   };
+  const contentH = useSharedValue(0);
+  const viewH = useSharedValue(0);
+  /** Height of what follows the last post (ads, similar threads). */
+  const footerH = useSharedValue(0);
+  // The last post at the bottom of the screen: ads and similar threads come after it.
+  const scrollToLast = () =>
+    list.current?.scrollToOffset({ offset: Math.max(0, contentH.get() - footerH.get() - viewH.get()) });
   const toLatest = async () => {
     if (!last) return;
     setKept(undefined);
@@ -461,10 +487,10 @@ export function ThreadScreen() {
       router.setParams({ id: String(last.id), page: String(last.totalPages), unread: undefined, post: undefined });
       return;
     }
-    list.current?.scrollToEnd();
+    scrollToLast();
     let r: { hasNextPage: boolean; isError: boolean } = q;
     while (r.hasNextPage && !r.isError) r = await q.fetchNextPage();
-    list.current?.scrollToEnd();
+    scrollToLast();
   };
   // Tapping a quote goes to the quoted post here, with a short ring on it. Not in the list: it's either
   // loaded but behind the gap row (show the earlier posts), or on an earlier page. The site says which
@@ -547,8 +573,6 @@ export function ThreadScreen() {
   // Reading progress follows the scroll position on the UI thread (see `readingProgress`), over a map of
   // where each row sits, rebuilt in JS as rows arrive and measure.
   const scrollY = useSharedValue(0);
-  const contentH = useSharedValue(0);
-  const viewH = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.set(e.contentOffset.y);
     contentH.set(e.contentSize.height);
@@ -566,7 +590,9 @@ export function ThreadScreen() {
     rowH.current.set(key, h);
     remap();
   };
-  const readProgress = useDerivedValue(() => readingProgress(scrollY.get(), viewH.get(), contentH.get(), map.get()));
+  const readProgress = useDerivedValue(() =>
+    readingProgress(scrollY.get(), viewH.get(), contentH.get() - footerH.get(), map.get()),
+  );
   // The outline brightens while the reader scrolls (drag or fling) and fades to faint a moment after it
   // stops. Under Reduce Motion it holds one level.
   const outline = useSharedValue(reduce ? OUTLINE.still : OUTLINE.rest);
@@ -681,6 +707,8 @@ export function ThreadScreen() {
             </View>
           </View>
         );
+      case 'ad':
+        return <AdCard ads={item.ads} path={`/threads/${threadId}/`} />;
       case 'divider':
         return (
           <View style={sty.divider} accessibilityRole="header">
@@ -821,7 +849,7 @@ export function ThreadScreen() {
                     }}
                     onContentSizeChange={(_, h) => {
                       contentH.set(h);
-                      if (Date.now() < wantEnd.current) list.current?.scrollToEnd();
+                      if (Date.now() < wantEnd.current) scrollToLast();
                       else if (pinTop.current) list.current?.scrollToOffset({ offset: 0, animated: false });
                     }}
                     onScrollBeginDrag={() => {
@@ -843,24 +871,36 @@ export function ThreadScreen() {
                     ListFooterComponent={
                       q.isFetchingNextPage ? (
                         <Skeleton height={120} radius={t.radius.post} />
-                      ) : similar?.length ? (
-                        <View style={sty.similar}>
-                          <Text variant="headline" weight="700" accessibilityRole="header">
-                            {sThread.similarThreads}
-                          </Text>
-                          <View>
-                            {similar.map((x, i) => (
-                              <ThreadRow
-                                key={x.id}
-                                thread={x}
-                                first={i === 0}
-                                last={i === similar.length - 1}
-                                showForum
-                              />
-                            ))}
-                          </View>
+                      ) : (
+                        <View
+                          style={sty.after}
+                          onLayout={(e) => {
+                            footerH.set(e.nativeEvent.layout.height);
+                            if (Date.now() < wantEnd.current) scrollToLast();
+                          }}
+                        >
+                          {supportCard && <SupportCard onClose={() => setSupportCard(false)} />}
+                          {endAds.length > 0 && <AdCard ads={endAds} path={`/threads/${threadId}/`} />}
+                          {!!similar?.length && (
+                            <View style={sty.similar}>
+                              <Text variant="headline" weight="700" accessibilityRole="header">
+                                {sThread.similarThreads}
+                              </Text>
+                              <View>
+                                {similar.map((x, i) => (
+                                  <ThreadRow
+                                    key={x.id}
+                                    thread={x}
+                                    first={i === 0}
+                                    last={i === similar.length - 1}
+                                    showForum
+                                  />
+                                ))}
+                              </View>
+                            </View>
+                          )}
                         </View>
-                      ) : undefined
+                      )
                     }
                   />
                 </Animated.View>
@@ -1126,6 +1166,7 @@ const useStyles = makeStyles((t) => ({
   },
   newPill: { position: 'absolute', alignSelf: 'center' },
   ringCanvas: { position: 'absolute', left: -RING_ROOM, top: -RING_ROOM },
+  after: { gap: t.space.m },
   similar: { gap: t.space.s, marginTop: t.space.l },
   newPillInner: {
     flexDirection: 'row',

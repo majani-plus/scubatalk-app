@@ -7,6 +7,8 @@ import type { Category, ForumNode } from 'scubatalk-sdk';
 import { ago } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';
+import { AdCard } from '@/features/ads/AdCard';
+import { type AdSlot, placeAds } from '@/features/ads/placement';
 import { useForumList } from '@/sdk/hooks';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
@@ -20,7 +22,8 @@ import { WatchedCarousel } from './WatchedCarousel';
 type Item =
   | { kind: 'header' }
   | { kind: 'category'; cat: Category; open: boolean }
-  | { kind: 'forum'; forum: ForumNode; first: boolean; last: boolean };
+  | { kind: 'forum'; forum: ForumNode; first: boolean; last: boolean }
+  | ({ kind: 'ad' } & AdSlot);
 
 export function ForumsHome() {
   const t = useTheme();
@@ -33,7 +36,10 @@ export function ForumsHome() {
 
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [{ kind: 'header' }];
-    for (const cat of q.data ?? []) {
+    // One banner, after the first group. No more: people come here to pick a forum.
+    const banner = placeAds(q.data?.ads).first;
+    for (const [n, cat] of (q.data?.categories ?? []).entries()) {
+      if (n === 1 && banner.length) out.push({ kind: 'ad', adKey: 'ad-forums', ads: banner });
       const open = !closed.has(cat.id);
       out.push({ kind: 'category', cat, open });
       if (!open) continue;
@@ -66,7 +72,15 @@ export function ForumsHome() {
       }}
       contentInsetAdjustmentBehavior="automatic"
       getItemType={(i) => i.kind}
-      keyExtractor={(i) => (i.kind === 'header' ? 'h' : i.kind === 'category' ? `c${i.cat.id}` : `f${i.forum.id}`)}
+      keyExtractor={(i) =>
+        i.kind === 'header'
+          ? 'h'
+          : i.kind === 'ad'
+            ? i.adKey
+            : i.kind === 'category'
+              ? `c${i.cat.id}`
+              : `f${i.forum.id}`
+      }
       refreshControl={
         <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={t.colors.ink3} />
       }
@@ -93,6 +107,12 @@ export function ForumsHome() {
                   onAction={() => q.refetch()}
                 />
               )}
+            </View>
+          );
+        if (item.kind === 'ad')
+          return (
+            <View style={st.ad}>
+              <AdCard ads={item.ads} path="/forums/" />
             </View>
           );
         if (item.kind === 'category') {
@@ -210,6 +230,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  ad: { marginTop: t.space.l },
   skeleton: { gap: t.space.l, marginTop: t.space.xxl },
   skelRow: { flexDirection: 'row', gap: t.space.m, alignItems: 'center' },
 }));
