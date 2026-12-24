@@ -81,6 +81,17 @@ appId: app.scubatalk
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: s6-alerts
 
+- tapOn: { text: ".*unread conversation.*", retryTapIfNoChange: true }
+- extendedWaitUntil: { visible: ".*Quarry dive on Saturday.*", timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { text: ".*Quarry dive on Saturday.*", retryTapIfNoChange: true }
+- extendedWaitUntil: { visible: ".*See you at the gate.*", timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: s10-messages
+- tapOn: { text: "Back", retryTapIfNoChange: true }
+- waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { text: "Back", retryTapIfNoChange: true }
+
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Search", retryTapIfNoChange: true }
 - waitForAnimationToEnd: { timeout: 5000 }
@@ -108,8 +119,8 @@ appId: app.scubatalk
 - tapOn: { text: "Back", retryTapIfNoChange: true }
 
 - waitForAnimationToEnd: { timeout: 5000 }
-- scrollUntilVisible: { element: "Settings, .*" }
-- tapOn: { text: "Settings, .*", retryTapIfNoChange: true }
+- scrollUntilVisible: { element: "App settings.*" }
+- tapOn: { text: "App settings.*", retryTapIfNoChange: true }
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Dark", retryTapIfNoChange: true }
 - tapOn: { text: "Back", retryTapIfNoChange: true }
@@ -120,3 +131,27 @@ appId: app.scubatalk
 - extendedWaitUntil: { visible: ".*gradient factors.*", timeout: 30000 }
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: s9-thread-dark
+
+# The welcome screen: a first launch, outside demo mode.
+- launchApp:
+    clearState: true
+    arguments:
+      scubatalkDemo: 0
+- openLink: exp+scubatalk://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_onboarding=1&__expo_disable_fab=1
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil: { visible: "Browse as guest|ScubaTalk", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- runFlow:
+    when:
+      visible: "Toggle performance monitor"
+    commands:
+      - swipe:
+          start: "50%,55%"
+          end: "50%,98%"
+- extendedWaitUntil: { visible: "Browse as guest", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 00-onboarding

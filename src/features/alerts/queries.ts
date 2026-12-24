@@ -26,7 +26,10 @@ export function useMarkAllAlertsRead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => db.alerts.markAllRead(),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['alerts'] }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['messageAlerts'] });
+      return qc.invalidateQueries({ queryKey: ['alerts'] });
+    },
   });
 }
 
@@ -54,5 +57,6 @@ export function useToggleAlertRead() {
     onMutate: (a) => qc.setQueryData<InfiniteData<Paged<Alert>>>(['alerts'], (d) => setAlertUnread(d, a.id, !a.unread)),
     onError: (_e, a) =>
       qc.setQueryData<InfiniteData<Paged<Alert>>>(['alerts'], (d) => setAlertUnread(d, a.id, a.unread)),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['messageAlerts'] }),
   });
 }

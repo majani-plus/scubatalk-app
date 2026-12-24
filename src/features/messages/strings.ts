@@ -14,6 +14,7 @@ export const sMessages = {
   starredLabel: 'Starred',
   withYou: (names: string[]) => (names.length ? `${names.join(', ')} and you` : 'Only you'),
   lastBy: (name: string) => `Last message from ${name}`,
+  reactedToYou: (name: string) => `${name} reacted to your message`,
   replies: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'}`,
   locked: 'Locked',
   loadError: "Couldn't load your messages",
@@ -45,6 +46,8 @@ export const sMessages = {
   more: 'Conversation options',
   reacted: (who: string | undefined, n: number) =>
     who ? `Reactions: ${who}` : `${n} ${n === 1 ? 'reaction' : 'reactions'}`,
+  earlier: 'Load earlier messages',
+  newest: 'Go to the newest message',
   // Conversation options sheet
   star: 'Star',
   unstar: 'Unstar',

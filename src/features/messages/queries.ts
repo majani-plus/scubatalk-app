@@ -8,6 +8,7 @@ import { conversationSeen, onPushArrived, setOpenConversation } from '@/features
 import { db } from '@/sdk/client';
 import { markReadInCache } from '@/sdk/hooks';
 import { queryClient } from '@/sdk/query';
+import { readMessageAlerts } from './alerts';
 import { type ConversationPages, mergePages } from './pages';
 
 export type MessageFilter = 'all' | 'unread' | 'starred';
@@ -25,6 +26,9 @@ export function useConversations(filter: MessageFilter, loggedIn: boolean) {
     staleTime: 30_000,
   });
 }
+
+/** Fewer messages than this may not fill the screen. */
+export const FEW = 10;
 
 const conversationKey = (id: number) => ['conversation', id];
 
@@ -46,6 +50,7 @@ export function useConversation(id: number, loggedIn: boolean) {
       // Opening a conversation reads it on the site; mirror that in the cached lists.
       markReadInCache(id, ['conversations']);
       void conversationSeen(page, true);
+      void readMessageAlerts(page).catch(() => {});
       return page;
     },
     getPreviousPageParam: (first) => (first.page > 1 ? first.page - 1 : undefined),
@@ -53,6 +58,23 @@ export function useConversation(id: number, loggedIn: boolean) {
     // `useLiveConversation` keeps it current with one small read instead of reloading every page.
     staleTime: Number.POSITIVE_INFINITY,
   });
+}
+
+/** Forget a conversation left at an older message, so that it opens at the newest one. */
+export function dropOlderPages(id: number) {
+  const last = queryClient.getQueryData<ConversationPages>(conversationKey(id))?.pages.at(-1);
+  if (last && last.page < last.totalPages) queryClient.removeQueries({ queryKey: conversationKey(id) });
+}
+
+/** Go from an older part of a conversation straight to its newest page, without the ones between. */
+export async function skipToNewest(id: number) {
+  const newest = await db.messages.latest(id);
+  const before =
+    newest.page > 1 && newest.items.length < FEW ? await db.messages.get(id, { page: newest.page - 1 }) : undefined;
+  queryClient.setQueryData<ConversationPages>(
+    conversationKey(id),
+    mergePages(undefined, before ? [before, newest] : [newest]),
+  );
 }
 
 /** Loads the newest messages into an open conversation, leaving the pages already read as they are. */
@@ -68,6 +90,7 @@ export async function refreshConversation(id: number, signal?: AbortSignal) {
   queryClient.setQueryData<ConversationPages>(key, (d) => (d ? mergePages(d, [...before, newest]) : d));
   markReadInCache(id, ['conversations']);
   void conversationSeen(newest);
+  void readMessageAlerts(newest).catch(() => {});
 }
 
 /** Same pace as an open thread. */

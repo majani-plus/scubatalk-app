@@ -17,6 +17,7 @@ import { ago } from '@/lib/format';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import { errorMessage } from '@/sdk/query';
 import { useSession } from '@/sdk/session';
+import { useUnreadConversations } from '@/features/messages/alerts';
 import { s } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import {
@@ -52,7 +53,8 @@ export function NewFeedScreen() {
   const t = useTheme();
   const st = useStyles();
   const insets = useSafeAreaInsets();
-  const { loggedIn, checking, visitor } = useSession();
+  const { loggedIn, checking } = useSession();
+  const dmUnread = useUnreadConversations().count;
   const [tab, setTab] = useState<Tab>('new');
   const list = useTabScrollToTop<FlashListRef<FeedRow>>();
   const guest = !loggedIn && (tab === 'unread' || tab === 'watched');
@@ -118,7 +120,7 @@ export function NewFeedScreen() {
             <IconButton
               icon="messages"
               label={s.forums.messages}
-              badge={visitor.conversationsUnread}
+              badge={dmUnread}
               onPress={() => router.push('/messages')}
             />
           </View>

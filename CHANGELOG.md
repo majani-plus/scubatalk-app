@@ -2,6 +2,23 @@
 
 What changed in each ScubaTalk build, in plain words. The App Store and Google Play "What's new" text and the TestFlight notes come from here. Add user-visible changes under **Unreleased** as you make them; when a build ships, rename the section to its version and build number, with the date.
 
+## 1.3.1 (build 27), 2026-12-24
+
+### New
+
+- Direct messages: when you've scrolled far back, a button takes you to the newest message.
+
+### Changed
+
+- A new reaction to one of your direct messages marks that conversation as unread, in Messages and its count on Feed and Me. The row says who reacted. Opening the conversation reads it.
+- Earlier messages load a page at a time as you scroll up. The whole conversation never loads by itself.
+
+### Fixed
+
+- A long conversation could open at an old message and then load everything after it, if you had opened it from an alert or a link before. It now opens at the newest message.
+- Opening a message from an alert goes to that message. In long conversations it could end up further down.
+- Pulling down to refresh a conversation keeps the messages you had loaded.
+
 ## 1.3.0 (build 26), 2026-12-24
 
 ### New

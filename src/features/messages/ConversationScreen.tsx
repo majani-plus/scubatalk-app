@@ -1,7 +1,15 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { KeyboardAvoidingView, useKeyboardHandler, useKeyboardState } from 'react-native-keyboard-controller';
 import { useSharedValue } from 'react-native-reanimated';
 import { usePullRefresh } from '@/lib/usePullRefresh';
@@ -29,9 +37,13 @@ import { InlineComposer, useDmDraft } from './InlineComposer';
 import { type Pending, unsettled } from './pending';
 import {
   dmReplyFormKey,
+  dropOlderPages,
+  FEW,
   loadDmReplyForm,
   reactToMessage,
+  refreshConversation,
   sendMessage,
+  skipToNewest,
   useConversation,
   useFindMessage,
   useLiveConversation,
@@ -95,13 +107,31 @@ function OpenConversation({ id }: { id: number }) {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ n?: string; title?: string; message?: string }>();
   const { loggedIn, checking, user } = useSession();
+  // Opened from a link to one message: start there. Otherwise at the newest message.
+  const linked = idParam(params.message);
+  useState(() => !linked && dropOlderPages(id));
   const q = useConversation(id, loggedIn);
-  const pull = usePullRefresh(q.refetch, ['conversation', id]);
+  const pull = usePullRefresh(() =>
+    refreshConversation(id).then(
+      () => ({ isError: false }),
+      () => ({ isError: true }),
+    ),
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   // The newest page has the current title and what you may do.
   const first = q.data?.pages.at(-1);
   useLiveConversation(id, loggedIn && !!q.data, first?.title);
   const messages = useMemo(() => q.data?.pages.flatMap((p) => p.items) ?? [], [q.data]);
+  // The newest page can hold a single message: then the one before it loads too, before anything shows.
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, hasPreviousPage, isFetchingPreviousPage, fetchPreviousPage } =
+    q;
+  const short = !linked && q.data?.pages.length === 1 && messages.length < FEW && hasPreviousPage;
+  const [opened, setOpened] = useState(false);
+  // The list mounts with its messages: mounted empty, it would open at the top and not at the end.
+  if (!opened && q.data && (!short || q.isFetchPreviousPageError)) setOpened(true);
+  useEffect(() => {
+    if (!opened && short && !isFetchingPreviousPage) void fetchPreviousPage();
+  }, [opened, short, isFetchingPreviousPage, fetchPreviousPage]);
 
   // The list row passes the participant count; links from alerts don't, so fall back to who has posted.
   // ponytail: the fallback calls a group where only two have posted yet a one-to-one chat.
@@ -130,9 +160,13 @@ function OpenConversation({ id }: { id: number }) {
   }, [messages, shown]);
 
   const list = useRef<FlashListRef<Item>>(null);
-  const toEnd = () => list.current?.scrollToEnd({ animated: true });
-  // Opened from a link to one message: start there.
-  const linked = idParam(params.message);
+  // Stay at the newest message, whatever loads or changes height, until the reader scrolls away from it.
+  // Only their own scrolling counts: the list also moves by itself while it measures messages.
+  const atEnd = useRef(!linked);
+  const toEnd = (animated = true) => {
+    atEnd.current = true;
+    void list.current?.scrollToEnd({ animated });
+  };
   const jumped = useRef(false);
   const goToLinked = () => {
     if (!linked || jumped.current) return;
@@ -141,11 +175,13 @@ function OpenConversation({ id }: { id: number }) {
     if (index >= 0) void list.current?.scrollToIndex({ index, viewPosition: 0.3, animated: false });
   };
   // A later page can turn up while the end is already in view, and then no scroll asks for it.
-  const nearEnd = useRef(true);
-  // Stay at the newest message while the content above it grows: a newest page that doesn't fill the screen brings in
-  // the one before it at once, and the list would jump to that page's start. Scrolling up lets go, and a link to one message stays on it.
-  const atEnd = useRef(true);
-  const height = useRef(0);
+  const nearEnd = useRef(!linked);
+  const [farBack, setFarBack] = useState(false);
+  const fromEnd = ({ contentOffset, contentSize, layoutMeasurement }: NativeScrollEvent) =>
+    contentSize.height - contentOffset.y - layoutMeasurement.height;
+  const settled = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    atEnd.current = fromEnd(e.nativeEvent) < 200;
+  };
   const lastItem = useRef<string>(undefined);
   const onContentSizeChange = () => {
     const last = items.at(-1);
@@ -153,11 +189,39 @@ function OpenConversation({ id }: { id: number }) {
     // A new message at the end: the list scrolls to it by itself, animated.
     const added = !!lastItem.current && key !== lastItem.current;
     lastItem.current = key;
-    if (!linked && atEnd.current && key && !added) list.current?.scrollToEnd({ animated: false });
+    if (atEnd.current && key && !added) void list.current?.scrollToEnd({ animated: false });
   };
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
+  const mayLoad = useRef(false);
+  const loadEarlier = () => {
+    mayLoad.current = false;
+    if (hasPreviousPage && !isFetchingPreviousPage) void fetchPreviousPage();
+  };
+  const [skipping, setSkipping] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const goToNewest = async () => {
+    if (!hasNextPage) return toEnd();
+    // Opened at an older message: the pages between aren't loaded, so start over from the newest.
+    setSkipping(true);
+    try {
+      await skipToNewest(id);
+      // As if it had just been opened at the newest message (the list is a new one, by its key).
+      atEnd.current = true;
+      nearEnd.current = true;
+      mayLoad.current = false;
+      lastItem.current = undefined;
+      setFarBack(false);
+      setSkipped(true);
+    } catch (e) {
+      setSendError(errorMessage(e));
+    } finally {
+      setSkipping(false);
+    }
+  };
   useEffect(() => {
-    if (hasNextPage && nearEnd.current && !isFetchingNextPage) void fetchNextPage();
+    if (!hasNextPage || !nearEnd.current || isFetchingNextPage) return;
+    // One page: the next one waits until the reader has scrolled to the end of this one.
+    nearEnd.current = false;
+    void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   // Opening the keyboard to type jumps to the latest messages, as chat apps do.
   // Only when it opens: a drag-to-dismiss you let go of brings it back up without moving the list.
@@ -214,7 +278,7 @@ function OpenConversation({ id }: { id: number }) {
     };
     setPending((xs) => [...xs, p]);
     void deliver(p, body, photos);
-    requestAnimationFrame(toEnd);
+    requestAnimationFrame(() => toEnd());
   };
 
   const title = first?.title ?? params.title ?? '';
@@ -263,74 +327,111 @@ function OpenConversation({ id }: { id: number }) {
             action={s.login}
             onAction={() => router.push('/login')}
           />
-        ) : (
-          <FlashList
-            ref={list}
-            data={items}
-            extraData={wait}
-            maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2 }}
-            onLoad={goToLinked}
-            onContentSizeChange={onContentSizeChange}
-            scrollEventThrottle={64}
-            onScroll={(e) => {
-              const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-              nearEnd.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 200;
-              // Far from the end because the content grew isn't the reader scrolling up.
-              if (contentSize.height === height.current) atEnd.current = nearEnd.current;
-              height.current = contentSize.height;
-            }}
-            onStartReached={() => {
-              if (q.hasPreviousPage && !q.isFetchingPreviousPage) void q.fetchPreviousPage();
-            }}
-            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-            getItemType={(i) => (i.kind === 'msg' ? (group ? 'card' : 'bubble') : i.kind)}
-            keyExtractor={(i, n) => (i.kind === 'msg' ? `m${i.m.id}` : i.kind === 'pending' ? i.p.key : `d${n}`)}
-            contentContainerStyle={{ padding: t.space.l, paddingBottom: t.space.xxl }}
-            refreshControl={
-              // Always there: on Android, adding or removing it rebuilds the list and loses the place (feedback #115).
-              <RefreshControl
-                enabled={!keyboardOpen}
-                refreshing={pull.refreshing}
-                onRefresh={pull.onRefresh}
-                tintColor={t.colors.ink3}
-              />
-            }
-            onEndReached={() => {
-              if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
-            }}
-            ListHeaderComponent={
-              <>
-                {q.isPending && <BubblesSkeleton />}
-                {q.isFetchingPreviousPage && <ActivityIndicator style={st.gap} color={t.colors.ink3} />}
-                {q.isError && !q.data && (
-                  <EmptyState
-                    icon="error"
-                    title={s.loadConversationError}
-                    text={errorMessage(q.error)}
-                    action={app.common.retry}
-                    onAction={() => void q.refetch()}
-                  />
-                )}
-              </>
-            }
-            renderItem={({ item }) =>
-              item.kind === 'day' ? (
-                <View style={st.dayWrap}>
-                  <Text variant="footnote" weight="700" color="ink2" accessibilityRole="header" style={st.day}>
-                    {item.label}
-                  </Text>
-                </View>
-              ) : item.kind === 'pending' ? (
-                <PendingBubble
-                  wait={wait}
-                  p={item.p}
-                  onRemove={() => setPending((xs) => xs.filter((x) => x.key !== item.p.key))}
-                />
-              ) : (
-                <Message m={item.m} mine={item.m.author.id === user?.id} group={group} />
-              )
-            }
+        ) : q.isError && !q.data ? (
+          <EmptyState
+            icon="error"
+            title={s.loadConversationError}
+            text={errorMessage(q.error)}
+            action={app.common.retry}
+            onAction={() => void q.refetch()}
           />
+        ) : !opened ? (
+          <View style={st.finding}>
+            <BubblesSkeleton />
+          </View>
+        ) : (
+          <View style={st.flex}>
+            <FlashList
+              ref={list}
+              key={skipped ? 'newest' : 'opened'}
+              data={items}
+              extraData={wait}
+              maintainVisibleContentPosition={{
+                startRenderingFromBottom: !linked || skipped,
+                // Later pages still to come aren't new messages: don't run down to them.
+                autoscrollToBottomThreshold: hasNextPage ? undefined : 0.2,
+              }}
+              onLoad={goToLinked}
+              onContentSizeChange={onContentSizeChange}
+              scrollEventThrottle={64}
+              onScroll={(e) => {
+                const left = fromEnd(e.nativeEvent);
+                nearEnd.current = left < 200;
+                const screen = e.nativeEvent.layoutMeasurement.height;
+                setFarBack(left > 2 * screen);
+                // One page for each time the reader scrolls up: never while the list settles, never the whole history.
+                if (mayLoad.current && e.nativeEvent.contentOffset.y < screen) loadEarlier();
+              }}
+              onScrollBeginDrag={() => {
+                atEnd.current = false;
+                mayLoad.current = true;
+              }}
+              // Let go while moving: it's settled when the glide ends.
+              onScrollEndDrag={(e) => {
+                if (!e.nativeEvent.velocity?.y) settled(e);
+              }}
+              onMomentumScrollEnd={settled}
+              onScrollToTop={settled}
+              keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+              getItemType={(i) => (i.kind === 'msg' ? (group ? 'card' : 'bubble') : i.kind)}
+              keyExtractor={(i) => (i.kind === 'msg' ? `m${i.m.id}` : i.kind === 'pending' ? i.p.key : `d${i.label}`)}
+              contentContainerStyle={{ padding: t.space.l, paddingBottom: t.space.xxl }}
+              refreshControl={
+                // Always there: on Android, adding or removing it rebuilds the list and loses the place (feedback #115).
+                <RefreshControl
+                  enabled={!keyboardOpen}
+                  refreshing={pull.refreshing}
+                  onRefresh={pull.onRefresh}
+                  tintColor={t.colors.ink3}
+                />
+              }
+              onEndReached={() => {
+                if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
+              }}
+              ListHeaderComponent={
+                isFetchingPreviousPage ? (
+                  <ActivityIndicator style={st.gap} color={t.colors.ink3} />
+                ) : hasPreviousPage ? (
+                  // For short pages, and for screen readers, whose scrolling isn't a drag.
+                  <Button
+                    small
+                    variant="plain"
+                    title={s.earlier}
+                    onPress={() => {
+                      atEnd.current = false;
+                      loadEarlier();
+                    }}
+                  />
+                ) : null
+              }
+              renderItem={({ item }) =>
+                item.kind === 'day' ? (
+                  <View style={st.dayWrap}>
+                    <Text variant="footnote" weight="700" color="ink2" accessibilityRole="header" style={st.day}>
+                      {item.label}
+                    </Text>
+                  </View>
+                ) : item.kind === 'pending' ? (
+                  <PendingBubble
+                    wait={wait}
+                    p={item.p}
+                    onRemove={() => setPending((xs) => xs.filter((x) => x.key !== item.p.key))}
+                  />
+                ) : (
+                  <Message m={item.m} mine={item.m.author.id === user?.id} group={group} />
+                )
+              }
+            />
+            {(farBack || skipping) && (
+              <IconButton
+                icon="down"
+                label={s.newest}
+                disabled={skipping}
+                style={st.newest}
+                onPress={() => void goToNewest()}
+              />
+            )}
+          </View>
         )}
 
         {loggedIn &&
@@ -571,6 +672,7 @@ const useStyles = makeStyles((t) => ({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.line,
   },
+  newest: { position: 'absolute', right: t.space.l, bottom: t.space.l, ...t.elevation.floating },
   finding: { flex: 1, padding: t.space.l },
   foot: { flexDirection: 'row', alignItems: 'center', gap: t.space.s },
   cardFoot: { justifyContent: 'flex-end' },

@@ -6,16 +6,17 @@ import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { usePullRefresh } from '@/lib/usePullRefresh';
 import type { Alert, ConversationSummary } from 'scubatalk-sdk';
 import { AlertRow } from '@/features/alerts/AlertsScreen';
-import { isMessageAlert } from '@/features/alerts/format';
+import { alertKind, isMessageAlert } from '@/features/alerts/format';
 import { useAlerts } from '@/features/alerts/queries';
 import { useContentFilters } from '@/features/safety/filters';
 import { ago } from '@/lib/format';
-import { errorMessage } from '@/sdk/query';
+import { errorMessage, queryClient } from '@/sdk/query';
 import { guardWrite, useSession } from '@/sdk/session';
 import { s as app } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
 import { Avatar, Chip, EmptyState, Icon, IconButton, ScreenHeader, Skeleton, Text, UnreadDot } from '@/ui';
 import { ROW_PRESS_DELAY } from '@/ui/motion';
+import { useUnreadConversations } from './alerts';
 import { type MessageFilter, useConversations } from './queries';
 import { sMessages as s } from './strings';
 
@@ -24,21 +25,41 @@ type Row = ConversationSummary | Alert;
 export function MessagesScreen() {
   const t = useTheme();
   const st = useStyles();
-  const { loggedIn, checking, user, visitor } = useSession();
+  const { loggedIn, checking, user } = useSession();
   const [filter, setFilter] = useState<MessageFilter | 'alerts'>('all');
   const alertsOn = filter === 'alerts';
   const conversations = useConversations(alertsOn ? 'all' : filter, loggedIn && !alertsOn);
   // Fetched only when asked for: listing alerts marks them all as seen on ScubaBoard.
   const alerts = useAlerts(loggedIn && alertsOn);
   const q = alertsOn ? alerts : conversations;
-  const pull = usePullRefresh(q.refetch, alertsOn ? ['alerts'] : ['conversations', filter]);
+  const pull = usePullRefresh(
+    () => {
+      void queryClient.invalidateQueries({ queryKey: ['messageAlerts'] });
+      return q.refetch();
+    },
+    alertsOn ? ['alerts'] : ['conversations', filter],
+  );
   const content = useContentFilters();
   const messageAlerts = (alerts.data?.pages.flatMap((p) => p.items) ?? []).filter(
     (a) => isMessageAlert(a) && !content.hides(a.user?.id, a.text),
   );
   const newAlerts = messageAlerts.filter((a) => a.unread).length;
-  const rows: Row[] = alertsOn ? messageAlerts : (conversations.data?.pages.flatMap((p) => p.items) ?? []);
-  const unread = visitor.conversationsUnread;
+  // Also behind the Unread filter: ScubaBoard's own leaves out conversations with only a new reaction.
+  const all = useConversations('all', loggedIn && !alertsOn);
+  const known = new Map(
+    [...(all.data?.pages ?? []), ...(conversations.data?.pages ?? [])].flatMap((p) => p.items).map((c) => [c.id, c]),
+  );
+  const { alerts: alerted, count: unread } = useUnreadConversations([...known.values()]);
+  const listed = conversations.data?.pages.flatMap((p) => p.items) ?? [];
+  const extra =
+    filter === 'unread' && conversations.data
+      ? [...known.values()].filter((c) => alerted.has(c.id) && !listed.some((x) => x.id === c.id))
+      : [];
+  const rows: Row[] = alertsOn
+    ? messageAlerts
+    : extra.length
+      ? [...listed, ...extra].sort((a, b) => (b.lastMessage?.date ?? 0) - (a.lastMessage?.date ?? 0))
+      : listed;
 
   const filters: { value: MessageFilter | 'alerts'; label: string; a11y: string }[] = [
     { value: 'all', label: s.all, a11y: s.all },
@@ -133,6 +154,7 @@ export function MessagesScreen() {
           'participants' in item ? (
             <ConversationRow
               c={item}
+              alert={alerted.get(item.id)}
               me={user?.id}
               starred={filter === 'starred'}
               first={index === 0}
@@ -149,12 +171,15 @@ export function MessagesScreen() {
 
 function ConversationRow({
   c,
+  alert,
   me,
   starred,
   first,
   last,
 }: {
   c: ConversationSummary;
+  /** An unread alert about it: unread too, and the row says why. */
+  alert?: Alert;
   me?: number;
   starred: boolean;
   first: boolean;
@@ -166,12 +191,16 @@ function ConversationRow({
   const shown = others.length ? others : c.participants;
   const people = s.withYou(others.map((p) => p.name));
   const time = ago(c.lastMessage?.date ?? c.startDate);
-  const lastBy = c.lastMessage?.user && s.lastBy(c.lastMessage.user.id === me ? s.you : c.lastMessage.user.name);
+  const unread = c.unread || !!alert;
+  const lastBy =
+    !c.unread && alert?.user && alertKind(alert.text) === 'reaction'
+      ? s.reactedToYou(alert.user.name)
+      : c.lastMessage?.user && s.lastBy(c.lastMessage.user.id === me ? s.you : c.lastMessage.user.name);
   return (
     <Pressable
       unstable_pressDelay={ROW_PRESS_DELAY}
       accessibilityRole="button"
-      accessibilityLabel={[c.unread && app.common.unread, starred && s.starredLabel, c.title, people, lastBy, time]
+      accessibilityLabel={[unread && app.common.unread, starred && s.starredLabel, c.title, people, lastBy, time]
         .filter(Boolean)
         .join(', ')}
       onPress={() =>
@@ -182,7 +211,7 @@ function ConversationRow({
       }
       style={({ pressed }) => [
         st.row,
-        c.unread && st.unread,
+        unread && st.unread,
         first && st.top,
         last && st.bottom,
         !last && st.divider,
@@ -199,10 +228,10 @@ function ConversationRow({
       </View>
       <View style={st.body}>
         <View style={st.line}>
-          <Text variant="headline" weight={c.unread ? '700' : '600'} numberOfLines={1} style={st.flex}>
+          <Text variant="headline" weight={unread ? '700' : '600'} numberOfLines={1} style={st.flex}>
             {c.title}
           </Text>
-          <Text variant="footnote" weight={c.unread ? '700' : '400'} color={c.unread ? 'actionText' : 'ink3'} tabular>
+          <Text variant="footnote" weight={unread ? '700' : '400'} color={unread ? 'actionText' : 'ink3'} tabular>
             {time}
           </Text>
         </View>
@@ -214,7 +243,7 @@ function ConversationRow({
             {lastBy ?? s.replies(c.replies ?? 0)}
           </Text>
           {c.locked && <Icon name="lock" size={14} color="ink3" />}
-          {c.unread ? <UnreadDot size={10} /> : starred && <Icon name="star" size={16} color="harbour" filled />}
+          {unread ? <UnreadDot size={10} /> : starred && <Icon name="star" size={16} color="harbour" filled />}
         </View>
       </View>
     </Pressable>

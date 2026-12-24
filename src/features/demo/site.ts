@@ -273,6 +273,8 @@ const replyForm = (id: number) =>
 
 // ---------------------------------------------------------------- alerts, chat, messages
 
+/** Alerts read since the app started. */
+const readAlerts = new Set<number>();
 const alertsPage = () =>
   page({
     title: 'Alerts',
@@ -293,7 +295,7 @@ const alertsPage = () =>
           : t
             ? '.'
             : '';
-      return `<li data-alert-id="${a.id}" class="alert js-alert block-row${a.unread ? ' is-unread' : ''}"><div class="contentRow"><div class="contentRow-figure">${avatar(a.by)}</div>
+      return `<li data-alert-id="${a.id}" class="alert js-alert block-row${a.unread && !readAlerts.has(a.id) ? ' is-unread' : ''}"><div class="contentRow"><div class="contentRow-figure">${avatar(a.by)}</div>
 <div class="contentRow-main contentRow-main--close">${user(a.by)} ${a.text}${target}${tail}<div class="contentRow-minor">${time(a.ago)}</div></div></div></li>`;
     }).join('\n')}</ol>`,
   });
@@ -589,6 +591,16 @@ export function createDemoSite(art: Art, onMiss?: (method: string, path: string)
     ['GET', '/account/account-details', () => html(accountDetails(art))],
     ['GET', '/account/preferences', () => html(preferences())],
     ['GET', '/account/upgrades', () => html(upgrades())],
+    [
+      'POST',
+      /^\/account\/alert-toggle/,
+      async (r) => {
+        const id = n(new URL(r.url).searchParams.get('alert_id') ?? '0');
+        if (/name="unread"\s+1/.test(await r.text())) readAlerts.delete(id);
+        else readAlerts.add(id);
+        return json({ status: 'ok' });
+      },
+    ],
     ['GET', '/chat/', () => html(chatPage())],
     ['POST', '/chat/update', () => json({ rooms: [], serverTime: now() })],
     ['GET', /^\/direct-messages\/(unread|starred)?(\?.*)?$/, () => html(conversationList())],

@@ -6,6 +6,7 @@ import { SessionChecking } from './SessionChecking';
 import { Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/sdk/session';
+import { useUnreadConversations } from '@/features/messages/alerts';
 import { sb } from '@/features/bookmarks/strings';
 import { sMessages } from '@/features/messages/strings';
 import { sp } from '@/features/profile/strings';
@@ -36,7 +37,8 @@ export function MeScreen() {
   const t = useTheme();
   const st = useStyles();
   const insets = useSafeAreaInsets();
-  const { loggedIn, checking, user, visitor } = useSession();
+  const { loggedIn, checking, user } = useSession();
+  const dmUnread = useUnreadConversations().count;
   const supporter = useSupporter();
   const tabSpace = useTabBarSpace();
   const list = useTabScrollToTop<ScrollViewInstance>();
@@ -106,8 +108,8 @@ export function MeScreen() {
           <Row
             icon="messages"
             title={sMessages.mine}
-            subtitle={visitor.conversationsUnread ? sMessages.newCount(visitor.conversationsUnread) : undefined}
-            unread={!!visitor.conversationsUnread}
+            subtitle={dmUnread ? sMessages.newCount(dmUnread) : undefined}
+            unread={!!dmUnread}
             chevron
             onPress={() => router.push('/messages')}
           />
