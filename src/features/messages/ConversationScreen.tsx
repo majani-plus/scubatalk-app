@@ -142,6 +142,19 @@ function OpenConversation({ id }: { id: number }) {
   };
   // A later page can turn up while the end is already in view, and then no scroll asks for it.
   const nearEnd = useRef(true);
+  // Stay at the newest message while the content above it grows: a newest page that doesn't fill the screen brings in
+  // the one before it at once, and the list would jump to that page's start. Scrolling up lets go, and a link to one message stays on it.
+  const atEnd = useRef(true);
+  const height = useRef(0);
+  const lastItem = useRef<string>(undefined);
+  const onContentSizeChange = () => {
+    const last = items.at(-1);
+    const key = last && (last.kind === 'msg' ? `m${last.m.id}` : last.kind);
+    // A new message at the end: the list scrolls to it by itself, animated.
+    const added = !!lastItem.current && key !== lastItem.current;
+    lastItem.current = key;
+    if (!linked && atEnd.current && key && !added) list.current?.scrollToEnd({ animated: false });
+  };
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
   useEffect(() => {
     if (hasNextPage && nearEnd.current && !isFetchingNextPage) void fetchNextPage();
@@ -257,10 +270,14 @@ function OpenConversation({ id }: { id: number }) {
             extraData={wait}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2 }}
             onLoad={goToLinked}
+            onContentSizeChange={onContentSizeChange}
             scrollEventThrottle={64}
             onScroll={(e) => {
               const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
               nearEnd.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 200;
+              // Far from the end because the content grew isn't the reader scrolling up.
+              if (contentSize.height === height.current) atEnd.current = nearEnd.current;
+              height.current = contentSize.height;
             }}
             onStartReached={() => {
               if (q.hasPreviousPage && !q.isFetchingPreviousPage) void q.fetchPreviousPage();

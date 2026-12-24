@@ -64,6 +64,7 @@ export const sa = {
     title: 'Two-step verification',
     totpHelp: 'Enter the 6-digit code from your authenticator app.',
     emailHelp: 'Enter the 6-digit code we asked ScubaBoard to email you.',
+    backupHelp: 'Enter one of the backup codes you saved when you turned on two-step verification.',
     totp: 'Authenticator app',
     email: 'Email code',
     backup: 'Backup code',

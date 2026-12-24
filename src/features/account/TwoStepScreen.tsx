@@ -1,15 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Switch, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { db } from '@/sdk/client';
 import { errorMessage } from '@/sdk/query';
 import { sa } from '@/strings';
 import { makeStyles, useTheme } from '@/theme';
-import { Button, CodeInput, Icon, ScreenHeader, SegmentedTabs, Text } from '@/ui';
+import { Button, CodeInput, Icon, ScreenHeader, SegmentedTabs, Text, TextField } from '@/ui';
 import { afterLogin } from './auth';
 
 const names: Record<string, string> = { totp: sa.twoStep.totp, email: sa.twoStep.email, backup: sa.twoStep.backup };
+const help: Record<string, string> = {
+  totp: sa.twoStep.totpHelp,
+  email: sa.twoStep.emailHelp,
+  backup: sa.twoStep.backupHelp,
+};
 
 export function TwoStepScreen() {
   const t = useTheme();
@@ -37,7 +43,7 @@ export function TwoStepScreen() {
     setBusy(true);
     setError(undefined);
     try {
-      await db.auth.loginTwoStep(code, provider, { trustDevice: trust });
+      await db.auth.loginTwoStep(code.replace(/\s/g, ''), provider, { trustDevice: trust });
       afterLogin();
       router.back();
     } catch (e) {
@@ -50,9 +56,14 @@ export function TwoStepScreen() {
 
   const shown = providers.filter((p) => p !== 'backup');
   return (
-    <KeyboardAvoidingView style={st.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={st.screen}>
       <ScreenHeader />
-      <View style={[st.body, { paddingBottom: insets.bottom + t.space.l }]}>
+      <KeyboardAwareScrollView
+        style={st.flex}
+        contentContainerStyle={[st.body, { paddingBottom: insets.bottom + t.space.l }]}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={t.space.xxl}
+      >
         <View style={st.tile}>
           <Icon name="key" filled color="onHarbour" size={28} />
         </View>
@@ -60,7 +71,7 @@ export function TwoStepScreen() {
           {sa.twoStep.title}
         </Text>
         <Text variant="subhead" color="ink2">
-          {provider === 'email' ? sa.twoStep.emailHelp : sa.twoStep.totpHelp}
+          {help[provider]}
         </Text>
         {shown.length > 1 && (
           <SegmentedTabs
@@ -69,7 +80,19 @@ export function TwoStepScreen() {
             options={shown.map((p) => ({ value: p, label: names[p] }))}
           />
         )}
-        <CodeInput label={sa.twoStep.code} value={code} onChange={setCode} />
+        {provider === 'backup' ? (
+          // Longer than the six digits of the other codes, and shown in groups with spaces.
+          <TextField
+            label={sa.twoStep.backup}
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            autoComplete="off"
+            autoFocus
+          />
+        ) : (
+          <CodeInput label={sa.twoStep.code} value={code} onChange={setCode} />
+        )}
         {!!error && (
           <Text variant="footnote" color="actionText" accessibilityLiveRegion="polite">
             {error}
@@ -90,7 +113,7 @@ export function TwoStepScreen() {
           />
         </View>
         <View style={st.flex} />
-        <Button title={sa.twoStep.verify} block loading={busy} disabled={code.length < 6} onPress={verify} />
+        <Button title={sa.twoStep.verify} block loading={busy} disabled={code.trim().length < 6} onPress={verify} />
         {providers.includes('backup') && (
           <Button
             variant="plain"
@@ -98,15 +121,15 @@ export function TwoStepScreen() {
             onPress={() => choose(provider === 'backup' ? shown[0] : 'backup')}
           />
         )}
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.bg },
   flex: { flex: 1 },
-  body: { flex: 1, paddingHorizontal: t.space.xxl, gap: t.space.l },
+  body: { flexGrow: 1, paddingHorizontal: t.space.xxl, gap: t.space.l },
   tile: {
     width: 64,
     height: 64,

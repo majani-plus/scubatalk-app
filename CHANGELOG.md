@@ -2,7 +2,7 @@
 
 What changed in each ScubaTalk build, in plain words. The App Store and Google Play "What's new" text and the TestFlight notes come from here. Add user-visible changes under **Unreleased** as you make them; when a build ships, rename the section to its version and build number, with the date.
 
-## 1.3.0 (build 25), 2026-12-24
+## 1.3.0 (build 26), 2026-12-24
 
 ### New
 
@@ -28,6 +28,8 @@ What changed in each ScubaTalk build, in plain words. The App Store and Google P
 
 ### Fixed
 
+- Two-step login: on iPhone, the code boxes take a tap and open the keyboard again; on Android, long-press them to paste a code. Codes copied with a space ("123 456") paste whole.
+- Two-step login: backup codes fit (the screen only took six digits), and the switch between authenticator app and email stays visible above the keyboard.
 - The number on the app icon matches what's unread on ScubaBoard, and drops as you read. (Android shows one per notification.)
 - Notifications go away once you've read what they're about, in the app or on the website.
 - A second message sent soon after the first is no longer shown as "might have sent" when ScubaBoard had asked for a wait.
