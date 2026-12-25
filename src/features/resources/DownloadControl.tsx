@@ -7,7 +7,7 @@ import { db } from '@/sdk/client';
 import { errorMessage } from '@/sdk/query';
 import { makeStyles, useTheme } from '@/theme';
 import { Button, Text } from '@/ui';
-import { type DownloadStart, formatSize, startSiteDownload } from './download';
+import { beforeReopening, type DownloadStart, formatSize, startSiteDownload } from './download';
 import { sr } from './strings';
 
 type State =
@@ -79,8 +79,12 @@ export function DownloadControl({ id }: { id: number }) {
         await WebBrowser.openBrowserAsync(r.url);
         return;
       }
+      await beforeReopening();
+      if (!alive.current) return;
       const d = await startSiteDownload(r.url);
       if (d.kind === 'page') {
+        await beforeReopening();
+        if (!alive.current) return;
         set({ step: 'idle' });
         openSitePage(r.url);
         return;

@@ -2,6 +2,13 @@
 
 What changed in each ScubaTalk build, in plain words. The App Store and Google Play "What's new" text and the TestFlight notes come from here. Add user-visible changes under **Unreleased** as you make them; when a build ships, rename the section to its version and build number, with the date.
 
+## 1.3.2 (build 28), 2026-12-25
+
+### Fixed
+
+- Saving Preferences, including "Turn off ads", failed with "you don't have permission (HTTP 403)". ScubaBoard refuses several quick requests for the same page, so the app now leaves more time between them. Saving takes about two and a half seconds. The same fix covers the other account settings.
+- Downloading a resource could show "Forbidden" when its link leads to a page with several files.
+
 ## 1.3.1 (build 27), 2026-12-24
 
 ### New

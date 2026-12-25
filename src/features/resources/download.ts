@@ -19,6 +19,12 @@ export type DownloadStart =
     };
 
 /**
+ * ScubaBoard's server refuses quick repeats of one address with a bare 403. The SDK spaces its own requests; wait this
+ * out before opening a link it (or `startSiteDownload`) has just opened.
+ */
+export const beforeReopening = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));
+
+/**
  * Opens a ScubaBoard download link over the app's own network stack (expo/fetch: the app's cookies, and
  * IPv4 first, src/lib/network.ts) and stops at the headers, so the member sees the file's name and size
  * before anything downloads.
