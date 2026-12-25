@@ -2,6 +2,12 @@
 
 What changed in each ScubaTalk build, in plain words. The App Store and Google Play "What's new" text and the TestFlight notes come from here. Add user-visible changes under **Unreleased** as you make them; when a build ships, rename the section to its version and build number, with the date.
 
+## Unreleased
+
+### Fixed
+
+- Downloading a resource could show "Forbidden" when its link leads to a page with several files.
+
 ## 1.3.1 (build 27), 2026-12-24
 
 ### New
