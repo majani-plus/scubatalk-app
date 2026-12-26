@@ -45,7 +45,7 @@ fastlane run upload_to_play_store package_name:app.scubatalk json_key:./play_ser
 fastlane run upload_to_app_store api_key_path:fastlane/asc_api_key.json app_identifier:app.scubatalk app_version:1.0.0 metadata_path:store/appstore/metadata screenshots_path:store/appstore/screenshots app_rating_config_path:store/appstore/age_rating.json skip_binary_upload:true submit_for_review:false force:true run_precheck_before_submit:false overwrite_screenshots:true
 ```
 
-fastlane is pinned in the `Gemfile` (`bundle install`, then prefix the commands with `bundle exec`). The lanes in `fastlane/Fastfile` predate EAS and aren't used.
+Use the latest stable fastlane (`gem install fastlane`); the `Gemfile` doesn't pin a version. The lanes in `fastlane/Fastfile` predate EAS and aren't used.
 
 ## Production release
 
