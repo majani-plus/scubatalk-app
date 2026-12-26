@@ -19,5 +19,13 @@ docs/
 !.env.example
 *.keystore
 fastlane/report.xml
+# Store and signing keys: never upload
 play_service_account.json
+asc_api_key.json
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
 store/
